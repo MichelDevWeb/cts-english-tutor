@@ -13,9 +13,11 @@ Cần Node.js 22.12+, pnpm 10, Docker.
 ```bash
 pnpm install
 cp .env.example .env
-docker compose up -d        # Postgres + Redis
-pnpm dev                    # web :3000, api :4000, worker
+docker compose up -d        # Postgres (local only)
+pnpm dev                    # web :3000, api :8787, worker
 pnpm --filter @cts/mobile start   # app mobile (Expo)
 ```
+
+Triển khai: toàn bộ lên Cloudflare (xem docs/PLAN.md, mục "Triển khai lên Cloudflare").
 
 Kiểm tra: `pnpm lint && pnpm typecheck && pnpm test`.

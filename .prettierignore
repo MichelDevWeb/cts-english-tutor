@@ -4,3 +4,5 @@ pnpm-lock.yaml
 **/dist
 docs/PLAN.md
 packages/db/migrations/meta
+**/.open-next
+**/.wrangler

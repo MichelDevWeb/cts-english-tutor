@@ -112,17 +112,17 @@ Web và mobile chỉ gọi API; mọi tác vụ AI dài (đọc PDF, sinh giáo 
 | Web | Next.js (App Router), Tailwind CSS, shadcn/ui, TipTap cho trình soạn giáo án | Hệ sinh thái lớn, Claude Code viết tốt, TipTap cho sửa văn bản phong phú |
 | Mobile | Expo (React Native) + Expo Router, EAS Build | Chung TypeScript với web; build iOS/Android trên cloud, không cần máy Mac để build |
 | Quét tài liệu trên mobile | `react-native-document-scanner-plugin` (VisionKit trên iOS, ML Kit Document Scanner trên Android) | Tự bắt góc, làm phẳng, nhiều trang, chạy trên máy |
-| API | Hono + `@hono/zod-openapi` trên Node.js | Nhẹ, sinh tài liệu OpenAPI, từ đó sinh client dùng chung |
+| API | Hono + `@hono/zod-openapi` trên Cloudflare Workers | Nhẹ, sinh tài liệu OpenAPI, từ đó sinh client dùng chung |
 | Xác thực | Better Auth (email, Google; học sinh dùng tên đăng nhập + mật khẩu do giáo viên cấp) | Tự host, không khóa nhà cung cấp |
-| Cơ sở dữ liệu | PostgreSQL 16 + Drizzle ORM + pgvector (Supabase hoặc Neon) | Quan hệ rõ ràng; pgvector để tìm đoạn tài liệu liên quan khi sinh nội dung |
-| Hàng đợi | Redis + BullMQ | Retry, giới hạn đồng thời, theo dõi tiến độ job |
+| Cơ sở dữ liệu | PostgreSQL 16 + Drizzle ORM + pgvector; production: PlanetScale Postgres tạo từ Cloudflare, Workers kết nối qua Hyperdrive | Quan hệ rõ ràng; pgvector để tìm đoạn tài liệu liên quan khi sinh nội dung |
+| Hàng đợi | Cloudflare Queues + Workflows | Retry, các bước bền vững, theo dõi tiến độ job; `wrangler dev` giả lập khi chạy local |
 | Lưu file | Cloudflare R2 (API giống S3), URL ký có hạn | Không tính phí băng thông tải xuống |
-| Xử lý PDF/ảnh | `mupdf` (đọc text, render trang thành ảnh), `sharp` (xoay, tăng tương phản, nén) | Chạy trong worker Node |
+| Xử lý PDF/ảnh | Claude đọc PDF trực tiếp; `unpdf` (lớp chữ, tách trang) trong Worker; Cloudflare Images (xoay, nén ảnh chụp); Cloudflare Containers cho việc nặng nếu cần | Workers không chạy được thư viện native như `sharp` |
 | AI | Anthropic TypeScript SDK (`@anthropic-ai/sdk`), mặc định `claude-opus-5-5`, structured outputs | Đọc PDF và ảnh trực tiếp, tiếng Việt tốt, trả JSON đúng schema |
 | Xuất file | `docx` (Word), Playwright in HTML ra PDF | Giáo viên in hoặc chỉnh tiếp trong Word |
 | Giọng nói (giai đoạn 2, 3) | Azure AI Speech: text-to-speech và Pronunciation Assessment | Chấm phát âm theo từng âm vị, có giọng Anh-Mỹ và Anh-Anh |
 | Lặp lại ngắt quãng | `ts-fsrs` | Thuật toán FSRS hiện đại, có sẵn cho TypeScript |
-| Hạ tầng | Web trên Vercel; API, worker, Redis trên Railway hoặc Fly.io | Chi phí thấp khi ít người dùng, dễ nâng cấp |
+| Hạ tầng | Toàn bộ trên Cloudflare: web (OpenNext trên Workers), API, worker AI, R2, Queues, Workflows, Hyperdrive. Local: Docker chỉ chạy Postgres | Một nhà cung cấp, một hóa đơn; chi phí thấp khi ít người dùng |
 | Giám sát | Sentry (lỗi), PostHog (hành vi), bảng `ai_usage` tự ghi (chi phí AI) |  |
 | Kiểm thử | Vitest, Playwright (web), Maestro (mobile) |  |
 
@@ -151,7 +151,7 @@ Dữ liệu xoay quanh 4 cụm: chương trình học, tài liệu nguồn, nộ
 | `source_documents` | `owner_id`, `title`, `kind` (pdf, images), `unit_id?`, `status` (uploaded, extracting, review, ready, failed), `page_count`, `storage_key` | Một lần tải lên |
 | `document_pages` | `document_id`, `page_no`, `image_key`, `has_text_layer`, `ocr_markdown`, `ocr_confidence`, `edited_markdown`, `layout` (JSON khối: heading, đoạn, bảng, bài tập, hình) | Lưu cả bản AI đọc và bản giáo viên sửa |
 | `document_chunks` | `document_id`, `page_from`, `page_to`, `content`, `embedding` (vector) | Dùng để trích nguồn và tìm kiếm |
-| `ai_jobs` | `type` (extract, lesson\_plan, grammar, material, exercises, test, grade\_writing), `input_ref`, `status`, `progress`, `error`, `attempts` | Gắn với job BullMQ |
+| `ai_jobs` | `type` (extract, lesson\_plan, grammar, material, exercises, test, grade\_writing), `input_ref`, `status`, `progress`, `error`, `attempts` | Gắn với instance Cloudflare Workflow |
 | `ai_usage` | `job_id`, `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cost_usd` | Theo dõi chi phí |
 
 **Cụm 3: nội dung sinh ra**
@@ -187,11 +187,11 @@ Pipeline chạy 8 bước trong worker, tách "đọc tài liệu" khỏi "sinh 
 
 *Diagram: Không nội dung nào đến học sinh trước khi giáo viên duyệt (pipeline AI · 8 bước từ tài liệu đến bài giao)*
 
-Mỗi bước là một job BullMQ riêng, ghi trạng thái vào `ai_jobs`; lỗi ở bước nào thì chỉ chạy lại bước đó.
+Mỗi bước là một bước (step) của Cloudflare Workflow, ghi trạng thái vào `ai_jobs`; lỗi ở bước nào thì chỉ chạy lại bước đó.
 
 **Bước 1, thu nhận.** Web nhận PDF (tối đa 100 MB) hoặc nhiều ảnh JPG/PNG/HEIC. App mobile có nút "Quét tài liệu" dùng trình quét của hệ điều hành, tự cắt góc và làm phẳng trên máy, ghép nhiều trang thành một tài liệu. File tải thẳng lên R2 bằng URL ký sẵn, không đi qua API.
 
-**Bước 2, tiền xử lý.** `mupdf` tách từng trang, kiểm tra trang có lớp chữ thật hay không (PDF xuất từ Word có, PDF scan thì không), và render mỗi trang thành ảnh khoảng 1.500 px cạnh dài. `sharp` tự xoay theo EXIF, tăng tương phản, nén JPEG. Ảnh trang lưu lại để hiển thị cạnh văn bản khi soát.
+**Bước 2, tiền xử lý.** `unpdf` tách từng trang (ảnh chụp đi qua Cloudflare Images để xoay và nén), kiểm tra trang có lớp chữ thật hay không (PDF xuất từ Word có, PDF scan thì không), và render mỗi trang thành ảnh khoảng 1.500 px cạnh dài. `sharp` tự xoay theo EXIF, tăng tương phản, nén JPEG. Ảnh trang lưu lại để hiển thị cạnh văn bản khi soát.
 
 **Bước 3, trích xuất.** Gửi Claude từng nhóm 4 đến 8 trang (ảnh trang, kèm lớp chữ nếu có để làm gợi ý). Yêu cầu trả về qua structured outputs một JSON cho mỗi trang: `markdown` (giữ dấu tiếng Việt, bảng thành bảng Markdown, chỗ trống điền từ giữ nguyên `____`, tranh thay bằng `[Hình: mô tả ngắn]`), `blocks` (loại khối: tiêu đề, đoạn đọc, bài tập kèm số bài, bảng từ vựng, hộp ngữ pháp, chữ viết tay), và `confidence` từ 0 đến 1 kèm danh sách đoạn không chắc chắn. Claude đọc được PDF trực tiếp, nhưng gửi theo nhóm trang giúp tiến độ hiển thị từng phần và lỗi một trang không làm hỏng cả tài liệu.
 
@@ -242,7 +242,7 @@ Phần văn bản tài liệu lặp lại ở các bước sinh nội dung đư�
 
 **Chi phí phía học sinh:** bài trắc nghiệm và điền từ chấm bằng code, không tốn tiền AI. AI nhận xét một đoạn văn khoảng 0,03 USD. Chấm phát âm và đọc văn bản thành giọng nói tính theo thời lượng audio và số ký tự của Azure; cần xem bảng giá Azure tại thời điểm làm giai đoạn 3. Audio bài nghe sinh một lần rồi lưu lại, không sinh lại mỗi lần nghe.
 
-**Hạ tầng (gần đúng, cần kiểm lại khi đăng ký):** Vercel gói miễn phí khi còn dùng cá nhân; Railway hoặc Fly.io khoảng 5 đến 20 USD/tháng cho API, worker và Redis; Supabase/Neon có gói miễn phí đủ cho giai đoạn đầu; Cloudflare R2 miễn phí 10 GB đầu. Tài khoản Apple Developer 99 USD/năm và Google Play 25 USD một lần để đưa app lên cửa hàng.
+**Hạ tầng (gần đúng, cần kiểm lại khi đăng ký):** Cloudflare Workers Paid khoảng 5 USD/tháng (gồm Queues, Workflows, Hyperdrive ở mức dùng nhỏ); PlanetScale Postgres từ khoảng 5 USD/tháng; Cloudflare R2 miễn phí 10 GB đầu. Tài khoản Apple Developer 99 USD/năm và Google Play 25 USD một lần để đưa app lên cửa hàng.
 
 **Kiểm soát chi phí ngay từ MVP:**
 
@@ -259,7 +259,7 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
 
 1. **T0.1 Khởi tạo monorepo.** pnpm + Turborepo, TypeScript strict, ESLint, Prettier, Vitest; khung `apps/web`, `apps/mobile`, `apps/api`, `apps/worker`, `packages/shared`, `packages/db`, `packages/ai`; GitHub Actions chạy lint, typecheck, test.
    - Nghiệm thu: `pnpm dev` chạy đồng thời web, api, worker; `pnpm test` xanh; CI xanh trên pull request đầu tiên.
-2. **T0.2 Cơ sở dữ liệu.** Drizzle schema cho toàn bộ bảng ở phần Mô hình dữ liệu, migration, Docker Compose cho Postgres + pgvector + Redis chạy local.
+2. **T0.2 Cơ sở dữ liệu.** Drizzle schema cho toàn bộ bảng ở phần Mô hình dữ liệu, migration, Docker Compose chỉ cho Postgres + pgvector chạy local.
    - Nghiệm thu: `pnpm db:migrate` tạo đủ bảng trên DB trống; có test kiểm tra ràng buộc khóa ngoại chính.
 3. **T0.3 Dữ liệu chương trình mẫu.** Seed lớp 1 đến 12, bộ Global Success, danh sách Unit từng lớp, cấu trúc bài học, danh mục khoảng 60 điểm ngữ pháp. Nguồn là file JSON trong `packages/db/seed`, bạn kiểm tra lại tên Unit theo sách thật.
    - Nghiệm thu: trang admin liệt kê đủ 12 lớp và Unit; thêm bộ sách mới chỉ bằng file JSON, không sửa code.
@@ -267,7 +267,7 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
    - Nghiệm thu: test tự động chứng minh học sinh không đọc được bản nháp, giáo viên A không đọc được dữ liệu của giáo viên B.
 5. **T0.5 Khung ứng dụng.** Web: layout giáo viên/admin/học sinh, đăng nhập. Mobile: Expo Router, đăng nhập, tab Hôm nay/Bài tập/Ôn tập/Tôi. API client sinh từ OpenAPI dùng chung.
    - Nghiệm thu: đăng nhập cùng một tài khoản trên web và Expo Go (Android thật, iOS thật hoặc giả lập).
-6. **T0.6 Worker và hàng đợi.** BullMQ, bảng `ai_jobs`, API xem trạng thái job, retry 3 lần có giãn cách, wrapper gọi Claude ghi `ai_usage`, hạn mức chi phí theo ngày.
+6. **T0.6 Worker và hàng đợi.** Cloudflare Queues + Workflows (thay BullMQ/Redis), bảng `ai_jobs`, API xem trạng thái job, retry 3 lần có giãn cách, wrapper gọi Claude ghi `ai_usage`, hạn mức chi phí theo ngày.
    - Nghiệm thu: job mẫu gọi Claude, ghi đúng token và chi phí; khi vượt hạn mức giả lập, job chuyển sang trạng thái chờ thay vì gọi API.
 
 ### Giai đoạn 1: MVP (tuần 3 đến 12)
@@ -308,7 +308,7 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
    - Nghiệm thu: chấm tự động đúng 100% trên bộ test mỗi dạng (kể cả chấp nhận nhiều đáp án đúng và bỏ qua khoảng trắng, hoa thường); chữ và nút đủ lớn cho học sinh lớp 1.
 3. **T1.14 Kết quả và tiến độ cơ bản.** Học sinh xem điểm và giải thích; giáo viên xem bảng điểm theo học sinh và theo bài.
    - Nghiệm thu: số liệu khớp với dữ liệu thô trong DB trên 3 tài khoản thử.
-4. **T1.15 Phát hành thử.** EAS Build, TestFlight (iOS) và Internal testing (Android); web lên Vercel; API và worker lên Railway/Fly.io; Sentry.
+4. **T1.15 Phát hành thử.** EAS Build, TestFlight (iOS) và Internal testing (Android); web (OpenNext), API và worker lên Cloudflare Workers; tạo PlanetScale Postgres từ Cloudflare và Hyperdrive; R2, Queues, Workflows; Sentry.
    - Nghiệm thu: 3 học sinh thật cài app qua link thử và làm bài thành công.
 
 **Cổng kết thúc MVP:** bạn dùng hệ thống soạn ít nhất 10 Unit thật, thời gian soạn mỗi Unit giảm còn dưới 30 phút, và học sinh nộp ít nhất 30 bài trong 2 tuần.
@@ -366,8 +366,8 @@ Phase 0 (foundation). Do not build features from later phases.
 ## Repo layout
 - apps/web       Next.js App Router (teacher, admin, student web)
 - apps/mobile    Expo + Expo Router (student app, teacher document scanner)
-- apps/api       Hono + @hono/zod-openapi, Node.js
-- apps/worker    BullMQ workers for all AI and document jobs
+- apps/api       Hono + @hono/zod-openapi on Cloudflare Workers
+- apps/worker    Cloudflare Workflows + Queues for all AI and document jobs
 - packages/shared  Zod schemas, types, scoring logic shared by web, mobile, api
 - packages/db      Drizzle schema, migrations, seed data (curriculum JSON)
 - packages/ai      Claude client wrapper, versioned prompts, pipelines
@@ -387,7 +387,7 @@ Phase 0 (foundation). Do not build features from later phases.
 - Every API route validates input with Zod and checks role + ownership (owner_id). Add a test for access control on every new route.
 - Students must never receive content whose status is not `approved`.
 - AI calls only through packages/ai `callClaude()`: it logs ai_usage, enforces daily cost caps, handles retries.
-- Long AI work runs in apps/worker via BullMQ, never inside an API request.
+- Long AI work runs in apps/worker as Cloudflare Workflows, never inside an API request.
 - Model: `claude-opus-5-5` by default. Set `output_config.effort` explicitly (default is medium; use high for lesson plans and tests). Thinking cannot be disabled on this model; do not send budget_tokens.
 - Use structured outputs (`output_config.format`) with JSON Schema generated from Zod. No assistant prefill. No forced tool_choice (`any`/`tool` returns 400).
 - Always check `stop_reason` (including `refusal`) before reading content. Stream long requests.
@@ -412,6 +412,23 @@ Phase 0 (foundation). Do not build features from later phases.
 ```
 
 Ngoài CLAUDE.md, lưu bản kế hoạch này vào `docs/PLAN.md` trong repo (xuất tài liệu này ra Markdown) để Claude Code đọc được tiêu chí nghiệm thu của từng task.
+
+## Triển khai lên Cloudflare
+
+Quyết định ngày 14/12/2026: phát triển local bằng Docker (chỉ Postgres), production chạy toàn bộ trên Cloudflare.
+
+| Thành phần | Local | Production trên Cloudflare |
+| --- | --- | --- |
+| Web Next.js | `next dev` | Workers qua `@opennextjs/cloudflare` (không dùng Node.js middleware) |
+| API Hono | `wrangler dev` | Workers |
+| Worker AI | `wrangler dev` (giả lập Queues, Workflows) | Workers + Queues + Workflows; Cloudflare Containers cho việc cần thư viện native |
+| Cơ sở dữ liệu | Postgres + pgvector trong Docker | PlanetScale Postgres tạo và thanh toán qua Cloudflare, kết nối bằng Hyperdrive (driver `postgres`/`pg`, Drizzle) |
+| Tìm kiếm vector | pgvector | pgvector nếu PlanetScale hỗ trợ, nếu không thì Cloudflare Vectorize |
+| File | Thư mục local của `wrangler dev` | R2 |
+| Ảnh chụp tài liệu | Bỏ qua bước nén | Cloudflare Images |
+| App mobile | Expo dev build | EAS Build, App Store, Google Play (không chạy trên Cloudflare) |
+
+Lưu ý khi viết code: Workers không có hệ thống file và không chạy thư viện native (`sharp`, `canvas`); mỗi bước Workflow nên ngắn và có thể chạy lại; secrets đặt bằng `wrangler secret put`.
 
 ## Rủi ro, bản quyền và dữ liệu học sinh
 
@@ -440,7 +457,7 @@ Ngoài CLAUDE.md, lưu bản kế hoạch này vào `docs/PLAN.md` trong repo (x
 Giao từng task một, theo đúng thứ tự mã task, mỗi task một nhánh và một pull request; bạn kiểm tra tiêu chí nghiệm thu trước khi merge.
 
 1. Tạo repo GitHub riêng tư, thêm `CLAUDE.md` (mục trên) và `docs/PLAN.md` (xuất tài liệu này ra Markdown).
-2. Chuẩn bị trước những thứ chỉ bạn làm được: khóa Claude API (hoặc đăng nhập bằng `ant auth login`), tài khoản Cloudflare R2, Supabase/Neon, Railway/Fly.io, Expo/EAS, Apple Developer, Google Play; bộ 20 đến 30 trang mẫu kèm bản chép đúng cho T1.1; một giáo án CV 5512 bạn tự soạn làm mẫu chuẩn.
+2. Chuẩn bị trước những thứ chỉ bạn làm được: khóa Claude API (hoặc đăng nhập bằng `ant auth login`), tài khoản Cloudflare (gói Workers Paid, R2, PlanetScale Postgres qua Cloudflare), Expo/EAS, Apple Developer, Google Play; bộ 20 đến 30 trang mẫu kèm bản chép đúng cho T1.1; một giáo án CV 5512 bạn tự soạn làm mẫu chuẩn.
 3. Mở mỗi phiên Claude Code bằng một lời nhắn theo mẫu dưới đây, yêu cầu nó lập kế hoạch trước khi viết code với các task lớn (T1.3, T1.8, T1.9, T1.13).
 4. Sau mỗi giai đoạn, cập nhật "Current phase" trong CLAUDE.md và ghi các quyết định mới vào `docs/DECISIONS.md`.
 

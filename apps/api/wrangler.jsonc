@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "cts-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Hyperdrive (Postgres), R2, Queues and Workflow bindings are added as tasks need them:
+  // T0.4 adds Hyperdrive with "localConnectionString" pointing at the Docker Postgres.
+}

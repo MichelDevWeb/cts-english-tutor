@@ -18,7 +18,7 @@ Do not build features from later phases.
 - apps/api Hono on Node.js
 - apps/worker BullMQ workers for all AI and document jobs
 - packages/shared Zod schemas, types, scoring logic shared by web, mobile, api
-- packages/db Drizzle schema, migrations, seed data (curriculum JSON)
+- packages/db Drizzle schema for Cloudflare D1 (SQLite), migrations, seed data (curriculum JSON)
 - packages/ai Claude client wrapper, model config, versioned prompts, pipelines
 - eval/ OCR and generation evaluation scripts; eval/data/ is private and gitignored
 
@@ -28,7 +28,6 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 
 - pnpm install
 - docker compose up -d Postgres (pgvector) + Redis for local dev
-- pnpm db:migrate apply migrations to DATABASE_URL
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
 - pnpm dev run web (3000), api (4000), worker
 - pnpm --filter @cts/mobile start

@@ -1,11 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
+// Migrations are generated here and applied to Cloudflare D1 with
+// `wrangler d1 migrations apply` (see apps/api/wrangler.jsonc, migrations_dir).
 export default defineConfig({
-  dialect: "postgresql",
+  dialect: "sqlite",
   schema: "./src/schema/index.ts",
   out: "./migrations",
-  dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/cts",
-  },
   casing: "snake_case",
 });

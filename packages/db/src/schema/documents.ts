@@ -1,49 +1,45 @@
 import { sql } from "drizzle-orm";
 import {
-  bigint,
-  boolean,
   check,
   index,
   integer,
-  jsonb,
-  numeric,
-  pgTable,
   real,
-  smallint,
+  sqliteTable,
   text,
   uniqueIndex,
-  uuid,
-  vector,
-} from "drizzle-orm/pg-core";
-import { baseColumns } from "./common";
+} from "drizzle-orm/sqlite-core";
+import { baseColumns, inList } from "./common";
 import { units } from "./curriculum";
-import { aiJobStatusEnum, aiJobTypeEnum, documentKindEnum, documentStatusEnum } from "./enums";
+import { AI_JOB_STATUSES, AI_JOB_TYPES, DOCUMENT_KINDS, DOCUMENT_STATUSES } from "./enums";
 import { ownerId, users } from "./users";
 
 /**
- * Embedding size for document_chunks. Matches 1024-dim embedding models;
- * change together with a migration if the embedding provider changes.
+ * Embedding size of the vectors stored in Cloudflare Vectorize for document chunks.
+ * 768 keeps about 6,500 chunks inside the Vectorize free tier (5M stored dimensions).
  */
-export const EMBEDDING_DIMENSIONS = 1024;
+export const EMBEDDING_DIMENSIONS = 768;
 
-export const sourceDocuments = pgTable(
+export const sourceDocuments = sqliteTable(
   "source_documents",
   {
     ...baseColumns,
     ownerId: ownerId(),
     title: text().notNull(),
-    kind: documentKindEnum().notNull(),
-    unitId: uuid().references(() => units.id, { onDelete: "set null" }),
-    status: documentStatusEnum().notNull().default("uploaded"),
+    kind: text({ enum: DOCUMENT_KINDS }).notNull(),
+    unitId: text().references(() => units.id, { onDelete: "set null" }),
+    status: text({ enum: DOCUMENT_STATUSES }).notNull().default("uploaded"),
     pageCount: integer(),
+    /** R2 object key. */
     storageKey: text().notNull(),
     /** SHA-256 of the uploaded bytes, so re-uploads reuse extraction results. */
     sha256: text().notNull(),
-    sizeBytes: bigint({ mode: "number" }),
+    sizeBytes: integer(),
   },
   (t) => [
     index("source_documents_owner_idx").on(t.ownerId),
     uniqueIndex("source_documents_owner_sha_uq").on(t.ownerId, t.sha256),
+    check("source_documents_kind_ck", inList(t.kind, DOCUMENT_KINDS)),
+    check("source_documents_status_ck", inList(t.status, DOCUMENT_STATUSES)),
   ],
 );
 
@@ -61,20 +57,20 @@ export interface LayoutBlock {
   exerciseNumber?: string;
 }
 
-export const documentPages = pgTable(
+export const documentPages = sqliteTable(
   "document_pages",
   {
     ...baseColumns,
-    documentId: uuid()
+    documentId: text()
       .notNull()
       .references(() => sourceDocuments.id, { onDelete: "cascade" }),
-    pageNo: smallint().notNull(),
+    pageNo: integer().notNull(),
     imageKey: text(),
-    hasTextLayer: boolean().notNull().default(false),
+    hasTextLayer: integer({ mode: "boolean" }).notNull().default(false),
     ocrMarkdown: text(),
     ocrConfidence: real(),
     editedMarkdown: text(),
-    layout: jsonb().$type<LayoutBlock[]>(),
+    layout: text({ mode: "json" }).$type<LayoutBlock[]>(),
   },
   (t) => [
     uniqueIndex("document_pages_doc_page_uq").on(t.documentId, t.pageNo),
@@ -85,52 +81,59 @@ export const documentPages = pgTable(
   ],
 );
 
-export const documentChunks = pgTable(
+/** Text chunks for citations and search. The embedding lives in Vectorize under `vectorId`. */
+export const documentChunks = sqliteTable(
   "document_chunks",
   {
     ...baseColumns,
-    documentId: uuid()
+    documentId: text()
       .notNull()
       .references(() => sourceDocuments.id, { onDelete: "cascade" }),
-    pageFrom: smallint().notNull(),
-    pageTo: smallint().notNull(),
+    pageFrom: integer().notNull(),
+    pageTo: integer().notNull(),
     content: text().notNull(),
-    embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }),
+    vectorId: text(),
   },
   (t) => [
     index("document_chunks_doc_idx").on(t.documentId),
-    index("document_chunks_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops")),
+    uniqueIndex("document_chunks_vector_uq").on(t.vectorId),
   ],
 );
 
-export const aiJobs = pgTable(
+export const aiJobs = sqliteTable(
   "ai_jobs",
   {
     ...baseColumns,
     ownerId: ownerId(),
-    type: aiJobTypeEnum().notNull(),
+    type: text({ enum: AI_JOB_TYPES }).notNull(),
     /** What the job works on, e.g. { documentId } or { contentItemId }. */
-    input: jsonb().$type<Record<string, unknown>>().notNull(),
-    status: aiJobStatusEnum().notNull().default("queued"),
+    input: text({ mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    status: text({ enum: AI_JOB_STATUSES }).notNull().default("queued"),
     progress: real().notNull().default(0),
     error: text(),
-    attempts: smallint().notNull().default(0),
-    queueJobId: text(),
+    attempts: integer().notNull().default(0),
+    /** Cloudflare Workflow instance id. */
+    workflowInstanceId: text(),
   },
-  (t) => [index("ai_jobs_owner_status_idx").on(t.ownerId, t.status)],
+  (t) => [
+    index("ai_jobs_owner_status_idx").on(t.ownerId, t.status),
+    check("ai_jobs_type_ck", inList(t.type, AI_JOB_TYPES)),
+    check("ai_jobs_status_ck", inList(t.status, AI_JOB_STATUSES)),
+  ],
 );
 
-export const aiUsage = pgTable(
+export const aiUsage = sqliteTable(
   "ai_usage",
   {
     ...baseColumns,
-    jobId: uuid().references(() => aiJobs.id, { onDelete: "set null" }),
-    userId: uuid().references(() => users.id, { onDelete: "set null" }),
+    jobId: text().references(() => aiJobs.id, { onDelete: "set null" }),
+    userId: text().references(() => users.id, { onDelete: "set null" }),
     model: text().notNull(),
     inputTokens: integer().notNull(),
     outputTokens: integer().notNull(),
     cacheReadTokens: integer().notNull().default(0),
-    costUsd: numeric({ precision: 12, scale: 6 }).notNull(),
+    /** Cost in millionths of a USD, kept as an integer to avoid float drift. */
+    costMicroUsd: integer().notNull(),
   },
   (t) => [index("ai_usage_created_idx").on(t.createdAt), index("ai_usage_user_idx").on(t.userId)],
 );

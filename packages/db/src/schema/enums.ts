@@ -1,13 +1,9 @@
-import { pgEnum } from "drizzle-orm/pg-core";
 import { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES } from "@cts/shared";
 
-// Enums shared with the app layer come from @cts/shared so both stay in sync.
-export const roleEnum = pgEnum("role", ROLES);
-export const schoolStageEnum = pgEnum("school_stage", SCHOOL_STAGES);
-export const difficultyEnum = pgEnum("difficulty", DIFFICULTIES);
-export const contentStatusEnum = pgEnum("content_status", CONTENT_STATUSES);
+// Value lists for TEXT columns. Shared ones come from @cts/shared so app and DB stay in sync.
+export { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES };
 
-export const lessonTypeEnum = pgEnum("lesson_type", [
+export const LESSON_TYPES = [
   "getting_started",
   "closer_look_1",
   "closer_look_2",
@@ -16,26 +12,14 @@ export const lessonTypeEnum = pgEnum("lesson_type", [
   "skills_2",
   "looking_back_project",
   "other",
-]);
+] as const;
 
-export const examKindEnum = pgEnum("exam_kind", [
-  "giua_ky_1",
-  "cuoi_ky_1",
-  "giua_ky_2",
-  "cuoi_ky_2",
-  "vao_10",
-]);
+export const EXAM_KINDS = ["giua_ky_1", "cuoi_ky_1", "giua_ky_2", "cuoi_ky_2", "vao_10"] as const;
 
-export const documentKindEnum = pgEnum("document_kind", ["pdf", "images"]);
-export const documentStatusEnum = pgEnum("document_status", [
-  "uploaded",
-  "extracting",
-  "review",
-  "ready",
-  "failed",
-]);
+export const DOCUMENT_KINDS = ["pdf", "images"] as const;
+export const DOCUMENT_STATUSES = ["uploaded", "extracting", "review", "ready", "failed"] as const;
 
-export const aiJobTypeEnum = pgEnum("ai_job_type", [
+export const AI_JOB_TYPES = [
   "extract",
   "analyze",
   "lesson_plan",
@@ -45,26 +29,26 @@ export const aiJobTypeEnum = pgEnum("ai_job_type", [
   "test",
   "verify",
   "grade_writing",
-]);
-export const aiJobStatusEnum = pgEnum("ai_job_status", [
+] as const;
+export const AI_JOB_STATUSES = [
   "queued",
   "running",
   "succeeded",
   "failed",
   "waiting_budget",
-]);
+] as const;
 
-export const contentTypeEnum = pgEnum("content_type", [
+export const CONTENT_TYPES = [
   "lesson_plan",
   "grammar_sheet",
   "vocab_list",
   "reading_material",
   "exercise_set",
   "test",
-]);
-export const versionAuthorEnum = pgEnum("version_author", ["ai", "teacher"]);
+] as const;
+export const VERSION_AUTHORS = ["ai", "teacher"] as const;
 
-export const questionTypeEnum = pgEnum("question_type", [
+export const QUESTION_TYPES = [
   "mcq",
   "fill_blank",
   "verb_form",
@@ -76,8 +60,8 @@ export const questionTypeEnum = pgEnum("question_type", [
   "stress",
   "writing",
   "speaking",
-]);
-export const skillEnum = pgEnum("skill", [
+] as const;
+export const SKILLS = [
   "vocabulary",
   "grammar",
   "pronunciation",
@@ -85,12 +69,7 @@ export const skillEnum = pgEnum("skill", [
   "listening",
   "writing",
   "speaking",
-]);
+] as const;
 
-export const assignmentModeEnum = pgEnum("assignment_mode", ["practice", "test"]);
-export const assignmentStatusEnum = pgEnum("assignment_status", [
-  "assigned",
-  "in_progress",
-  "submitted",
-  "graded",
-]);
+export const ASSIGNMENT_MODES = ["practice", "test"] as const;
+export const ASSIGNMENT_STATUSES = ["assigned", "in_progress", "submitted", "graded"] as const;

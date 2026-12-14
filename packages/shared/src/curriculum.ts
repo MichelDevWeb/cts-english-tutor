@@ -4,7 +4,8 @@ import { z } from "zod";
 export const gradeLevelSchema = z.number().int().min(1).max(12);
 export type GradeLevel = z.infer<typeof gradeLevelSchema>;
 
-export const schoolStageSchema = z.enum(["tieu_hoc", "thcs", "thpt"]);
+export const SCHOOL_STAGES = ["tieu_hoc", "thcs", "thpt"] as const;
+export const schoolStageSchema = z.enum(SCHOOL_STAGES);
 export type SchoolStage = z.infer<typeof schoolStageSchema>;
 
 /** Tiểu học: lớp 1-5, THCS: lớp 6-9, THPT: lớp 10-12. */
@@ -19,5 +20,6 @@ export function stageOfGrade(grade: GradeLevel): SchoolStage {
  * Difficulty levels used in Vietnamese exam blueprints (ma trận đề):
  * nhận biết, thông hiểu, vận dụng, vận dụng cao.
  */
-export const difficultySchema = z.enum(["nhan_biet", "thong_hieu", "van_dung", "van_dung_cao"]);
+export const DIFFICULTIES = ["nhan_biet", "thong_hieu", "van_dung", "van_dung_cao"] as const;
+export const difficultySchema = z.enum(DIFFICULTIES);
 export type Difficulty = z.infer<typeof difficultySchema>;

@@ -1,0 +1,9 @@
+import { drizzle } from "drizzle-orm/d1";
+import * as schema from "./schema";
+
+/** Drizzle client over a Cloudflare D1 binding (env.DB in Workers). */
+export function createDb(d1: D1Database) {
+  return drizzle(d1, { schema, casing: "snake_case" });
+}
+
+export type Db = ReturnType<typeof createDb>;

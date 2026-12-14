@@ -8,7 +8,7 @@ The full plan lives in docs/PLAN.md. Read it before starting a task.
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo skeleton) is done; next is T0.2 (database).
+Phase 0 (foundation). T0.1 (monorepo) and T0.2 (database) are done; next is T0.3 (curriculum seed data).
 Do not build features from later phases.
 
 ## Repo layout
@@ -18,7 +18,7 @@ Do not build features from later phases.
 - apps/api Hono on Node.js
 - apps/worker BullMQ workers for all AI and document jobs
 - packages/shared Zod schemas, types, scoring logic shared by web, mobile, api
-- packages/db Drizzle schema, migrations, seed data (curriculum JSON)
+- packages/db Drizzle schema for Cloudflare D1 (SQLite), migrations, seed data (curriculum JSON)
 - packages/ai Claude client wrapper, model config, versioned prompts, pipelines
 - eval/ OCR and generation evaluation scripts; eval/data/ is private and gitignored
 
@@ -28,6 +28,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 
 - pnpm install
 - docker compose up -d Postgres (pgvector) + Redis for local dev
+- pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
 - pnpm dev run web (3000), api (4000), worker
 - pnpm --filter @cts/mobile start
 - pnpm test Vitest, all packages

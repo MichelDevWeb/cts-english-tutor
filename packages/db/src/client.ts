@@ -1,9 +1,11 @@
 import { drizzle } from "drizzle-orm/d1";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import * as schema from "./schema";
 
 /** Drizzle client over a Cloudflare D1 binding (env.DB in Workers). */
-export function createDb(d1: D1Database) {
+export function createDb(d1: D1Database): Db {
   return drizzle(d1, { schema, casing: "snake_case" });
 }
 
-export type Db = ReturnType<typeof createDb>;
+/** Any async SQLite Drizzle database with our schema: D1 in Workers, libsql in tests. */
+export type Db = BaseSQLiteDatabase<"async", unknown, typeof schema>;

@@ -1,0 +1,260 @@
+import { schema } from "@cts/db";
+import { describe, expect, it } from "vitest";
+import { hashPassword, verifyPassword } from "./auth/password";
+import { createHarness, PASSWORD } from "./test/harness";
+
+async function setup() {
+  const h = await createHarness();
+  const admin = await h.staff("admin", "admin@example.com");
+  const teacherA = await h.staff("teacher", "a@example.com");
+  const teacherB = await h.staff("teacher", "b@example.com");
+
+  const res = await h.call("POST", "/teacher/students", {
+    cookie: teacherA.cookie,
+    body: { name: "Lan", username: "lan.6a", password: PASSWORD, gradeLevel: 6 },
+  });
+  expect(res.status).toBe(201);
+  const studentA = (await res.json()) as { id: string };
+  const studentACookie = await h.signInUsername("lan.6a");
+
+  const [draft] = await h.db
+    .insert(schema.contentItems)
+    .values({ ownerId: teacherA.id, type: "grammar_sheet", title: "Draft", status: "draft" })
+    .returning();
+  const [approved] = await h.db
+    .insert(schema.contentItems)
+    .values({ ownerId: teacherA.id, type: "grammar_sheet", title: "OK", status: "approved" })
+    .returning();
+  const [approvedB] = await h.db
+    .insert(schema.contentItems)
+    .values({ ownerId: teacherB.id, type: "grammar_sheet", title: "B", status: "approved" })
+    .returning();
+
+  return {
+    ...h,
+    admin,
+    teacherA,
+    teacherB,
+    studentA: { ...studentA, cookie: studentACookie },
+    draft: draft!,
+    approved: approved!,
+    approvedB: approvedB!,
+  };
+}
+
+describe("authentication", () => {
+  it("rejects anonymous requests to protected routes", async () => {
+    const { call } = await createHarness();
+    for (const [method, path] of [
+      ["GET", "/me"],
+      ["GET", "/teacher/students"],
+      ["POST", "/teacher/students"],
+      ["POST", "/teacher/invites"],
+      ["POST", "/admin/teachers"],
+      ["GET", "/content/x"],
+    ] as const) {
+      expect(
+        (await call(method, path, method === "POST" ? { body: {} } : {})).status,
+        `${method} ${path}`,
+      ).toBe(401);
+    }
+  });
+
+  it("does not allow public sign-up", async () => {
+    const { call } = await createHarness();
+    const res = await call("POST", "/api/auth/sign-up/email", {
+      body: { name: "x", email: "x@example.com", password: PASSWORD },
+    });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("rejects a wrong password", async () => {
+    const h = await createHarness();
+    await h.staff("teacher", "t@example.com");
+    const res = await h.call("POST", "/api/auth/sign-in/email", {
+      body: { email: "t@example.com", password: "wrong-password" },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("hashes passwords with PBKDF2 and verifies them", async () => {
+    const hash = await hashPassword("mật khẩu 123");
+    expect(hash).toMatch(/^pbkdf2\$100000\$/);
+    expect(await verifyPassword({ hash, password: "mật khẩu 123" })).toBe(true);
+    expect(await verifyPassword({ hash, password: "mat khau 123" })).toBe(false);
+  });
+
+  it("reports the signed-in user and role", async () => {
+    const s = await setup();
+    const me = await (await s.call("GET", "/me", { cookie: s.studentA.cookie })).json();
+    expect(me).toMatchObject({ role: "student", username: "lan.6a" });
+  });
+});
+
+describe("students never see drafts", () => {
+  it("hides a draft from the teacher's own student", async () => {
+    const s = await setup();
+    const res = await s.call("GET", `/content/${s.draft.id}`, { cookie: s.studentA.cookie });
+    expect(res.status).toBe(404);
+  });
+
+  it("shows approved content from the student's own teacher", async () => {
+    const s = await setup();
+    const res = await s.call("GET", `/content/${s.approved.id}`, { cookie: s.studentA.cookie });
+    expect(res.status).toBe(200);
+  });
+
+  it("hides approved content from another teacher", async () => {
+    const s = await setup();
+    const res = await s.call("GET", `/content/${s.approvedB.id}`, { cookie: s.studentA.cookie });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("teachers only see their own data", () => {
+  it("teacher B cannot read teacher A's content", async () => {
+    const s = await setup();
+    const res = await s.call("GET", `/content/${s.draft.id}`, { cookie: s.teacherB.cookie });
+    expect(res.status).toBe(404);
+    const own = await s.call("GET", `/content/${s.draft.id}`, { cookie: s.teacherA.cookie });
+    expect(own.status).toBe(200);
+  });
+
+  it("teacher B cannot list or read teacher A's students", async () => {
+    const s = await setup();
+    const list = (await (
+      await s.call("GET", "/teacher/students", { cookie: s.teacherB.cookie })
+    ).json()) as { students: unknown[] };
+    expect(list.students).toHaveLength(0);
+    const one = await s.call("GET", `/teacher/students/${s.studentA.id}`, {
+      cookie: s.teacherB.cookie,
+    });
+    expect(one.status).toBe(404);
+
+    const mine = (await (
+      await s.call("GET", "/teacher/students", { cookie: s.teacherA.cookie })
+    ).json()) as { students: { id: string }[] };
+    expect(mine.students.map((x) => x.id)).toEqual([s.studentA.id]);
+  });
+
+  it("admin can read everything", async () => {
+    const s = await setup();
+    expect((await s.call("GET", `/content/${s.draft.id}`, { cookie: s.admin.cookie })).status).toBe(
+      200,
+    );
+    expect(
+      (await s.call("GET", `/teacher/students/${s.studentA.id}`, { cookie: s.admin.cookie }))
+        .status,
+    ).toBe(200);
+  });
+});
+
+describe("role checks", () => {
+  it("students cannot create students, invites or teachers", async () => {
+    const s = await setup();
+    const c = s.studentA.cookie;
+    const body = { name: "x", username: "xyz", password: PASSWORD, gradeLevel: 6 };
+    expect((await s.call("POST", "/teacher/students", { cookie: c, body })).status).toBe(403);
+    expect(
+      (await s.call("POST", "/teacher/invites", { cookie: c, body: { gradeLevel: 6 } })).status,
+    ).toBe(403);
+    expect(
+      (
+        await s.call("POST", "/admin/teachers", {
+          cookie: c,
+          body: { name: "x", email: "x@example.com", password: PASSWORD },
+        })
+      ).status,
+    ).toBe(403);
+  });
+
+  it("teachers cannot create teachers; admins can", async () => {
+    const s = await setup();
+    const body = { name: "C", email: "c@example.com", password: PASSWORD };
+    expect(
+      (await s.call("POST", "/admin/teachers", { cookie: s.teacherA.cookie, body })).status,
+    ).toBe(403);
+    expect((await s.call("POST", "/admin/teachers", { cookie: s.admin.cookie, body })).status).toBe(
+      201,
+    );
+    await s.signInEmail("c@example.com");
+  });
+
+  it("users cannot set their own role", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/api/auth/update-user", {
+      cookie: s.studentA.cookie,
+      body: { role: "admin" },
+    });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    const me = (await (await s.call("GET", "/me", { cookie: s.studentA.cookie })).json()) as {
+      role: string;
+    };
+    expect(me.role).toBe("student");
+  });
+});
+
+describe("input validation", () => {
+  it("rejects a bad student body with 400", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/teacher/students", {
+      cookie: s.teacherA.cookie,
+      body: { name: "", username: "A B", password: "short", gradeLevel: 13 },
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects a duplicate username with 409", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/teacher/students", {
+      cookie: s.teacherB.cookie,
+      body: { name: "Lan 2", username: "lan.6a", password: PASSWORD, gradeLevel: 6 },
+    });
+    expect(res.status).toBe(409);
+  });
+});
+
+describe("invite codes", () => {
+  it("links the new student to the inviting teacher, once", async () => {
+    const s = await setup();
+    const inv = (await (
+      await s.call("POST", "/teacher/invites", {
+        cookie: s.teacherB.cookie,
+        body: { gradeLevel: 9 },
+      })
+    ).json()) as { code: string };
+    expect(inv.code).toMatch(/^[A-Z2-9]{8}$/);
+
+    const body = { code: inv.code, name: "Minh", username: "minh9", password: PASSWORD };
+    expect((await s.call("POST", "/invites/redeem", { body })).status).toBe(201);
+    expect(
+      (await s.call("POST", "/invites/redeem", { body: { ...body, username: "minh9b" } })).status,
+    ).toBe(404);
+
+    const cookie = await s.signInUsername("minh9");
+    expect((await s.call("GET", `/content/${s.approvedB.id}`, { cookie })).status).toBe(200);
+    expect((await s.call("GET", `/content/${s.approved.id}`, { cookie })).status).toBe(404);
+  });
+
+  it("frees the code if sign-up fails", async () => {
+    const s = await setup();
+    const { code } = (await (
+      await s.call("POST", "/teacher/invites", {
+        cookie: s.teacherA.cookie,
+        body: { gradeLevel: 3 },
+      })
+    ).json()) as { code: string };
+    const taken = { code, name: "X", username: "lan.6a", password: PASSWORD };
+    expect((await s.call("POST", "/invites/redeem", { body: taken })).status).toBe(409);
+    const ok = { ...taken, username: "new.one" };
+    expect((await s.call("POST", "/invites/redeem", { body: ok })).status).toBe(201);
+  });
+
+  it("rejects an unknown code", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/invites/redeem", {
+      body: { code: "ZZZZZZZZ", name: "X", username: "xyz", password: PASSWORD },
+    });
+    expect(res.status).toBe(404);
+  });
+});

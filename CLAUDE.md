@@ -8,7 +8,7 @@ The full plan lives in docs/PLAN.md. Read it before starting a task.
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo), T0.2 (database, Cloudflare D1) and T0.3 (curriculum seed data) are done; next is T0.4 (auth).
+Phase 0 (foundation). T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data) and T0.4 (auth) are done; next is T0.5 (app shells).
 Do not build features from later phases.
 
 ## Repo layout
@@ -30,6 +30,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - No Docker needed: `wrangler dev` runs D1, R2, Queues and Workflows locally
 - pnpm db:migrate apply migrations to the local D1 (`--remote` variant: pnpm --filter @cts/api db:migrate:remote)
 - pnpm db:seed load curriculum seed (packages/db/seed/*.json) into the local D1; add a textbook series by adding a JSON file in packages/db/seed/series
+- pnpm --filter @cts/api create-admin -- --email <email> --name <name> [--remote] create an admin (public sign-up is disabled); copy apps/api/.dev.vars.example to .dev.vars first
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
 - pnpm dev run web (3000), api (8787), worker
 - pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
@@ -42,7 +43,8 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 ## Rules
 
 - TypeScript strict. No `any` without a comment explaining why. TypeScript stays on ~6.0 until typescript-eslint supports 7.
-- Every API route validates input with Zod and checks role + ownership (owner_id). Add an access-control test for every new route.
+- Every API route validates input with Zod (schemas in packages/shared) and checks role + ownership (owner_id) with requireUser/requireRole from apps/api/src/middleware.ts. Return 404, not 403, for another user's records. Add an access-control test for every new route (apps/api/src/access.test.ts).
+- Auth is Better Auth (apps/api/src/auth). Passwords use PBKDF2 via Web Crypto (password.ts) to stay inside the Workers CPU limit; do not switch back to the default scrypt.
 - Students must never receive content whose status is not `approved`.
 - AI calls only through packages/ai: it logs ai_usage, enforces daily cost caps, handles retries.
 - Long AI work runs in apps/worker as Cloudflare Workflows, never inside an API request.

@@ -1,12 +1,44 @@
-import { Hono } from "hono";
 import { roleSchema } from "@cts/shared";
+import { Hono } from "hono";
+import type { AppEnv, Bindings, Deps } from "./env";
+import { HttpError } from "./http";
+import { requireUser } from "./middleware";
+import { accountRoutes } from "./routes/accounts";
+import { contentRoutes } from "./routes/content";
 
 /**
- * The HTTP app, kept separate from server.ts so tests can call app.request()
- * without opening a port. Auth, OpenAPI and real routes arrive in T0.4 / T0.5.
+ * The HTTP app. Dependencies come from a factory so tests can pass an in-memory database
+ * and call app.request() without Workers; worker.ts builds them from the D1 binding.
+ *
+ * Every route except /health, /meta/*, /api/auth/* and /invites/redeem goes through
+ * requireUser or requireRole.
  */
-export const app = new Hono();
+export function createApp(getDeps: (env: Bindings) => Deps) {
+  const app = new Hono<AppEnv>();
 
-app.get("/health", (c) => c.json({ status: "ok", service: "api" }));
+  app.onError((err, c) => {
+    if (err instanceof HttpError) {
+      return c.json({ error: err.code, message: err.message }, err.status);
+    }
+    console.error(err);
+    return c.json({ error: "internal_error" }, 500);
+  });
 
-app.get("/meta/roles", (c) => c.json({ roles: roleSchema.options }));
+  app.use(async (c, next) => {
+    c.set("deps", getDeps(c.env));
+    await next();
+  });
+
+  app.get("/health", (c) => c.json({ status: "ok", service: "api" }));
+  app.get("/meta/roles", (c) => c.json({ roles: roleSchema.options }));
+
+  // Better Auth: sign-in (email or username), sign-out, session.
+  app.on(["GET", "POST"], "/api/auth/*", (c) => c.var.deps.auth.handler(c.req.raw));
+
+  app.get("/me", requireUser, (c) => c.json(c.var.user));
+
+  app.route("/", accountRoutes);
+  app.route("/", contentRoutes);
+
+  return app;
+}

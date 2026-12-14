@@ -5,22 +5,27 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787",
-    "lint": "eslint src",
+    "lint": "eslint src scripts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply cts-english-tutor-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cts-english-tutor-db --remote",
     "db:seed:local": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --local --file ../../packages/db/seed/.generated/seed.sql",
-    "db:seed:remote": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --remote --file ../../packages/db/seed/.generated/seed.sql"
+    "db:seed:remote": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --remote --file ../../packages/db/seed/.generated/seed.sql",
+    "create-admin": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@cts/db": "workspace:*",
     "@cts/shared": "workspace:*",
-    "hono": "^5.0.3",
-    "@cts/db": "workspace:*"
+    "better-auth": "1.7.30",
+    "hono": "^5.0.3"
   },
   "devDependencies": {
-    "wrangler": "^4.173.1",
-    "@cloudflare/workers-types": "^5.20261211.1"
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@libsql/client": "^0.18.0",
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "wrangler": "^4.173.1"
   }
 }

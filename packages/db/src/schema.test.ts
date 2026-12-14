@@ -51,7 +51,7 @@ describe("schema migrations", () => {
     const result = await ctx.client.execute(
       "select count(*) as count from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '__drizzle%'",
     );
-    expect(Number(result.rows[0]?.count)).toBe(29);
+    expect(Number(result.rows[0]?.count)).toBe(33); // 29 domain tables + 4 auth tables (0002)
   });
 
   it("enforces foreign keys like D1", async () => {

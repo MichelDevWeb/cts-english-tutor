@@ -1,0 +1,845 @@
+{
+  "$comment": "Unit titles were compiled from memory and must be checked against the printed books (verified=false). Edit this file, then run pnpm db:seed.",
+  "code": "global_success",
+  "name": "Global Success",
+  "publisher": "NXB Giáo dục Việt Nam",
+  "verified": false,
+  "lessonTemplates": {
+    "tieu_hoc": [
+      {
+        "type": "lesson_1",
+        "title": "Lesson 1"
+      },
+      {
+        "type": "lesson_2",
+        "title": "Lesson 2"
+      },
+      {
+        "type": "lesson_3",
+        "title": "Lesson 3"
+      }
+    ],
+    "thcs": [
+      {
+        "type": "getting_started",
+        "title": "Getting Started"
+      },
+      {
+        "type": "closer_look_1",
+        "title": "A Closer Look 1"
+      },
+      {
+        "type": "closer_look_2",
+        "title": "A Closer Look 2"
+      },
+      {
+        "type": "communication",
+        "title": "Communication"
+      },
+      {
+        "type": "skills_1",
+        "title": "Skills 1"
+      },
+      {
+        "type": "skills_2",
+        "title": "Skills 2"
+      },
+      {
+        "type": "looking_back_project",
+        "title": "Looking Back & Project"
+      }
+    ],
+    "thpt": [
+      {
+        "type": "getting_started",
+        "title": "Getting Started"
+      },
+      {
+        "type": "language",
+        "title": "Language"
+      },
+      {
+        "type": "reading",
+        "title": "Reading"
+      },
+      {
+        "type": "speaking",
+        "title": "Speaking"
+      },
+      {
+        "type": "listening",
+        "title": "Listening"
+      },
+      {
+        "type": "writing",
+        "title": "Writing"
+      },
+      {
+        "type": "communication_culture",
+        "title": "Communication and Culture / CLIL"
+      },
+      {
+        "type": "looking_back",
+        "title": "Looking Back"
+      },
+      {
+        "type": "project",
+        "title": "Project"
+      }
+    ]
+  },
+  "grades": [
+    {
+      "level": 1,
+      "textbookTitle": "Tiếng Anh 1 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "In the school playground"
+        },
+        {
+          "number": 2,
+          "title": "In the dining room"
+        },
+        {
+          "number": 3,
+          "title": "At the street market"
+        },
+        {
+          "number": 4,
+          "title": "In the bedroom"
+        },
+        {
+          "number": 5,
+          "title": "At the fish and chip shop"
+        },
+        {
+          "number": 6,
+          "title": "In the classroom"
+        },
+        {
+          "number": 7,
+          "title": "In the garden"
+        },
+        {
+          "number": 8,
+          "title": "In the park"
+        },
+        {
+          "number": 9,
+          "title": "In the shop"
+        },
+        {
+          "number": 10,
+          "title": "At the zoo"
+        },
+        {
+          "number": 11,
+          "title": "At the bus stop"
+        },
+        {
+          "number": 12,
+          "title": "At the lake"
+        },
+        {
+          "number": 13,
+          "title": "In the school canteen"
+        },
+        {
+          "number": 14,
+          "title": "In the toy shop"
+        },
+        {
+          "number": 15,
+          "title": "At the football match"
+        },
+        {
+          "number": 16,
+          "title": "At home"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "textbookTitle": "Tiếng Anh 2 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "At my birthday party"
+        },
+        {
+          "number": 2,
+          "title": "In the backyard"
+        },
+        {
+          "number": 3,
+          "title": "At the seaside"
+        },
+        {
+          "number": 4,
+          "title": "In the countryside"
+        },
+        {
+          "number": 5,
+          "title": "In the classroom"
+        },
+        {
+          "number": 6,
+          "title": "On the farm"
+        },
+        {
+          "number": 7,
+          "title": "In the kitchen"
+        },
+        {
+          "number": 8,
+          "title": "In the village"
+        },
+        {
+          "number": 9,
+          "title": "In the grocery store"
+        },
+        {
+          "number": 10,
+          "title": "At the zoo"
+        },
+        {
+          "number": 11,
+          "title": "In the playground"
+        },
+        {
+          "number": 12,
+          "title": "At the café"
+        },
+        {
+          "number": 13,
+          "title": "In the maths class"
+        },
+        {
+          "number": 14,
+          "title": "At home"
+        },
+        {
+          "number": 15,
+          "title": "In the clothes shop"
+        },
+        {
+          "number": 16,
+          "title": "At the campsite"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "textbookTitle": "Tiếng Anh 3 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Hello"
+        },
+        {
+          "number": 2,
+          "title": "Our names"
+        },
+        {
+          "number": 3,
+          "title": "Our friends"
+        },
+        {
+          "number": 4,
+          "title": "Our bodies"
+        },
+        {
+          "number": 5,
+          "title": "My hobbies"
+        },
+        {
+          "number": 6,
+          "title": "Our school"
+        },
+        {
+          "number": 7,
+          "title": "Classroom instructions"
+        },
+        {
+          "number": 8,
+          "title": "My school things"
+        },
+        {
+          "number": 9,
+          "title": "Colours"
+        },
+        {
+          "number": 10,
+          "title": "Break time activities"
+        },
+        {
+          "number": 11,
+          "title": "My family"
+        },
+        {
+          "number": 12,
+          "title": "Jobs"
+        },
+        {
+          "number": 13,
+          "title": "My house"
+        },
+        {
+          "number": 14,
+          "title": "My bedroom"
+        },
+        {
+          "number": 15,
+          "title": "At the dining table"
+        },
+        {
+          "number": 16,
+          "title": "My pets"
+        },
+        {
+          "number": 17,
+          "title": "Our toys"
+        },
+        {
+          "number": 18,
+          "title": "Playing and doing"
+        },
+        {
+          "number": 19,
+          "title": "Outdoor activities"
+        },
+        {
+          "number": 20,
+          "title": "At the zoo"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "textbookTitle": "Tiếng Anh 4 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "My friends"
+        },
+        {
+          "number": 2,
+          "title": "Time and daily routines"
+        },
+        {
+          "number": 3,
+          "title": "My week"
+        },
+        {
+          "number": 4,
+          "title": "My birthday party"
+        },
+        {
+          "number": 5,
+          "title": "Things we can do"
+        },
+        {
+          "number": 6,
+          "title": "Our school facilities"
+        },
+        {
+          "number": 7,
+          "title": "Our timetables"
+        },
+        {
+          "number": 8,
+          "title": "My favourite subjects"
+        },
+        {
+          "number": 9,
+          "title": "Our sports day"
+        },
+        {
+          "number": 10,
+          "title": "Our summer holidays"
+        },
+        {
+          "number": 11,
+          "title": "My home"
+        },
+        {
+          "number": 12,
+          "title": "Jobs"
+        },
+        {
+          "number": 13,
+          "title": "Appearance"
+        },
+        {
+          "number": 14,
+          "title": "Daily activities"
+        },
+        {
+          "number": 15,
+          "title": "My family's weekends"
+        },
+        {
+          "number": 16,
+          "title": "Weather"
+        },
+        {
+          "number": 17,
+          "title": "In the city"
+        },
+        {
+          "number": 18,
+          "title": "At the shopping centre"
+        },
+        {
+          "number": 19,
+          "title": "The animal world"
+        },
+        {
+          "number": 20,
+          "title": "At summer camp"
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "textbookTitle": "Tiếng Anh 5 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "All about me!"
+        },
+        {
+          "number": 2,
+          "title": "Our homes"
+        },
+        {
+          "number": 3,
+          "title": "My foreign friends"
+        },
+        {
+          "number": 4,
+          "title": "Our free-time activities"
+        },
+        {
+          "number": 5,
+          "title": "My future job"
+        },
+        {
+          "number": 6,
+          "title": "Our school rooms"
+        },
+        {
+          "number": 7,
+          "title": "Our favourite school activities"
+        },
+        {
+          "number": 8,
+          "title": "In our classroom"
+        },
+        {
+          "number": 9,
+          "title": "Our outdoor activities"
+        },
+        {
+          "number": 10,
+          "title": "Our school trip"
+        },
+        {
+          "number": 11,
+          "title": "Family time"
+        },
+        {
+          "number": 12,
+          "title": "Our Tet holiday"
+        },
+        {
+          "number": 13,
+          "title": "Our special days"
+        },
+        {
+          "number": 14,
+          "title": "Staying healthy"
+        },
+        {
+          "number": 15,
+          "title": "Our health"
+        },
+        {
+          "number": 16,
+          "title": "Seasons and the weather"
+        },
+        {
+          "number": 17,
+          "title": "Stories for children"
+        },
+        {
+          "number": 18,
+          "title": "Means of transport"
+        },
+        {
+          "number": 19,
+          "title": "Places of interest"
+        },
+        {
+          "number": 20,
+          "title": "Our summer holidays"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "textbookTitle": "Tiếng Anh 6 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "My New School"
+        },
+        {
+          "number": 2,
+          "title": "My House"
+        },
+        {
+          "number": 3,
+          "title": "My Friends"
+        },
+        {
+          "number": 4,
+          "title": "My Neighbourhood"
+        },
+        {
+          "number": 5,
+          "title": "Natural Wonders of Viet Nam"
+        },
+        {
+          "number": 6,
+          "title": "Our Tet Holiday"
+        },
+        {
+          "number": 7,
+          "title": "Television"
+        },
+        {
+          "number": 8,
+          "title": "Sports and Games"
+        },
+        {
+          "number": 9,
+          "title": "Cities of the World"
+        },
+        {
+          "number": 10,
+          "title": "Our Houses in the Future"
+        },
+        {
+          "number": 11,
+          "title": "Our Greener World"
+        },
+        {
+          "number": 12,
+          "title": "Robots"
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "textbookTitle": "Tiếng Anh 7 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Hobbies"
+        },
+        {
+          "number": 2,
+          "title": "Healthy Living"
+        },
+        {
+          "number": 3,
+          "title": "Community Service"
+        },
+        {
+          "number": 4,
+          "title": "Music and Arts"
+        },
+        {
+          "number": 5,
+          "title": "Food and Drink"
+        },
+        {
+          "number": 6,
+          "title": "A Visit to a School"
+        },
+        {
+          "number": 7,
+          "title": "Traffic"
+        },
+        {
+          "number": 8,
+          "title": "Films"
+        },
+        {
+          "number": 9,
+          "title": "Festivals around the World"
+        },
+        {
+          "number": 10,
+          "title": "Energy Sources"
+        },
+        {
+          "number": 11,
+          "title": "Travelling in the Future"
+        },
+        {
+          "number": 12,
+          "title": "English-speaking Countries"
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "textbookTitle": "Tiếng Anh 8 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Leisure Time"
+        },
+        {
+          "number": 2,
+          "title": "Life in the Countryside"
+        },
+        {
+          "number": 3,
+          "title": "Teenagers"
+        },
+        {
+          "number": 4,
+          "title": "Ethnic Groups of Viet Nam"
+        },
+        {
+          "number": 5,
+          "title": "Our Customs and Traditions"
+        },
+        {
+          "number": 6,
+          "title": "Lifestyles"
+        },
+        {
+          "number": 7,
+          "title": "Environmental Protection"
+        },
+        {
+          "number": 8,
+          "title": "Shopping"
+        },
+        {
+          "number": 9,
+          "title": "Natural Disasters"
+        },
+        {
+          "number": 10,
+          "title": "Communication in the Future"
+        },
+        {
+          "number": 11,
+          "title": "Science and Technology"
+        },
+        {
+          "number": 12,
+          "title": "Life on Other Planets"
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "textbookTitle": "Tiếng Anh 9 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Local Community"
+        },
+        {
+          "number": 2,
+          "title": "City Life"
+        },
+        {
+          "number": 3,
+          "title": "Healthy Living for Teens"
+        },
+        {
+          "number": 4,
+          "title": "Remembering the Past"
+        },
+        {
+          "number": 5,
+          "title": "Our Experiences"
+        },
+        {
+          "number": 6,
+          "title": "Vietnamese Lifestyle: Then and Now"
+        },
+        {
+          "number": 7,
+          "title": "Natural Wonders of the World"
+        },
+        {
+          "number": 8,
+          "title": "Tourism"
+        },
+        {
+          "number": 9,
+          "title": "World Englishes"
+        },
+        {
+          "number": 10,
+          "title": "Planet Earth"
+        },
+        {
+          "number": 11,
+          "title": "Electronic Devices"
+        },
+        {
+          "number": 12,
+          "title": "Career Choices"
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "textbookTitle": "Tiếng Anh 10 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Family Life"
+        },
+        {
+          "number": 2,
+          "title": "Humans and the Environment"
+        },
+        {
+          "number": 3,
+          "title": "Music"
+        },
+        {
+          "number": 4,
+          "title": "For a Better Community"
+        },
+        {
+          "number": 5,
+          "title": "Inventions"
+        },
+        {
+          "number": 6,
+          "title": "Gender Equality"
+        },
+        {
+          "number": 7,
+          "title": "Viet Nam and International Organisations"
+        },
+        {
+          "number": 8,
+          "title": "New Ways to Learn"
+        },
+        {
+          "number": 9,
+          "title": "Protecting the Environment"
+        },
+        {
+          "number": 10,
+          "title": "Ecotourism"
+        }
+      ]
+    },
+    {
+      "level": 11,
+      "textbookTitle": "Tiếng Anh 11 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "A Long and Healthy Life"
+        },
+        {
+          "number": 2,
+          "title": "The Generation Gap"
+        },
+        {
+          "number": 3,
+          "title": "Cities of the Future"
+        },
+        {
+          "number": 4,
+          "title": "ASEAN and Viet Nam"
+        },
+        {
+          "number": 5,
+          "title": "Global Warming"
+        },
+        {
+          "number": 6,
+          "title": "Preserving Our Heritage"
+        },
+        {
+          "number": 7,
+          "title": "Education Options for School-leavers"
+        },
+        {
+          "number": 8,
+          "title": "Becoming Independent"
+        },
+        {
+          "number": 9,
+          "title": "Social Issues"
+        },
+        {
+          "number": 10,
+          "title": "The Ecosystem"
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "textbookTitle": "Tiếng Anh 12 Global Success",
+      "units": [
+        {
+          "number": 1,
+          "title": "Life Stories We Admire"
+        },
+        {
+          "number": 2,
+          "title": "A Multicultural World"
+        },
+        {
+          "number": 3,
+          "title": "Green Living"
+        },
+        {
+          "number": 4,
+          "title": "Urbanisation"
+        },
+        {
+          "number": 5,
+          "title": "The World of Work"
+        },
+        {
+          "number": 6,
+          "title": "Artificial Intelligence"
+        },
+        {
+          "number": 7,
+          "title": "The World of Mass Media"
+        },
+        {
+          "number": 8,
+          "title": "Wildlife Conservation"
+        },
+        {
+          "number": 9,
+          "title": "Career Paths"
+        },
+        {
+          "number": 10,
+          "title": "Lifelong Learning"
+        }
+      ]
+    }
+  ]
+}

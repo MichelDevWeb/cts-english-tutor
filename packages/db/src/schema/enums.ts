@@ -3,14 +3,30 @@ import { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES } from "@cts/share
 // Value lists for TEXT columns. Shared ones come from @cts/shared so app and DB stay in sync.
 export { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES };
 
+/** Lesson sections inside a Unit. Structure differs by school stage (see seed lessonTemplates). */
 export const LESSON_TYPES = [
+  // Tiểu học
+  "lesson_1",
+  "lesson_2",
+  "lesson_3",
+  // THCS and THPT
   "getting_started",
+  // THCS
   "closer_look_1",
   "closer_look_2",
   "communication",
   "skills_1",
   "skills_2",
   "looking_back_project",
+  // THPT
+  "language",
+  "reading",
+  "speaking",
+  "listening",
+  "writing",
+  "communication_culture",
+  "looking_back",
+  "project",
   "other",
 ] as const;
 

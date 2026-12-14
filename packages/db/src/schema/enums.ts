@@ -45,6 +45,8 @@ export const AI_JOB_TYPES = [
   "test",
   "verify",
   "grade_writing",
+  /** Smoke-test job (T0.6): one small Claude call. */
+  "sample",
 ] as const;
 export const AI_JOB_STATUSES = [
   "queued",

@@ -9,7 +9,8 @@ Open items that were skipped or need the owner are in docs/TODO.md: check it, an
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth) and T0.5 (app shells) are done; next is T0.6 (Queues + Workflows).
+Phase 0 (foundation) is done: T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth), T0.5 (app shells), T0.6 (Queues + Workflows, Claude wrapper).
+Next is phase 1, starting with T1.1 (OCR test set), which needs sample pages from the owner (see docs/TODO.md).
 Do not build features from later phases.
 
 ## Repo layout
@@ -17,7 +18,7 @@ Do not build features from later phases.
 - apps/web Next.js App Router (teacher, admin, student web)
 - apps/mobile Expo (student app, teacher document scanner). See apps/mobile/AGENTS.md for Expo rules.
 - apps/api Hono on Cloudflare Workers
-- apps/worker Cloudflare Workflows + Queues for all AI and document jobs (BullMQ code is replaced in T0.6)
+- apps/worker Cloudflare Worker: consumes the cts-ai-jobs queue and runs each ai_jobs row as an AiJobWorkflow instance (src/runner.ts holds the steps)
 - packages/shared Zod schemas, types, scoring logic shared by web, mobile, api
 - packages/db Drizzle schema for Cloudflare D1 (SQLite), migrations, seed data (curriculum JSON)
 - packages/ai Claude client wrapper, model config, versioned prompts, pipelines
@@ -33,7 +34,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - pnpm db:seed load curriculum seed (packages/db/seed/*.json) into the local D1; add a textbook series by adding a JSON file in packages/db/seed/series
 - pnpm --filter @cts/api create-admin -- --email <email> --name <name> [--remote] create an admin (public sign-up is disabled); copy apps/api/.dev.vars.example to .dev.vars first
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
-- pnpm dev run web (3000), api (8787), worker
+- pnpm dev run web (3000) and api + worker in one `wrangler dev` (8787), so the local queue reaches the worker; copy apps/worker/.dev.vars.example to .dev.vars (ANTHROPIC_BASE_URL can point at a local mock)
 - pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
 - pnpm --filter @cts/mobile start (set EXPO_PUBLIC_API_URL in apps/mobile/.env to your LAN IP for a real phone)
 - Web proxies /api/* to the API (next.config.ts rewrites, API_URL), so cookies are first-party; mobile calls the API directly with the Better Auth Expo client
@@ -49,9 +50,10 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - Every API route validates input with Zod (schemas in packages/shared) and checks role + ownership (owner_id) with requireUser/requireRole from apps/api/src/middleware.ts. Return 404, not 403, for another user's records. Add an access-control test for every new route (apps/api/src/access.test.ts).
 - Auth is Better Auth (apps/api/src/auth). Passwords use PBKDF2 via Web Crypto (password.ts) to stay inside the Workers CPU limit; do not switch back to the default scrypt.
 - Students must never receive content whose status is not `approved`.
-- AI calls only through packages/ai: it logs ai_usage, enforces daily cost caps, handles retries.
+- AI calls only through packages/ai `callClaude`: it checks the daily cap (AI_DAILY_CAP_USD, day starts 00:00 Vietnam time), logs ai_usage, checks stop_reason. Retries come from the SDK and the Workflow step (3 retries, exponential).
+- A new job type: add it to AI_JOB_TYPES (migration), a prompt + pipeline in packages/ai, and a case in apps/worker/src/runner.ts. The API only inserts the ai_jobs row and enqueues { jobId }.
 - Long AI work runs in apps/worker as Cloudflare Workflows, never inside an API request.
-- Model: `claude-opus-5-5` by default. Set `output_config.effort` explicitly (default is medium; use high for lesson plans and tests). Thinking cannot be disabled on this model; do not send budget_tokens.
+- Model: `claude-opus-5-5` by default. Set `output_config.effort` explicitly (default is medium; use high for lesson plans and tests). Thinking cannot be disabled on this model; do not send budget_tokens. Server-side fallbacks are on (`fallbacks: "default"`); cost is priced by `response.model`.
 - Use structured outputs (`output_config.format`) with JSON Schema generated from Zod. No assistant prefill. No forced tool_choice (`any`/`tool` returns 400).
 - Always check `stop_reason` (including `refusal`) before reading content. Stream long requests.
 - Prompts live in packages/ai/prompts/<name>.v<N>.ts. Never edit a released prompt in place; add a new version and record prompt_ref.

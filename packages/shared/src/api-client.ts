@@ -1,5 +1,6 @@
 import type { Role } from "./roles";
 import type { CreateInviteInput, CreateStudentInput, RedeemInviteInput } from "./accounts";
+import type { AiJobView, CreateSampleJobInput } from "./jobs";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -83,6 +84,10 @@ export function createApiClient(opts: ApiClientOptions) {
       request<Invite>("POST", "/teacher/invites", input),
     redeemInvite: (input: RedeemInviteInput) =>
       request<CreatedStudent>("POST", "/invites/redeem", input),
+    createSampleJob: (input: CreateSampleJobInput) =>
+      request<{ job: AiJobView }>("POST", "/jobs/sample", input),
+    listJobs: () => request<{ jobs: AiJobView[] }>("GET", "/jobs"),
+    getJob: (id: string) => request<{ job: AiJobView }>("GET", `/jobs/${encodeURIComponent(id)}`),
   };
 }
 

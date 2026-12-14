@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "wrangler dev -c wrangler.jsonc -c ../worker/wrangler.jsonc --port 8787",
     "lint": "eslint src scripts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",

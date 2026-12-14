@@ -17,7 +17,10 @@ import { hashPassword } from "../src/auth/password";
 
 const DB_NAME = "cts-english-tutor-db";
 
+// `pnpm create-admin -- --email ...` forwards the "--" separator: drop it.
+const argv = process.argv.slice(2);
 const { values } = parseArgs({
+  args: argv[0] === "--" ? argv.slice(1) : argv,
   options: {
     email: { type: "string" },
     name: { type: "string" },

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "cts-worker",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Public settings. ANTHROPIC_API_KEY is a secret: .dev.vars locally,
+  // `wrangler secret put ANTHROPIC_API_KEY` for production.
+  "vars": {
+    // Daily cap for all Claude calls, in USD. The day resets at 00:00 Vietnam time.
+    "AI_DAILY_CAP_USD": "2",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cts-english-tutor-db",
+      "database_id": "96c60864-3360-4203-8e75-ba753b2888f6",
+      "migrations_dir": "../../packages/db/migrations",
+    },
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "cts-ai-jobs",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+      },
+    ],
+  },
+  "workflows": [
+    {
+      "name": "cts-ai-job",
+      "binding": "AI_JOB_WORKFLOW",
+      "class_name": "AiJobWorkflow",
+    },
+  ],
+}

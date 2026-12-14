@@ -1,5 +1,6 @@
 import type { Db } from "@cts/db";
 import { schema } from "@cts/db";
+import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins/username";
@@ -49,6 +50,8 @@ export function createAuth(db: Db, config: AuthConfig) {
       password: { hash: hashPassword, verify: verifyPassword },
     },
     plugins: [
+      // Lets the Expo app (no browser origin, cookies kept in SecureStore) use the same sessions.
+      expo(),
       username({
         usernameValidator: (name) => USERNAME_PATTERN.test(name),
         displayUsername: false,

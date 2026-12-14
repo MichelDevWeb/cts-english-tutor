@@ -4,13 +4,16 @@ English tutoring platform for Vietnamese students, grades 1-12 (GDPT 2018 curric
 Teachers/admins use the web app; students use the Expo mobile app (and the web).
 Core feature: turn PDFs and scanned paper documents into lesson plans (giáo án, CV 5512),
 grammar sheets, study materials and exercises, always reviewed by a teacher before students see them.
-The full plan lives in docs/PLAN.md. Read it before starting a task.
-Open items that were skipped or need the owner are in docs/TODO.md: check it, and update it in the same PR when you finish or add one.
+Start with docs/README.md (index of all project docs). The full plan is docs/PLAN.md: read the task there before starting.
+What is actually built: docs/ARCHITECTURE.md. Past decisions: docs/DECISIONS.md. Task status per phase: docs/phases/.
+Open items that were skipped or need the owner are in docs/TODO.md.
+In the same PR as each task, update docs/phases/phase-N.md, docs/TODO.md, and DECISIONS.md / ARCHITECTURE.md when they change.
 
 ## Current phase
 
 Phase 0 (foundation) is done: T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth), T0.5 (app shells), T0.6 (Queues + Workflows, Claude wrapper).
-Next is phase 1, starting with T1.1 (OCR test set), which needs sample pages from the owner (see docs/TODO.md).
+Next is phase 1 (docs/phases/phase-1.md). T1.1 (OCR test set) needs sample pages from the owner; T1.2 (upload + library) can start without them.
+The Claude API key is deferred by the owner: develop and test AI jobs against the mock (apps/worker/scripts/mock-claude.mjs).
 Do not build features from later phases.
 
 ## Repo layout

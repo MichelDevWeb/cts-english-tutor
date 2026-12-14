@@ -3,7 +3,7 @@
 Danh sách việc chưa làm hoặc làm dở, để xử lý sau (ví dụ bằng Claude Code CLI).
 Mỗi mục ghi: việc gì, vì sao chưa làm, cách làm. Khi xong một mục, xoá nó trong cùng PR.
 
-Cập nhật lần cuối: 2026-12-15, sau T0.6.
+Cập nhật lần cuối: 2026-12-15, sau T0.6 và sắp xếp lại docs/.
 
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
@@ -12,8 +12,6 @@ Cập nhật lần cuối: 2026-12-15, sau T0.6.
 - [ ] **Tạo tài khoản admin trên D1 thật.** `pnpm --filter @cts/api create-admin -- --email <email> --name "<tên>" --remote` (cần `npx wrangler login` trước). Mật khẩu chỉ được băm trên máy bạn.
 - [ ] **Đăng nhập Google** (kế hoạch có, chưa làm): tạo OAuth client trên Google Cloud Console, rồi thêm `socialProviders.google` vào `apps/api/src/auth/auth.ts` với `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` qua `wrangler secret put`.
 - [ ] **Nghiệm thu T0.5 trên thiết bị thật:** đăng nhập cùng một tài khoản trên web và Expo Go (Android thật, iOS thật hoặc giả lập). Môi trường cloud của Claude không có thiết bị; đã kiểm tra bản web của app ở khung 360x640 và đóng gói Android thành công. Cách chạy: `cd apps/api && npx wrangler dev --ip 0.0.0.0`, tạo `apps/mobile/.env` với `EXPO_PUBLIC_API_URL=http://<IP-máy-tính>:8787`, rồi `pnpm --filter @cts/mobile start` và quét QR bằng Expo Go. Nếu đăng nhập trên điện thoại bị từ chối vì origin, thêm origin mà Expo Go gửi (ví dụ `exp://<IP>:8081`) vào `TRUSTED_ORIGINS` trong `apps/api/wrangler.jsonc`.
-- [ ] **Khóa Claude API cho worker.** Local: chép `apps/worker/.dev.vars.example` thành `.dev.vars` và điền `ANTHROPIC_API_KEY`. Production: `cd apps/worker && npx wrangler secret put ANTHROPIC_API_KEY`. Hạn mức mỗi ngày là `AI_DAILY_CAP_USD` trong `apps/worker/wrangler.jsonc` (mặc định 2 USD), sửa theo ngân sách của bạn.
-- [ ] **Chạy job mẫu với Claude thật (tốn tiền, khoảng 0,01 USD/lần).** Trong cloud, job mẫu chỉ được chạy với Claude giả lập. Cách chạy: `pnpm dev`, đăng nhập admin hoặc giáo viên, rồi `POST /api/jobs/sample` với `{"grammarPoint":"present perfect","grade":8}` và xem `GET /api/jobs/<id>`; kiểm tra bảng `ai_usage` có đúng số token với Claude Console.
 - [ ] **Tạo queue trước lần deploy đầu của worker:** `npx wrangler queues create cts-ai-jobs` (cần `wrangler login`). Workflow `cts-ai-job` được tạo khi `pnpm --filter @cts/worker deploy`.
 - [ ] **T1.1 cần bộ trang mẫu của bạn:** 20 đến 30 trang (PDF có chữ, PDF scan, ảnh chụp điện thoại, bảng, chữ viết tay, đề cũ) kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git).
 
@@ -33,3 +31,8 @@ Cập nhật lần cuối: 2026-12-15, sau T0.6.
 - [ ] **Hàng đợi lỗi (dead-letter queue)** cho `cts-ai-jobs`: hiện thông điệp lỗi quá 5 lần bị bỏ (job vẫn ở `queued`). Thêm DLQ hoặc cron quét job `queued` quá lâu.
 - [ ] **Hiển thị trạng thái job trên web** (danh sách job, nút tạo job mẫu): API đã có `/api/jobs`, client có `createSampleJob/listJobs/getJob`, chưa có màn hình. Làm cùng màn hình tài liệu ở T1.2.
 - [ ] **Ghi giá cache-write riêng trong `ai_usage`:** bảng chưa có cột này, đang cộng vào `input_tokens` (chi phí vẫn tính đúng 1,25x). Thêm cột khi bắt đầu dùng prompt caching.
+
+## Để sau (bạn đã chọn hoãn)
+
+- [ ] **Khóa Claude API cho worker** (bạn chọn để sau, 15/12/2026; trong lúc đó dùng Claude giả lập `apps/worker/scripts/mock-claude.mjs`). Local: chép `apps/worker/.dev.vars.example` thành `.dev.vars` và điền `ANTHROPIC_API_KEY`. Production: `cd apps/worker && npx wrangler secret put ANTHROPIC_API_KEY`. Hạn mức mỗi ngày là `AI_DAILY_CAP_USD` trong `apps/worker/wrangler.jsonc` (mặc định 2 USD), sửa theo ngân sách của bạn.
+- [ ] **Chạy job mẫu với Claude thật (tốn tiền, khoảng 0,01 USD/lần).** Trong cloud, job mẫu chỉ được chạy với Claude giả lập. Cách chạy: `pnpm dev`, đăng nhập admin hoặc giáo viên, rồi `POST /api/jobs/sample` với `{"grammarPoint":"present perfect","grade":8}` và xem `GET /api/jobs/<id>`; kiểm tra bảng `ai_usage` có đúng số token với Claude Console.

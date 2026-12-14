@@ -2,7 +2,7 @@
 
 Dec 14, 2026 · @Micheo
 
-> Bản gốc có sơ đồ kiến trúc và sơ đồ pipeline: https://claude.ai/artifact/UYH6hSxbPDb5fnYGUn3gEd
+> Bản gốc (có sơ đồ kiến trúc và sơ đồ pipeline): https://claude.ai/artifact/UYH6hSxbPDb5fnYGUn3gEd. File này là bản xuất Markdown; khi kế hoạch đổi, sửa bản gốc rồi xuất lại.
 
 ## Tổng quan
 
@@ -114,15 +114,15 @@ Web và mobile chỉ gọi API; mọi tác vụ AI dài (đọc PDF, sinh giáo 
 | Quét tài liệu trên mobile | `react-native-document-scanner-plugin` (VisionKit trên iOS, ML Kit Document Scanner trên Android) | Tự bắt góc, làm phẳng, nhiều trang, chạy trên máy |
 | API | Hono + `@hono/zod-openapi` trên Cloudflare Workers | Nhẹ, sinh tài liệu OpenAPI, từ đó sinh client dùng chung |
 | Xác thực | Better Auth (email, Google; học sinh dùng tên đăng nhập + mật khẩu do giáo viên cấp) | Tự host, không khóa nhà cung cấp |
-| Cơ sở dữ liệu | Cloudflare D1 (SQLite) + Drizzle ORM; vector trong Cloudflare Vectorize (768 chiều, embedding bằng Workers AI) | Thuần Cloudflare, có gói miễn phí; D1 chạy local ngay trong `wrangler dev` |
-| Hàng đợi | Cloudflare Queues + Workflows | Retry, các bước bền vững, theo dõi tiến độ job; `wrangler dev` giả lập khi chạy local |
+| Cơ sở dữ liệu | Cloudflare D1 (SQLite) + Drizzle ORM; vector trong Cloudflare Vectorize (768 chiều, embedding bằng Workers AI) | Thuần Cloudflare, có gói miễn phí; D1 chạy local ngay trong wrangler dev |
+| Hàng đợi | Cloudflare Queues + Workflows | Retry, các bước bền vững, theo dõi tiến độ job; wrangler dev giả lập khi chạy local |
 | Lưu file | Cloudflare R2 (API giống S3), URL ký có hạn | Không tính phí băng thông tải xuống |
-| Xử lý PDF/ảnh | Claude đọc PDF trực tiếp; `unpdf` (lớp chữ, tách trang) trong Worker; Cloudflare Images (xoay, nén ảnh chụp); Cloudflare Containers cho việc nặng nếu cần | Workers không chạy được thư viện native như `sharp` |
+| Xử lý PDF/ảnh | Claude đọc PDF trực tiếp; `unpdf` (lớp chữ, tách trang) trong Worker; Cloudflare Images (xoay, nén ảnh chụp); Cloudflare Containers cho việc nặng nếu cần | Workers không chạy được thư viện native như sharp |
 | AI | Anthropic TypeScript SDK (`@anthropic-ai/sdk`), mặc định `claude-opus-5-5`, structured outputs | Đọc PDF và ảnh trực tiếp, tiếng Việt tốt, trả JSON đúng schema |
 | Xuất file | `docx` (Word), Playwright in HTML ra PDF | Giáo viên in hoặc chỉnh tiếp trong Word |
 | Giọng nói (giai đoạn 2, 3) | Azure AI Speech: text-to-speech và Pronunciation Assessment | Chấm phát âm theo từng âm vị, có giọng Anh-Mỹ và Anh-Anh |
 | Lặp lại ngắt quãng | `ts-fsrs` | Thuật toán FSRS hiện đại, có sẵn cho TypeScript |
-| Hạ tầng | Toàn bộ trên Cloudflare: web (OpenNext trên Workers), API, worker AI, D1, Vectorize, R2, Queues, Workflows. Local: `wrangler dev`, không cần Docker | Một nhà cung cấp; bắt đầu ở gói miễn phí |
+| Hạ tầng | Toàn bộ trên Cloudflare: web (OpenNext trên Workers), API, worker AI, D1, Vectorize, R2, Queues, Workflows. Local: wrangler dev, không cần Docker | Một nhà cung cấp; bắt đầu ở gói miễn phí |
 | Giám sát | Sentry (lỗi), PostHog (hành vi), bảng `ai_usage` tự ghi (chi phí AI) |  |
 | Kiểm thử | Vitest, Playwright (web), Maestro (mobile) |  |
 
@@ -151,7 +151,7 @@ Dữ liệu xoay quanh 4 cụm: chương trình học, tài liệu nguồn, nộ
 | `source_documents` | `owner_id`, `title`, `kind` (pdf, images), `unit_id?`, `status` (uploaded, extracting, review, ready, failed), `page_count`, `storage_key` | Một lần tải lên |
 | `document_pages` | `document_id`, `page_no`, `image_key`, `has_text_layer`, `ocr_markdown`, `ocr_confidence`, `edited_markdown`, `layout` (JSON khối: heading, đoạn, bảng, bài tập, hình) | Lưu cả bản AI đọc và bản giáo viên sửa |
 | `document_chunks` | `document_id`, `page_from`, `page_to`, `content`, `vector_id` (khóa của vector trong Vectorize) | Dùng để trích nguồn và tìm kiếm |
-| `ai_jobs` | `type` (extract, lesson\_plan, grammar, material, exercises, test, grade\_writing), `input_ref`, `status`, `progress`, `error`, `attempts` | Gắn với instance Cloudflare Workflow |
+| `ai_jobs` | `type` (extract, lesson\_plan, grammar, material, exercises, test, grade\_writing), `input_ref`, `status`, `progress`, `error`, `attempts` | Gắn với instance Cloudflare Workflow; có thêm output (kết quả job nhỏ) |
 | `ai_usage` | `job_id`, `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cost_usd` | Theo dõi chi phí |
 
 **Cụm 3: nội dung sinh ra**
@@ -191,7 +191,7 @@ Mỗi bước là một bước (step) của Cloudflare Workflow, ghi trạng th
 
 **Bước 1, thu nhận.** Web nhận PDF (tối đa 100 MB) hoặc nhiều ảnh JPG/PNG/HEIC. App mobile có nút "Quét tài liệu" dùng trình quét của hệ điều hành, tự cắt góc và làm phẳng trên máy, ghép nhiều trang thành một tài liệu. File tải thẳng lên R2 bằng URL ký sẵn, không đi qua API.
 
-**Bước 2, tiền xử lý.** `unpdf` tách từng trang (ảnh chụp đi qua Cloudflare Images để xoay và nén), kiểm tra trang có lớp chữ thật hay không (PDF xuất từ Word có, PDF scan thì không), và render mỗi trang thành ảnh khoảng 1.500 px cạnh dài. `sharp` tự xoay theo EXIF, tăng tương phản, nén JPEG. Ảnh trang lưu lại để hiển thị cạnh văn bản khi soát.
+**Bước 2, tiền xử lý.** `unpdf` tách từng trang và kiểm tra trang có lớp chữ thật hay không (PDF xuất từ Word có, PDF scan thì không). Ảnh chụp đi qua Cloudflare Images để tự xoay theo EXIF và nén; trang cần render thành ảnh (khoảng 1.500 px cạnh dài) chạy trong Cloudflare Containers nếu Worker không làm được. Ảnh trang lưu lại để hiển thị cạnh văn bản khi soát.
 
 **Bước 3, trích xuất.** Gửi Claude từng nhóm 4 đến 8 trang (ảnh trang, kèm lớp chữ nếu có để làm gợi ý). Yêu cầu trả về qua structured outputs một JSON cho mỗi trang: `markdown` (giữ dấu tiếng Việt, bảng thành bảng Markdown, chỗ trống điền từ giữ nguyên `____`, tranh thay bằng `[Hình: mô tả ngắn]`), `blocks` (loại khối: tiêu đề, đoạn đọc, bài tập kèm số bài, bảng từ vựng, hộp ngữ pháp, chữ viết tay), và `confidence` từ 0 đến 1 kèm danh sách đoạn không chắc chắn. Claude đọc được PDF trực tiếp, nhưng gửi theo nhóm trang giúp tiến độ hiển thị từng phần và lỗi một trang không làm hỏng cả tài liệu.
 
@@ -242,7 +242,7 @@ Phần văn bản tài liệu lặp lại ở các bước sinh nội dung đư�
 
 **Chi phí phía học sinh:** bài trắc nghiệm và điền từ chấm bằng code, không tốn tiền AI. AI nhận xét một đoạn văn khoảng 0,03 USD. Chấm phát âm và đọc văn bản thành giọng nói tính theo thời lượng audio và số ký tự của Azure; cần xem bảng giá Azure tại thời điểm làm giai đoạn 3. Audio bài nghe sinh một lần rồi lưu lại, không sinh lại mỗi lần nghe.
 
-**Hạ tầng (gần đúng, cần kiểm lại khi đăng ký):** gói miễn phí của Cloudflare đủ cho giai đoạn đầu (Workers 100.000 request/ngày, D1 5 GB và 100.000 lượt ghi/ngày, Queues 10.000 thao tác/ngày, Workflows, R2 10 GB, Vectorize 5 triệu chiều lưu trữ); khi chạm giới hạn, gói Workers Paid khoảng 5 USD/tháng. Tài khoản Apple Developer 99 USD/năm và Google Play 25 USD một lần để đưa app lên cửa hàng.
+**Hạ tầng (gần đúng, cần kiểm lại khi đăng ký):** gói miễn phí của Cloudflare đủ cho giai đoạn đầu (Workers 100.000 request/ngày, D1 5 GB và 100.000 lượt ghi/ngày, Queues 10.000 thao tác/ngày, Workflows, R2 10 GB, Vectorize 5 triệu chiều lưu trữ); khi chạm giới hạn, gói Workers Paid khoảng 5 USD/tháng. Chi phí Claude có hạn mức theo ngày (mặc định 2 USD). Tài khoản Apple Developer 99 USD/năm và Google Play 25 USD một lần để đưa app lên cửa hàng.
 
 **Kiểm soát chi phí ngay từ MVP:**
 
@@ -250,6 +250,22 @@ Phần văn bản tài liệu lặp lại ở các bước sinh nội dung đư�
 - Băm nội dung file (SHA-256): cùng một file tải lại thì dùng lại kết quả đọc, không OCR lại.
 - Ghi `ai_usage` cho mọi lần gọi, bảng chi phí theo ngày, loại tác vụ và model trong trang admin.
 - Gia sư AI cho học sinh (giai đoạn 3) có giới hạn số lượt hỏi mỗi ngày.
+
+## Tiến độ
+
+Giai đoạn 0 (nền móng) đã xong ngày 14/12/2026; bước tiếp theo là T1.1, cần bạn chuẩn bị bộ trang mẫu. Chi tiết từng task nằm trong `docs/phases/phase-0.md` của repo.
+
+| Task | Trạng thái | PR | Kết quả chính |
+| --- | --- | --- | --- |
+| T0.1 Monorepo | Xong | commit đầu (d76c72d) | pnpm + Turborepo: web, mobile, api, worker và 3 package dùng chung |
+| T0.2 Cơ sở dữ liệu | Xong | [#1](https://github.com/MichelDevWeb/cts-english-tutor/pull/1), [#2](https://github.com/MichelDevWeb/cts-english-tutor/pull/2) | 29 bảng Drizzle cho D1; chuyển hẳn sang Cloudflare, bỏ Docker |
+| T0.3 Dữ liệu chương trình | Xong | [#3](https://github.com/MichelDevWeb/cts-english-tutor/pull/3), [#4](https://github.com/MichelDevWeb/cts-english-tutor/pull/4) | 170 Unit, 882 bài học, 63 điểm ngữ pháp; đã nạp lên D1 thật `cts-english-tutor-db` |
+| T0.4 Đăng nhập, phân quyền | Xong | [#5](https://github.com/MichelDevWeb/cts-english-tutor/pull/5) | Better Auth, mật khẩu PBKDF2; giáo viên chỉ thấy dữ liệu của mình |
+| T0.5 Khung web và mobile | Xong | [#7](https://github.com/MichelDevWeb/cts-english-tutor/pull/7) | Trang theo vai trò trên web; app Expo có đăng nhập và 4 tab |
+| T0.6 Hàng đợi, gọi Claude | Xong | [#8](https://github.com/MichelDevWeb/cts-english-tutor/pull/8) | Queues + Workflows; ghi token và chi phí; vượt hạn mức thì job chờ |
+| T1.1 Bộ tài liệu kiểm thử | Chờ bạn |  | Cần 20 đến 30 trang mẫu kèm bản chép đúng |
+
+Việc còn tồn (secret, deploy, khóa Claude API để sau) ghi trong `docs/TODO.md`.
 
 ## Lộ trình theo giai đoạn
 
@@ -259,7 +275,7 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
 
 1. **T0.1 Khởi tạo monorepo.** pnpm + Turborepo, TypeScript strict, ESLint, Prettier, Vitest; khung `apps/web`, `apps/mobile`, `apps/api`, `apps/worker`, `packages/shared`, `packages/db`, `packages/ai`; GitHub Actions chạy lint, typecheck, test.
    - Nghiệm thu: `pnpm dev` chạy đồng thời web, api, worker; `pnpm test` xanh; CI xanh trên pull request đầu tiên.
-2. **T0.2 Cơ sở dữ liệu.** Drizzle schema (SQLite cho D1) cho toàn bộ bảng ở phần Mô hình dữ liệu, migration áp dụng bằng `wrangler d1 migrations apply`.
+2. **T0.2 Cơ sở dữ liệu.** Drizzle schema cho toàn bộ bảng ở phần Mô hình dữ liệu, migration, áp dụng bằng wrangler d1 migrations apply, không cần Docker.
    - Nghiệm thu: `pnpm db:migrate` tạo đủ bảng trên DB trống; có test kiểm tra ràng buộc khóa ngoại chính.
 3. **T0.3 Dữ liệu chương trình mẫu.** Seed lớp 1 đến 12, bộ Global Success, danh sách Unit từng lớp, cấu trúc bài học, danh mục khoảng 60 điểm ngữ pháp. Nguồn là file JSON trong `packages/db/seed`, bạn kiểm tra lại tên Unit theo sách thật.
    - Nghiệm thu: trang admin liệt kê đủ 12 lớp và Unit; thêm bộ sách mới chỉ bằng file JSON, không sửa code.
@@ -347,71 +363,18 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
 
 Lịch dạy, điểm danh, nhật ký buổi học, theo dõi học phí; nhiều giáo viên dùng chung ngân hàng câu hỏi; phân quyền theo trung tâm. Chỉ làm khi bạn có thêm giáo viên hoặc cần quản lý vận hành.
 
-## Nội dung CLAUDE.md gợi ý
+## CLAUDE.md và thư mục docs trong repo
 
-Đặt file này ở gốc repo ngay từ task T0.1. Viết bằng tiếng Anh cho phần kỹ thuật (Claude Code đọc tốt cả hai), giữ thuật ngữ tiếng Việt của ngành giáo dục. Cập nhật mục "Current phase" mỗi khi chuyển giai đoạn.
+Repo [MichelDevWeb/cts-english-tutor](https://github.com/MichelDevWeb/cts-english-tutor) giữ bản hướng dẫn mà Claude Code (CLI) đọc mỗi lần làm việc. `CLAUDE.md` ở gốc repo nêu giai đoạn hiện tại, lệnh, quy tắc và thuật ngữ; nó được cập nhật trong cùng PR với mỗi task, nên bản trong repo là bản đúng nhất. Thư mục `docs/` chứa phần còn lại:
 
-```markdown
-# CTS English Tutor
-
-English tutoring platform for Vietnamese students, grades 1-12 (GDPT 2018 curriculum).
-Teachers/admins use the web app; students use the Expo mobile app (and the web).
-Core feature: turn PDFs and scanned paper documents into lesson plans (giáo án, CV 5512),
-grammar sheets, study materials and exercises, always reviewed by a teacher before students see them.
-The full plan lives in docs/PLAN.md. Read it before starting a task.
-
-## Current phase
-Phase 0 (foundation). Do not build features from later phases.
-
-## Repo layout
-- apps/web       Next.js App Router (teacher, admin, student web)
-- apps/mobile    Expo + Expo Router (student app, teacher document scanner)
-- apps/api       Hono + @hono/zod-openapi on Cloudflare Workers
-- apps/worker    Cloudflare Workflows + Queues for all AI and document jobs
-- packages/shared  Zod schemas, types, scoring logic shared by web, mobile, api
-- packages/db      Drizzle schema, migrations, seed data (curriculum JSON)
-- packages/ai      Claude client wrapper, versioned prompts, pipelines
-- packages/exporters  .docx and PDF export
-- eval/            OCR and generation evaluation sets and scripts (private data, gitignored)
-
-## Commands
-- pnpm dev            run web, api, worker
-- pnpm --filter mobile start
-- pnpm test           Vitest, all packages
-- pnpm typecheck && pnpm lint
-- pnpm db:migrate / pnpm db:seed
-- pnpm eval:ocr / pnpm eval:gen   (spends real API money; ask before running)
-
-## Rules
-- TypeScript strict. No `any` without a comment explaining why.
-- Every API route validates input with Zod and checks role + ownership (owner_id). Add a test for access control on every new route.
-- Students must never receive content whose status is not `approved`.
-- AI calls only through packages/ai `callClaude()`: it logs ai_usage, enforces daily cost caps, handles retries.
-- Long AI work runs in apps/worker as Cloudflare Workflows, never inside an API request.
-- Model: `claude-opus-5-5` by default. Set `output_config.effort` explicitly (default is medium; use high for lesson plans and tests). Thinking cannot be disabled on this model; do not send budget_tokens.
-- Use structured outputs (`output_config.format`) with JSON Schema generated from Zod. No assistant prefill. No forced tool_choice (`any`/`tool` returns 400).
-- Always check `stop_reason` (including `refusal`) before reading content. Stream long requests.
-- Prompts live in packages/ai/prompts/<name>.v<N>.ts. Never edit a released prompt in place; add a new version and record prompt_ref.
-- Every generated item stores source references (document id + page) for teacher verification.
-- Vietnamese UI text lives in i18n files (vi default, en secondary). Explanations for students are in Vietnamese.
-- Never commit student data, API keys, or textbook scans. Secrets via .env (see .env.example).
-- Mobile UI must work for grade-1 children: large tap targets (>= 48dp), minimal text, audio where possible.
-
-## Domain glossary
-- giáo án: lesson plan. CV 5512 format: I. Mục tiêu, II. Thiết bị dạy học và học liệu, III. Tiến trình dạy học
-  (4 activities: Mở đầu, Hình thành kiến thức, Luyện tập, Vận dụng; each with a) Mục tiêu b) Nội dung c) Sản phẩm d) Tổ chức thực hiện)
-- kiểm tra giữa kỳ / cuối kỳ: midterm / final tests. thi vào 10: grade-10 entrance exam (structure varies by province)
-- mức độ: nhận biết, thông hiểu, vận dụng, vận dụng cao (difficulty levels in exam matrices)
-- ma trận đề: exam blueprint (sections x question types x difficulty x points)
-- Unit lessons (Global Success): Getting Started, A Closer Look 1, A Closer Look 2, Communication, Skills 1, Skills 2, Looking Back & Project
-
-## Definition of done for a task
-- Acceptance criteria from docs/PLAN.md met and listed in the PR description
-- Tests added; pnpm test, typecheck, lint pass
-- No new console errors on web; mobile screen checked on a small Android screen
-```
-
-Ngoài CLAUDE.md, lưu bản kế hoạch này vào `docs/PLAN.md` trong repo (xuất tài liệu này ra Markdown) để Claude Code đọc được tiêu chí nghiệm thu của từng task.
+| File | Nội dung | Khi nào đọc |
+| --- | --- | --- |
+| `docs/README.md` | Mục lục và cách giao việc cho Claude CLI | Đầu mỗi phiên làm việc |
+| `docs/PLAN.md` | Bản Markdown của kế hoạch này | Trước mỗi task (tiêu chí nghiệm thu) |
+| `docs/ARCHITECTURE.md` | Kiến trúc đã xây: các app, luồng request, luồng job AI, tài nguyên Cloudflare | Khi sửa hoặc thêm thành phần |
+| `docs/DECISIONS.md` | Nhật ký quyết định kỹ thuật và lý do | Trước khi đổi một lựa chọn đã có |
+| `docs/phases/phase-N.md` | Từng task của giai đoạn: trạng thái, PR, kết quả nghiệm thu | Khi bắt đầu hoặc kết thúc task |
+| `docs/TODO.md` | Việc còn tồn: cần chủ dự án làm, hoặc để sau | Khi chọn việc tiếp theo |
 
 ## Triển khai lên Cloudflare
 
@@ -421,8 +384,8 @@ Quyết định ngày 14/12/2026: production chạy thuần Cloudflare và bắt
 | --- | --- | --- |
 | Web Next.js | `next dev` | Workers qua `@opennextjs/cloudflare` (không dùng Node.js middleware) |
 | API Hono | `wrangler dev` | Workers |
-| Worker AI | `wrangler dev` (giả lập Queues, Workflows) | Workers + Queues + Workflows; Cloudflare Containers cho việc cần thư viện native |
-| Cơ sở dữ liệu | D1 local của `wrangler dev` | Cloudflare D1 (SQLite), Drizzle |
+| Worker AI | Chạy chung `wrangler dev` với API (giả lập Queues, Workflows) | Workers + Queues + Workflows; Cloudflare Containers cho việc cần thư viện native |
+| Cơ sở dữ liệu | D1 local của `wrangler dev` | Cloudflare D1 `cts-english-tutor-db` (APAC), Drizzle |
 | Tìm kiếm vector | Vectorize (gọi remote khi cần) hoặc bỏ qua | Cloudflare Vectorize, embedding 768 chiều từ Workers AI |
 | File | Thư mục local của `wrangler dev` | R2 |
 | Ảnh chụp tài liệu | Bỏ qua bước nén | Cloudflare Images |
@@ -470,4 +433,4 @@ Acceptance criteria are listed under T1.3; show how each one is verified
 Do not run pnpm eval:ocr without asking me; it costs money.
 ```
 
-Nếu bạn muốn, tôi có thể tạo sẵn repo với CLAUDE.md, `docs/PLAN.md` và khung monorepo của task T0.1 để bạn bắt đầu ngay.
+Khi tài liệu này thay đổi, xuất lại ra Markdown và thay `docs/PLAN.md` trong repo (hoặc nhờ Claude làm việc này trong một PR).

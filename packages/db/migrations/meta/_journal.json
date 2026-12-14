@@ -15,6 +15,13 @@
       "when": 1797263545920,
       "tag": "0001_lesson_types",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797265092078,
+      "tag": "0002_auth",
+      "breakpoints": true
     }
   ]
 }

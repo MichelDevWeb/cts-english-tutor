@@ -17,3 +17,6 @@ apps/mobile/android/
 .open-next
 .wrangler
 packages/db/seed/.generated/
+
+# Wrangler local secrets
+.dev.vars

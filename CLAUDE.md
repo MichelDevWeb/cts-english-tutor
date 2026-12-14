@@ -5,6 +5,7 @@ Teachers/admins use the web app; students use the Expo mobile app (and the web).
 Core feature: turn PDFs and scanned paper documents into lesson plans (giáo án, CV 5512),
 grammar sheets, study materials and exercises, always reviewed by a teacher before students see them.
 The full plan lives in docs/PLAN.md. Read it before starting a task.
+Open items that were skipped or need the owner are in docs/TODO.md: check it, and update it in the same PR when you finish or add one.
 
 ## Current phase
 

@@ -8,9 +8,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "cts",
-      // Replace with the id printed by `wrangler d1 create cts` before the first remote deploy.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "cts-english-tutor-db",
+      // Production D1 (APAC), created 2026-12-14. Migrations 0000-0001 and the curriculum seed are applied.
+      "database_id": "96c60864-3360-4203-8e75-ba753b2888f6",
       "migrations_dir": "../../packages/db/migrations",
     },
   ],

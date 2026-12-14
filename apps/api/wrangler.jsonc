@@ -5,6 +5,14 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // Hyperdrive (Postgres), R2, Queues and Workflow bindings are added as tasks need them:
-  // T0.4 adds Hyperdrive with "localConnectionString" pointing at the Docker Postgres.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cts",
+      // Replace with the id printed by `wrangler d1 create cts` before the first remote deploy.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations",
+    },
+  ],
+  // R2, Vectorize, Queues and Workflow bindings are added by the tasks that need them.
 }

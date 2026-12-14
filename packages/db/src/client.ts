@@ -1,11 +1,9 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
-export function createDb(url = process.env.DATABASE_URL) {
-  if (!url) throw new Error("DATABASE_URL is not set");
-  const client = postgres(url, { max: 10 });
-  return drizzle(client, { schema, casing: "snake_case" });
+/** Drizzle client over a Cloudflare D1 binding (env.DB in Workers). */
+export function createDb(d1: D1Database) {
+  return drizzle(d1, { schema, casing: "snake_case" });
 }
 
 export type Db = ReturnType<typeof createDb>;

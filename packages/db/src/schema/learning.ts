@@ -1,41 +1,37 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean,
   check,
   index,
   integer,
-  jsonb,
-  pgTable,
   real,
+  sqliteTable,
   text,
-  timestamp,
   uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
-import { baseColumns } from "./common";
+} from "drizzle-orm/sqlite-core";
+import { baseColumns, inList, timestamp } from "./common";
 import { grades, grammarPoints, textbookSeries } from "./curriculum";
 import { questionSets, questions, vocabItems } from "./content";
-import { assignmentModeEnum, assignmentStatusEnum, skillEnum } from "./enums";
+import { ASSIGNMENT_MODES, ASSIGNMENT_STATUSES, SKILLS } from "./enums";
 import { users } from "./users";
 
 const studentId = () =>
-  uuid()
+  text()
     .notNull()
     .references(() => users.id, { onDelete: "cascade" });
 
 /** One profile per student; each 1-1 student has their own grade and textbook series. */
-export const studentProfiles = pgTable(
+export const studentProfiles = sqliteTable(
   "student_profiles",
   {
     ...baseColumns,
     userId: studentId(),
-    teacherId: uuid()
+    teacherId: text()
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    gradeId: uuid()
+    gradeId: text()
       .notNull()
       .references(() => grades.id, { onDelete: "restrict" }),
-    textbookSeriesId: uuid().references(() => textbookSeries.id, { onDelete: "set null" }),
+    textbookSeriesId: text().references(() => textbookSeries.id, { onDelete: "set null" }),
     school: text(),
     province: text(),
     goals: text(),
@@ -46,55 +42,61 @@ export const studentProfiles = pgTable(
   ],
 );
 
-export const assignments = pgTable(
+export const assignments = sqliteTable(
   "assignments",
   {
     ...baseColumns,
-    setId: uuid()
+    setId: text()
       .notNull()
       .references(() => questionSets.id, { onDelete: "cascade" }),
     studentId: studentId(),
-    assignedBy: uuid()
+    assignedBy: text()
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    dueAt: timestamp({ withTimezone: true }),
-    mode: assignmentModeEnum().notNull().default("practice"),
-    status: assignmentStatusEnum().notNull().default("assigned"),
+    dueAt: timestamp(),
+    mode: text({ enum: ASSIGNMENT_MODES }).notNull().default("practice"),
+    status: text({ enum: ASSIGNMENT_STATUSES }).notNull().default("assigned"),
   },
-  (t) => [index("assignments_student_status_idx").on(t.studentId, t.status)],
+  (t) => [
+    index("assignments_student_status_idx").on(t.studentId, t.status),
+    check("assignments_mode_ck", inList(t.mode, ASSIGNMENT_MODES)),
+    check("assignments_status_ck", inList(t.status, ASSIGNMENT_STATUSES)),
+  ],
 );
 
-export const attempts = pgTable(
+export const attempts = sqliteTable(
   "attempts",
   {
     ...baseColumns,
-    assignmentId: uuid().references(() => assignments.id, { onDelete: "set null" }),
+    assignmentId: text().references(() => assignments.id, { onDelete: "set null" }),
     studentId: studentId(),
-    setId: uuid()
+    setId: text()
       .notNull()
       .references(() => questionSets.id, { onDelete: "cascade" }),
-    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    submittedAt: timestamp({ withTimezone: true }),
+    startedAt: timestamp()
+      .notNull()
+      .$defaultFn(() => new Date()),
+    submittedAt: timestamp(),
     score: real(),
     maxScore: real(),
   },
   (t) => [index("attempts_student_idx").on(t.studentId)],
 );
 
-export const answers = pgTable(
+export const answers = sqliteTable(
   "answers",
   {
     ...baseColumns,
-    attemptId: uuid()
+    attemptId: text()
       .notNull()
       .references(() => attempts.id, { onDelete: "cascade" }),
-    questionId: uuid()
+    questionId: text()
       .notNull()
       .references(() => questions.id, { onDelete: "restrict" }),
-    response: jsonb().$type<unknown>().notNull(),
-    isCorrect: boolean(),
+    response: text({ mode: "json" }).$type<unknown>().notNull(),
+    isCorrect: integer({ mode: "boolean" }),
     points: real(),
-    aiFeedback: jsonb().$type<Record<string, unknown>>(),
+    aiFeedback: text({ mode: "json" }).$type<Record<string, unknown>>(),
     /** Teacher-confirmed score for open answers; wins over the AI score. */
     teacherOverride: real(),
   },
@@ -102,39 +104,42 @@ export const answers = pgTable(
 );
 
 /** Mastery per grammar point or per skill, recomputed after each attempt. */
-export const mastery = pgTable(
+export const mastery = sqliteTable(
   "mastery",
   {
     ...baseColumns,
     studentId: studentId(),
-    grammarPointId: uuid().references(() => grammarPoints.id, { onDelete: "cascade" }),
-    skill: skillEnum(),
+    grammarPointId: text().references(() => grammarPoints.id, { onDelete: "cascade" }),
+    skill: text({ enum: SKILLS }),
     score: real().notNull(),
-    lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp()
+      .notNull()
+      .$defaultFn(() => new Date()),
   },
   (t) => [
     check("mastery_one_target", sql`(${t.grammarPointId} is null) <> (${t.skill} is null)`),
     check("mastery_score_range", sql`${t.score} between 0 and 1`),
+    check("mastery_skill_ck", sql`${t.skill} is null or ${inList(t.skill, SKILLS)}`),
     uniqueIndex("mastery_student_grammar_uq").on(t.studentId, t.grammarPointId),
     uniqueIndex("mastery_student_skill_uq").on(t.studentId, t.skill),
   ],
 );
 
 /** Spaced-repetition cards (FSRS) for vocabulary and for questions answered wrong. */
-export const srsCards = pgTable(
+export const srsCards = sqliteTable(
   "srs_cards",
   {
     ...baseColumns,
     studentId: studentId(),
-    vocabItemId: uuid().references(() => vocabItems.id, { onDelete: "cascade" }),
-    questionId: uuid().references(() => questions.id, { onDelete: "cascade" }),
-    due: timestamp({ withTimezone: true }).notNull(),
+    vocabItemId: text().references(() => vocabItems.id, { onDelete: "cascade" }),
+    questionId: text().references(() => questions.id, { onDelete: "cascade" }),
+    due: timestamp().notNull(),
     stability: real().notNull().default(0),
     difficulty: real().notNull().default(0),
     reps: integer().notNull().default(0),
     lapses: integer().notNull().default(0),
     state: integer().notNull().default(0),
-    lastReview: timestamp({ withTimezone: true }),
+    lastReview: timestamp(),
   },
   (t) => [
     check("srs_cards_one_target", sql`(${t.vocabItemId} is null) <> (${t.questionId} is null)`),
@@ -143,16 +148,16 @@ export const srsCards = pgTable(
 );
 
 /** Parent consent for processing a minor's data (Nghị định 13/2023). */
-export const consents = pgTable(
+export const consents = sqliteTable(
   "consents",
   {
     ...baseColumns,
     studentId: studentId(),
     parentName: text().notNull(),
     parentContact: text().notNull(),
-    grantedAt: timestamp({ withTimezone: true }).notNull(),
-    revokedAt: timestamp({ withTimezone: true }),
-    scope: jsonb().$type<string[]>().notNull(),
+    grantedAt: timestamp().notNull(),
+    revokedAt: timestamp(),
+    scope: text({ mode: "json" }).$type<string[]>().notNull(),
   },
   (t) => [index("consents_student_idx").on(t.studentId)],
 );

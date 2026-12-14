@@ -8,7 +8,7 @@ The full plan lives in docs/PLAN.md. Read it before starting a task.
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo) and T0.2 (database) are done; next is T0.3 (curriculum seed data).
+Phase 0 (foundation). T0.1 (monorepo) and T0.2 (database, Cloudflare D1) are done; next is T0.3 (curriculum seed data).
 Do not build features from later phases.
 
 ## Repo layout
@@ -18,7 +18,7 @@ Do not build features from later phases.
 - apps/api Hono on Cloudflare Workers
 - apps/worker Cloudflare Workflows + Queues for all AI and document jobs (BullMQ code is replaced in T0.6)
 - packages/shared Zod schemas, types, scoring logic shared by web, mobile, api
-- packages/db Drizzle schema, migrations, seed data (curriculum JSON)
+- packages/db Drizzle schema for Cloudflare D1 (SQLite), migrations, seed data (curriculum JSON)
 - packages/ai Claude client wrapper, model config, versioned prompts, pipelines
 - eval/ OCR and generation evaluation scripts; eval/data/ is private and gitignored
 
@@ -27,8 +27,8 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 ## Commands
 
 - pnpm install
-- docker compose up -d Postgres (pgvector) for local dev; Queues/Workflows/R2 are simulated by wrangler dev
-- pnpm db:migrate apply migrations to DATABASE_URL
+- No Docker needed: `wrangler dev` runs D1, R2, Queues and Workflows locally
+- pnpm db:migrate apply migrations to the local D1 (`--remote` variant: pnpm --filter @cts/api db:migrate:remote)
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
 - pnpm dev run web (3000), api (8787), worker
 - pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
@@ -56,7 +56,8 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 
 ## Deployment target
 
-Everything ships to Cloudflare: web (OpenNext on Workers), api and worker (Workers, Queues, Workflows), R2, Postgres via Hyperdrive.
+Everything ships to Cloudflare: web (OpenNext on Workers), api and worker (Workers, Queues, Workflows), D1 (SQLite), Vectorize, R2.
+Design for the free plan first: 10 ms CPU per request, D1 100k rows written/day, Vectorize 5M stored dimensions (768-dim embeddings).
 Code for apps/web, apps/api, apps/worker must run on the Workers runtime: no native modules (sharp, canvas), no filesystem,
 no Node.js middleware in Next.js. Use Cloudflare Images / Containers for work that needs native code. See docs/PLAN.md, "Triển khai lên Cloudflare".
 

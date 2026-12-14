@@ -8,12 +8,12 @@ Kế hoạch chi tiết: [docs/PLAN.md](docs/PLAN.md). Quy ước cho Claude Cod
 
 ## Chạy local
 
-Cần Node.js 22.12+, pnpm 10, Docker.
+Cần Node.js 22.12+ và pnpm 10. Không cần Docker: `wrangler dev` chạy D1, R2, Queues, Workflows ngay trên máy.
 
 ```bash
 pnpm install
 cp .env.example .env
-docker compose up -d        # Postgres (local only)
+pnpm db:migrate             # tạo bảng trong D1 local
 pnpm dev                    # web :3000, api :8787, worker
 pnpm --filter @cts/mobile start   # app mobile (Expo)
 ```

@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @cts/db db:generate",
-    "db:migrate": "pnpm --filter @cts/db db:migrate"
+    "db:migrate": "pnpm --filter @cts/api db:migrate:local"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

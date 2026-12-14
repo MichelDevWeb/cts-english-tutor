@@ -1,27 +1,24 @@
 import {
-  boolean,
+  check,
   index,
   integer,
-  jsonb,
-  pgTable,
   primaryKey,
   real,
-  smallint,
+  sqliteTable,
   text,
   uniqueIndex,
-  uuid,
-  type AnyPgColumn,
-} from "drizzle-orm/pg-core";
-import { baseColumns } from "./common";
-import { grammarPoints, examBlueprints, units } from "./curriculum";
+  type AnySQLiteColumn,
+} from "drizzle-orm/sqlite-core";
+import { baseColumns, inList } from "./common";
+import { examBlueprints, grammarPoints, units } from "./curriculum";
 import { sourceDocuments } from "./documents";
 import {
-  contentStatusEnum,
-  contentTypeEnum,
-  difficultyEnum,
-  questionTypeEnum,
-  skillEnum,
-  versionAuthorEnum,
+  CONTENT_STATUSES,
+  CONTENT_TYPES,
+  DIFFICULTIES,
+  QUESTION_TYPES,
+  SKILLS,
+  VERSION_AUTHORS,
 } from "./enums";
 import { ownerId } from "./users";
 
@@ -34,32 +31,34 @@ export interface SourceRef {
 }
 
 /** One item a teacher sees in the library: a lesson plan, a grammar sheet, an exercise set... */
-export const contentItems = pgTable(
+export const contentItems = sqliteTable(
   "content_items",
   {
     ...baseColumns,
     ownerId: ownerId(),
-    type: contentTypeEnum().notNull(),
+    type: text({ enum: CONTENT_TYPES }).notNull(),
     title: text().notNull(),
-    unitId: uuid().references(() => units.id, { onDelete: "set null" }),
-    status: contentStatusEnum().notNull().default("draft"),
-    currentVersionId: uuid().references((): AnyPgColumn => contentVersions.id, {
+    unitId: text().references(() => units.id, { onDelete: "set null" }),
+    status: text({ enum: CONTENT_STATUSES }).notNull().default("draft"),
+    currentVersionId: text().references((): AnySQLiteColumn => contentVersions.id, {
       onDelete: "set null",
     }),
   },
   (t) => [
     index("content_items_owner_type_idx").on(t.ownerId, t.type),
     index("content_items_unit_idx").on(t.unitId),
+    check("content_items_type_ck", inList(t.type, CONTENT_TYPES)),
+    check("content_items_status_ck", inList(t.status, CONTENT_STATUSES)),
   ],
 );
 
-export const contentItemSources = pgTable(
+export const contentItemSources = sqliteTable(
   "content_item_sources",
   {
-    contentItemId: uuid()
+    contentItemId: text()
       .notNull()
       .references(() => contentItems.id, { onDelete: "cascade" }),
-    documentId: uuid()
+    documentId: text()
       .notNull()
       .references(() => sourceDocuments.id, { onDelete: "cascade" }),
   },
@@ -67,107 +66,117 @@ export const contentItemSources = pgTable(
 );
 
 /** Version history. `body` is validated by the Zod schema of the item's type (T1.7). */
-export const contentVersions = pgTable(
+export const contentVersions = sqliteTable(
   "content_versions",
   {
     ...baseColumns,
-    itemId: uuid()
+    itemId: text()
       .notNull()
-      .references((): AnyPgColumn => contentItems.id, { onDelete: "cascade" }),
+      .references((): AnySQLiteColumn => contentItems.id, { onDelete: "cascade" }),
     versionNo: integer().notNull(),
-    body: jsonb().$type<Record<string, unknown>>().notNull(),
-    createdBy: versionAuthorEnum().notNull(),
+    body: text({ mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    createdBy: text({ enum: VERSION_AUTHORS }).notNull(),
     /** Prompt name and version that produced this body, e.g. "lesson_plan.v1". */
     promptRef: text(),
   },
-  (t) => [uniqueIndex("content_versions_item_version_uq").on(t.itemId, t.versionNo)],
+  (t) => [
+    uniqueIndex("content_versions_item_version_uq").on(t.itemId, t.versionNo),
+    check("content_versions_author_ck", inList(t.createdBy, VERSION_AUTHORS)),
+  ],
 );
 
-export const lessonPlanTemplates = pgTable(
+export const lessonPlanTemplates = sqliteTable(
   "lesson_plan_templates",
   {
     ...baseColumns,
     code: text().notNull(),
     name: text().notNull(),
-    schema: jsonb().$type<Record<string, unknown>>().notNull(),
+    schema: text({ mode: "json" }).$type<Record<string, unknown>>().notNull(),
   },
   (t) => [uniqueIndex("lesson_plan_templates_code_uq").on(t.code)],
 );
 
-export const questions = pgTable(
+export const questions = sqliteTable(
   "questions",
   {
     ...baseColumns,
     ownerId: ownerId(),
-    type: questionTypeEnum().notNull(),
+    type: text({ enum: QUESTION_TYPES }).notNull(),
     stem: text().notNull(),
-    options: jsonb().$type<string[]>(),
+    options: text({ mode: "json" }).$type<string[]>(),
     /** Accepted answers; shape depends on `type`. */
-    answer: jsonb().$type<unknown>().notNull(),
+    answer: text({ mode: "json" }).$type<unknown>().notNull(),
     explanationVi: text(),
-    skill: skillEnum().notNull(),
-    unitId: uuid().references(() => units.id, { onDelete: "set null" }),
-    difficulty: difficultyEnum().notNull(),
-    sourceRef: jsonb().$type<SourceRef>(),
-    status: contentStatusEnum().notNull().default("draft"),
+    skill: text({ enum: SKILLS }).notNull(),
+    unitId: text().references(() => units.id, { onDelete: "set null" }),
+    difficulty: text({ enum: DIFFICULTIES }).notNull(),
+    sourceRef: text({ mode: "json" }).$type<SourceRef>(),
+    status: text({ enum: CONTENT_STATUSES }).notNull().default("draft"),
   },
   (t) => [
     index("questions_owner_idx").on(t.ownerId),
     index("questions_unit_type_idx").on(t.unitId, t.type),
+    check("questions_type_ck", inList(t.type, QUESTION_TYPES)),
+    check("questions_skill_ck", inList(t.skill, SKILLS)),
+    check("questions_difficulty_ck", inList(t.difficulty, DIFFICULTIES)),
+    check("questions_status_ck", inList(t.status, CONTENT_STATUSES)),
   ],
 );
 
-export const questionGrammarPoints = pgTable(
+export const questionGrammarPoints = sqliteTable(
   "question_grammar_points",
   {
-    questionId: uuid()
+    questionId: text()
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
-    grammarPointId: uuid()
+    grammarPointId: text()
       .notNull()
       .references(() => grammarPoints.id, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.questionId, t.grammarPointId] })],
 );
 
-export const vocabItems = pgTable(
+export const vocabItems = sqliteTable(
   "vocab_items",
   {
     ...baseColumns,
     ownerId: ownerId(),
-    unitId: uuid().references(() => units.id, { onDelete: "set null" }),
+    unitId: text().references(() => units.id, { onDelete: "set null" }),
     word: text().notNull(),
     ipa: text(),
     pos: text(),
     meaningVi: text().notNull(),
     example: text(),
     audioKey: text(),
-    status: contentStatusEnum().notNull().default("draft"),
+    status: text({ enum: CONTENT_STATUSES }).notNull().default("draft"),
   },
-  (t) => [index("vocab_items_unit_idx").on(t.unitId)],
+  (t) => [
+    index("vocab_items_unit_idx").on(t.unitId),
+    check("vocab_items_status_ck", inList(t.status, CONTENT_STATUSES)),
+  ],
 );
 
-export const questionSets = pgTable("question_sets", {
+export const questionSets = sqliteTable("question_sets", {
   ...baseColumns,
-  contentItemId: uuid()
+  contentItemId: text()
     .notNull()
     .references(() => contentItems.id, { onDelete: "cascade" }),
   title: text().notNull(),
-  timeLimitMin: smallint(),
-  shuffle: boolean().notNull().default(false),
-  blueprintId: uuid().references(() => examBlueprints.id, { onDelete: "set null" }),
+  timeLimitMin: integer(),
+  shuffle: integer({ mode: "boolean" }).notNull().default(false),
+  blueprintId: text().references(() => examBlueprints.id, { onDelete: "set null" }),
 });
 
-export const questionSetItems = pgTable(
+export const questionSetItems = sqliteTable(
   "question_set_items",
   {
-    setId: uuid()
+    setId: text()
       .notNull()
       .references(() => questionSets.id, { onDelete: "cascade" }),
-    questionId: uuid()
+    questionId: text()
       .notNull()
       .references(() => questions.id, { onDelete: "restrict" }),
-    order: smallint().notNull(),
+    order: integer().notNull(),
     points: real().notNull().default(1),
   },
   (t) => [

@@ -1,5 +1,6 @@
 import { roleSchema } from "@cts/shared";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import type { AppEnv, Bindings, Deps } from "./env";
 import { HttpError } from "./http";
 import { requireUser } from "./middleware";
@@ -10,11 +11,19 @@ import { contentRoutes } from "./routes/content";
  * The HTTP app. Dependencies come from a factory so tests can pass an in-memory database
  * and call app.request() without Workers; worker.ts builds them from the D1 binding.
  *
- * Every route except /health, /meta/*, /api/auth/* and /invites/redeem goes through
+ * Every route except /api/health, /api/meta/*, /api/auth/* and /api/invites/redeem goes through
  * requireUser or requireRole.
  */
+export function trustedOrigins(env: Partial<Bindings> | undefined): string[] {
+  return (env?.TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+}
+
 export function createApp(getDeps: (env: Bindings) => Deps) {
-  const app = new Hono<AppEnv>();
+  // Everything lives under /api so the web app can proxy one path (same-origin cookies).
+  const app = new Hono<AppEnv>().basePath("/api");
 
   app.onError((err, c) => {
     if (err instanceof HttpError) {
@@ -29,11 +38,22 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
     await next();
   });
 
+  // Browsers on other origins (Expo web in development) need CORS with credentials.
+  // Only trusted origins get it; the web app itself is same-origin through its /api proxy.
+  app.use(
+    cors({
+      origin: (origin, c) => (trustedOrigins(c.env).includes(origin) ? origin : null),
+      credentials: true,
+      allowHeaders: ["content-type", "authorization"],
+      allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    }),
+  );
+
   app.get("/health", (c) => c.json({ status: "ok", service: "api" }));
   app.get("/meta/roles", (c) => c.json({ roles: roleSchema.options }));
 
   // Better Auth: sign-in (email or username), sign-out, session.
-  app.on(["GET", "POST"], "/api/auth/*", (c) => c.var.deps.auth.handler(c.req.raw));
+  app.on(["GET", "POST"], "/auth/*", (c) => c.var.deps.auth.handler(c.req.raw));
 
   app.get("/me", requireUser, (c) => c.json(c.var.user));
 

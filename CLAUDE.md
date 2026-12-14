@@ -9,7 +9,7 @@ Open items that were skipped or need the owner are in docs/TODO.md: check it, an
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data) and T0.4 (auth) are done; next is T0.5 (app shells).
+Phase 0 (foundation). T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth) and T0.5 (app shells) are done; next is T0.6 (Queues + Workflows).
 Do not build features from later phases.
 
 ## Repo layout
@@ -35,7 +35,9 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
 - pnpm dev run web (3000), api (8787), worker
 - pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
-- pnpm --filter @cts/mobile start
+- pnpm --filter @cts/mobile start (set EXPO_PUBLIC_API_URL in apps/mobile/.env to your LAN IP for a real phone)
+- Web proxies /api/* to the API (next.config.ts rewrites, API_URL), so cookies are first-party; mobile calls the API directly with the Better Auth Expo client
+- API client and UI text shared by web and mobile: packages/shared/src/api-client.ts, packages/shared/src/i18n
 - pnpm test Vitest, all packages
 - pnpm typecheck && pnpm lint
 - pnpm format
@@ -56,7 +58,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - Every generated item stores source references (document id + page) for teacher verification.
 - Vietnamese UI text lives in i18n files (vi default, en secondary). Explanations for students are in Vietnamese.
 - Never commit student data, API keys, or textbook scans. Secrets via .env (see .env.example).
-- Mobile: add native packages with `npx expo install`, not pnpm add. UI must work for grade-1 children: large tap targets (>= 48dp), minimal text.
+- Mobile: add native packages with `npx expo install` (in this cloud sandbox api.expo.dev is blocked: prefix EXPO_OFFLINE=1), not pnpm add. UI must work for grade-1 children: large tap targets (>= 48dp), minimal text.
 
 ## Deployment target
 

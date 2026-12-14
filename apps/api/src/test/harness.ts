@@ -35,7 +35,7 @@ export async function createHarness() {
     const headers: Record<string, string> = { origin: BASE_URL };
     if (opts.cookie) headers.cookie = opts.cookie;
     if (opts.body !== undefined) headers["content-type"] = "application/json";
-    return app.request(`${BASE_URL}${path}`, {
+    return app.request(`${BASE_URL}/api${path}`, {
       method,
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
@@ -49,12 +49,12 @@ export async function createHarness() {
   }
 
   async function signInEmail(email: string, password = PASSWORD) {
-    const res = await call("POST", "/api/auth/sign-in/email", { body: { email, password } });
+    const res = await call("POST", "/auth/sign-in/email", { body: { email, password } });
     return cookieOf(res);
   }
 
   async function signInUsername(username: string, password = PASSWORD) {
-    const res = await call("POST", "/api/auth/sign-in/username", { body: { username, password } });
+    const res = await call("POST", "/auth/sign-in/username", { body: { username, password } });
     return cookieOf(res);
   }
 

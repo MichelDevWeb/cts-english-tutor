@@ -1,5 +1,5 @@
 import { createDb } from "@cts/db";
-import { createApp } from "./app";
+import { createApp, trustedOrigins } from "./app";
 import { createAuth } from "./auth/auth";
 import type { Bindings, Deps } from "./env";
 
@@ -13,10 +13,7 @@ function getDeps(env: Bindings): Deps {
     const auth = createAuth(db, {
       secret: env.BETTER_AUTH_SECRET,
       baseURL: env.BETTER_AUTH_URL,
-      trustedOrigins: (env.TRUSTED_ORIGINS ?? "")
-        .split(",")
-        .map((o) => o.trim())
-        .filter(Boolean),
+      trustedOrigins: trustedOrigins(env),
     });
     deps = { db, auth };
     cache.set(env, deps);

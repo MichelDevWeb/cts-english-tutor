@@ -16,6 +16,7 @@
     "create-admin": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@better-auth/expo": "1.7.30",
     "@cts/db": "workspace:*",
     "@cts/shared": "workspace:*",
     "better-auth": "1.7.30",

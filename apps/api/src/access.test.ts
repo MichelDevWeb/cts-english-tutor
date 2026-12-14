@@ -62,7 +62,7 @@ describe("authentication", () => {
 
   it("does not allow public sign-up", async () => {
     const { call } = await createHarness();
-    const res = await call("POST", "/api/auth/sign-up/email", {
+    const res = await call("POST", "/auth/sign-up/email", {
       body: { name: "x", email: "x@example.com", password: PASSWORD },
     });
     expect(res.status).toBeGreaterThanOrEqual(400);
@@ -71,7 +71,7 @@ describe("authentication", () => {
   it("rejects a wrong password", async () => {
     const h = await createHarness();
     await h.staff("teacher", "t@example.com");
-    const res = await h.call("POST", "/api/auth/sign-in/email", {
+    const res = await h.call("POST", "/auth/sign-in/email", {
       body: { email: "t@example.com", password: "wrong-password" },
     });
     expect(res.status).toBe(401);
@@ -182,7 +182,7 @@ describe("role checks", () => {
 
   it("users cannot set their own role", async () => {
     const s = await setup();
-    const res = await s.call("POST", "/api/auth/update-user", {
+    const res = await s.call("POST", "/auth/update-user", {
       cookie: s.studentA.cookie,
       body: { role: "admin" },
     });
@@ -256,5 +256,31 @@ describe("invite codes", () => {
       body: { code: "ZZZZZZZZ", name: "X", username: "xyz", password: PASSWORD },
     });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("CORS", () => {
+  it("allows credentials only for trusted origins", async () => {
+    const { app } = await createHarness();
+    const env = { TRUSTED_ORIGINS: "http://localhost:8081" };
+    const ok = await app.request(
+      "http://localhost:8787/api/health",
+      {
+        method: "OPTIONS",
+        headers: { origin: "http://localhost:8081", "access-control-request-method": "GET" },
+      },
+      env,
+    );
+    expect(ok.headers.get("access-control-allow-origin")).toBe("http://localhost:8081");
+    expect(ok.headers.get("access-control-allow-credentials")).toBe("true");
+    const bad = await app.request(
+      "http://localhost:8787/api/health",
+      {
+        method: "OPTIONS",
+        headers: { origin: "https://evil.example", "access-control-request-method": "GET" },
+      },
+      env,
+    );
+    expect(bad.headers.get("access-control-allow-origin")).toBeNull();
   });
 });

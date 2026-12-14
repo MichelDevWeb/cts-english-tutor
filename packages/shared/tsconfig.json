@@ -1,4 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
+  // fetch/Response types: every runtime we target (browser, React Native, Workers) has them.
+  "compilerOptions": { "lib": ["ES2023", "DOM"] },
   "include": ["src"]
 }

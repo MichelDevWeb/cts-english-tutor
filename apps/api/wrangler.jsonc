@@ -15,10 +15,14 @@
     {
       "binding": "DB",
       "database_name": "cts-english-tutor-db",
-      // Production D1 (APAC), created 2026-12-14. Migrations 0000-0001 and the curriculum seed are applied.
+      // Production D1 (APAC), created 2026-12-14. Migrations and the curriculum seed are applied (see d1_migrations).
       "database_id": "96c60864-3360-4203-8e75-ba753b2888f6",
       "migrations_dir": "../../packages/db/migrations",
     },
   ],
-  // R2, Vectorize, Queues and Workflow bindings are added by the tasks that need them.
+  // The API only enqueues AI jobs; apps/worker consumes the queue and runs Workflows.
+  "queues": {
+    "producers": [{ "binding": "AI_QUEUE", "queue": "cts-ai-jobs" }],
+  },
+  // R2 and Vectorize bindings are added by the tasks that need them.
 }

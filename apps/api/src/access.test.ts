@@ -284,3 +284,56 @@ describe("CORS", () => {
     expect(bad.headers.get("access-control-allow-origin")).toBeNull();
   });
 });
+
+describe("AI jobs", () => {
+  const body = { grammarPoint: "present perfect", grade: 8 };
+
+  it("a teacher queues a sample job and reads its status", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/jobs/sample", { cookie: s.teacherA.cookie, body });
+    expect(res.status).toBe(202);
+    const { job } = (await res.json()) as { job: { id: string; status: string } };
+    expect(job.status).toBe("queued");
+    expect(s.queued).toEqual([{ jobId: job.id }]);
+
+    const got = await s.call("GET", `/jobs/${job.id}`, { cookie: s.teacherA.cookie });
+    expect(got.status).toBe(200);
+    const list = await s.call("GET", "/jobs", { cookie: s.teacherA.cookie });
+    expect(((await list.json()) as { jobs: unknown[] }).jobs).toHaveLength(1);
+  });
+
+  it("another teacher gets 404 and an empty list; admin sees the job", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/jobs/sample", { cookie: s.teacherA.cookie, body });
+    const { job } = (await res.json()) as { job: { id: string } };
+
+    expect((await s.call("GET", `/jobs/${job.id}`, { cookie: s.teacherB.cookie })).status).toBe(
+      404,
+    );
+    const list = await s.call("GET", "/jobs", { cookie: s.teacherB.cookie });
+    expect(((await list.json()) as { jobs: unknown[] }).jobs).toHaveLength(0);
+    expect((await s.call("GET", `/jobs/${job.id}`, { cookie: s.admin.cookie })).status).toBe(200);
+  });
+
+  it("students and anonymous users cannot create or read jobs", async () => {
+    const s = await setup();
+    const res = await s.call("POST", "/jobs/sample", { cookie: s.teacherA.cookie, body });
+    const { job } = (await res.json()) as { job: { id: string } };
+    const c = s.studentA.cookie;
+    expect((await s.call("POST", "/jobs/sample", { cookie: c, body })).status).toBe(403);
+    expect((await s.call("GET", "/jobs", { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", `/jobs/${job.id}`, { cookie: c })).status).toBe(403);
+    expect((await s.call("POST", "/jobs/sample", { body })).status).toBe(401);
+    expect(s.queued).toHaveLength(1);
+  });
+
+  it("validates the body", async () => {
+    const s = await setup();
+    const bad = await s.call("POST", "/jobs/sample", {
+      cookie: s.teacherA.cookie,
+      body: { grammarPoint: "", grade: 13 },
+    });
+    expect(bad.status).toBe(400);
+    expect(s.queued).toHaveLength(0);
+  });
+});

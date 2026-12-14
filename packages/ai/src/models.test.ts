@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MODEL, EFFORT_BY_TASK, estimateCostUsd } from "./models";
+import { costMicroUsd, DEFAULT_MODEL, EFFORT_BY_TASK, estimateCostUsd } from "./models";
 
 describe("model config", () => {
   it("defaults to claude-opus-5-5", () => {
@@ -17,5 +17,18 @@ describe("model config", () => {
     expect(
       estimateCostUsd({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }),
     ).toBeCloseTo(0.2, 6);
+  });
+});
+
+describe("costMicroUsd", () => {
+  it("prices the model that answered, and unknown models conservatively", () => {
+    const usage = { inputTokens: 1_000, outputTokens: 500 };
+    expect(costMicroUsd(usage, "claude-opus-5-5")).toBe(1_000 * 4 + 500 * 20);
+    expect(costMicroUsd(usage, "claude-opus-4-8")).toBe(1_000 * 5 + 500 * 25);
+    expect(costMicroUsd(usage, "some-future-model")).toBe(1_000 * 10 + 500 * 50);
+  });
+
+  it("charges cache writes at 1.25x input", () => {
+    expect(costMicroUsd({ inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000 })).toBe(5_000);
   });
 });

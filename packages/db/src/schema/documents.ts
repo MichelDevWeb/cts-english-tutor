@@ -112,6 +112,8 @@ export const aiJobs = sqliteTable(
     progress: real().notNull().default(0),
     error: text(),
     attempts: integer().notNull().default(0),
+    /** Result of a finished job (small results only; large outputs go to their own tables). */
+    output: text({ mode: "json" }).$type<Record<string, unknown>>(),
     /** Cloudflare Workflow instance id. */
     workflowInstanceId: text(),
   },

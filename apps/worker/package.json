@@ -4,17 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev:standalone": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@cts/ai": "workspace:*",
-    "bullmq": "^6.7.14"
+    "@cts/db": "workspace:*",
+    "@cts/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
-    "tsx": "^4.23.16"
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@libsql/client": "^0.18.0",
+    "wrangler": "^4.173.1"
   }
 }

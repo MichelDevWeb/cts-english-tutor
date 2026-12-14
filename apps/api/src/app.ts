@@ -6,6 +6,7 @@ import { HttpError } from "./http";
 import { requireUser } from "./middleware";
 import { accountRoutes } from "./routes/accounts";
 import { contentRoutes } from "./routes/content";
+import { jobRoutes } from "./routes/jobs";
 
 /**
  * The HTTP app. Dependencies come from a factory so tests can pass an in-memory database
@@ -59,6 +60,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
 
   app.route("/", accountRoutes);
   app.route("/", contentRoutes);
+  app.route("/", jobRoutes);
 
   return app;
 }

@@ -1,7 +1,7 @@
 import type { Db } from "@cts/db";
 import { schema } from "@cts/db";
 import { createTestDb } from "@cts/db/testing";
-import type { Role } from "@cts/shared";
+import type { AiJobMessage, Role } from "@cts/shared";
 import { createApp } from "../app";
 import { createUserWithPassword } from "../auth/accounts";
 import { createAuth } from "../auth/auth";
@@ -25,7 +25,14 @@ export async function createHarness() {
     baseURL: BASE_URL,
     trustedOrigins: [BASE_URL],
   });
-  const app = createApp(() => ({ db: typedDb, auth }));
+  const queued: AiJobMessage[] = [];
+  const app = createApp(() => ({
+    db: typedDb,
+    auth,
+    enqueue: async (m) => {
+      queued.push(m);
+    },
+  }));
 
   async function call(
     method: string,
@@ -69,5 +76,5 @@ export async function createHarness() {
     return { id: user.id, cookie: await signInEmail(email) };
   }
 
-  return { db: typedDb, auth, app, call, signInEmail, signInUsername, staff };
+  return { db: typedDb, auth, app, queued, call, signInEmail, signInUsername, staff };
 }

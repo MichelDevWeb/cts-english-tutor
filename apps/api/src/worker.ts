@@ -15,7 +15,13 @@ function getDeps(env: Bindings): Deps {
       baseURL: env.BETTER_AUTH_URL,
       trustedOrigins: trustedOrigins(env),
     });
-    deps = { db, auth };
+    deps = {
+      db,
+      auth,
+      enqueue: async (message) => {
+        await env.AI_QUEUE.send(message);
+      },
+    };
     cache.set(env, deps);
   }
   return deps;

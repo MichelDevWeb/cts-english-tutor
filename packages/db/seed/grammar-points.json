@@ -1,0 +1,443 @@
+[
+  {
+    "code": "to_be",
+    "name": "Verb to be",
+    "nameVi": "Động từ to be",
+    "levelMin": 1,
+    "levelMax": 6
+  },
+  {
+    "code": "this_that_these_those",
+    "name": "This / that / these / those",
+    "nameVi": "Đại từ chỉ định",
+    "levelMin": 1,
+    "levelMax": 6
+  },
+  {
+    "code": "possessive_adjectives",
+    "name": "Possessive adjectives",
+    "nameVi": "Tính từ sở hữu",
+    "levelMin": 2,
+    "levelMax": 7
+  },
+  {
+    "code": "possessive_case",
+    "name": "Possessive 's",
+    "nameVi": "Sở hữu cách",
+    "levelMin": 3,
+    "levelMax": 7
+  },
+  {
+    "code": "plural_nouns",
+    "name": "Plural nouns",
+    "nameVi": "Danh từ số nhiều",
+    "levelMin": 2,
+    "levelMax": 6
+  },
+  {
+    "code": "articles",
+    "name": "Articles a / an / the",
+    "nameVi": "Mạo từ",
+    "levelMin": 3,
+    "levelMax": 12
+  },
+  {
+    "code": "there_is_are",
+    "name": "There is / there are",
+    "nameVi": "Cấu trúc there is / there are",
+    "levelMin": 2,
+    "levelMax": 6
+  },
+  {
+    "code": "can_ability",
+    "name": "Can for ability",
+    "nameVi": "Can chỉ khả năng",
+    "levelMin": 2,
+    "levelMax": 6
+  },
+  {
+    "code": "have_got",
+    "name": "Have got",
+    "nameVi": "Have got",
+    "levelMin": 3,
+    "levelMax": 6
+  },
+  {
+    "code": "like_love_ving",
+    "name": "Like / love + V-ing",
+    "nameVi": "Like / love + V-ing",
+    "levelMin": 3,
+    "levelMax": 8
+  },
+  {
+    "code": "prepositions_place",
+    "name": "Prepositions of place",
+    "nameVi": "Giới từ chỉ nơi chốn",
+    "levelMin": 2,
+    "levelMax": 8
+  },
+  {
+    "code": "prepositions_time",
+    "name": "Prepositions of time",
+    "nameVi": "Giới từ chỉ thời gian",
+    "levelMin": 3,
+    "levelMax": 8
+  },
+  {
+    "code": "wh_questions",
+    "name": "Wh-questions",
+    "nameVi": "Câu hỏi Wh-",
+    "levelMin": 1,
+    "levelMax": 9
+  },
+  {
+    "code": "imperatives",
+    "name": "Imperatives",
+    "nameVi": "Câu mệnh lệnh",
+    "levelMin": 2,
+    "levelMax": 7
+  },
+  {
+    "code": "present_simple",
+    "name": "Present simple",
+    "nameVi": "Thì hiện tại đơn",
+    "levelMin": 3,
+    "levelMax": 12
+  },
+  {
+    "code": "present_continuous",
+    "name": "Present continuous",
+    "nameVi": "Thì hiện tại tiếp diễn",
+    "levelMin": 4,
+    "levelMax": 12
+  },
+  {
+    "code": "past_simple",
+    "name": "Past simple",
+    "nameVi": "Thì quá khứ đơn",
+    "levelMin": 4,
+    "levelMax": 12
+  },
+  {
+    "code": "past_continuous",
+    "name": "Past continuous",
+    "nameVi": "Thì quá khứ tiếp diễn",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "present_perfect",
+    "name": "Present perfect",
+    "nameVi": "Thì hiện tại hoàn thành",
+    "levelMin": 6,
+    "levelMax": 12
+  },
+  {
+    "code": "present_perfect_continuous",
+    "name": "Present perfect continuous",
+    "nameVi": "Thì hiện tại hoàn thành tiếp diễn",
+    "levelMin": 10,
+    "levelMax": 12
+  },
+  {
+    "code": "past_perfect",
+    "name": "Past perfect",
+    "nameVi": "Thì quá khứ hoàn thành",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "future_will",
+    "name": "Future with will",
+    "nameVi": "Tương lai với will",
+    "levelMin": 5,
+    "levelMax": 12
+  },
+  {
+    "code": "be_going_to",
+    "name": "Be going to",
+    "nameVi": "Tương lai với be going to",
+    "levelMin": 5,
+    "levelMax": 12
+  },
+  {
+    "code": "future_continuous",
+    "name": "Future continuous",
+    "nameVi": "Thì tương lai tiếp diễn",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "future_perfect",
+    "name": "Future perfect",
+    "nameVi": "Thì tương lai hoàn thành",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "countable_uncountable",
+    "name": "Countable and uncountable nouns",
+    "nameVi": "Danh từ đếm được và không đếm được",
+    "levelMin": 5,
+    "levelMax": 8
+  },
+  {
+    "code": "quantifiers",
+    "name": "Some / any / much / many / a lot of",
+    "nameVi": "Từ chỉ số lượng",
+    "levelMin": 5,
+    "levelMax": 9
+  },
+  {
+    "code": "comparatives",
+    "name": "Comparative adjectives",
+    "nameVi": "So sánh hơn",
+    "levelMin": 5,
+    "levelMax": 9
+  },
+  {
+    "code": "superlatives",
+    "name": "Superlative adjectives",
+    "nameVi": "So sánh nhất",
+    "levelMin": 6,
+    "levelMax": 9
+  },
+  {
+    "code": "comparison_equal",
+    "name": "as ... as, the same as, different from",
+    "nameVi": "So sánh bằng, giống và khác",
+    "levelMin": 7,
+    "levelMax": 9
+  },
+  {
+    "code": "double_comparatives",
+    "name": "Double comparatives",
+    "nameVi": "So sánh kép",
+    "levelMin": 10,
+    "levelMax": 12
+  },
+  {
+    "code": "adverbs_frequency",
+    "name": "Adverbs of frequency",
+    "nameVi": "Trạng từ chỉ tần suất",
+    "levelMin": 4,
+    "levelMax": 7
+  },
+  {
+    "code": "adverbs_manner",
+    "name": "Adverbs of manner",
+    "nameVi": "Trạng từ chỉ cách thức",
+    "levelMin": 6,
+    "levelMax": 9
+  },
+  {
+    "code": "modal_should",
+    "name": "Should / shouldn't",
+    "nameVi": "Động từ khuyết thiếu should",
+    "levelMin": 5,
+    "levelMax": 9
+  },
+  {
+    "code": "modal_must_have_to",
+    "name": "Must / have to",
+    "nameVi": "Must và have to",
+    "levelMin": 7,
+    "levelMax": 10
+  },
+  {
+    "code": "modals_possibility",
+    "name": "May / might / could",
+    "nameVi": "Động từ khuyết thiếu chỉ khả năng",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "modal_perfect",
+    "name": "Modal + have + past participle",
+    "nameVi": "Động từ khuyết thiếu hoàn thành",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "compound_sentences",
+    "name": "Compound sentences",
+    "nameVi": "Câu ghép",
+    "levelMin": 6,
+    "levelMax": 9
+  },
+  {
+    "code": "complex_sentences",
+    "name": "Complex sentences with adverb clauses",
+    "nameVi": "Câu phức với mệnh đề trạng ngữ",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "conjunctions",
+    "name": "Conjunctions and connectors",
+    "nameVi": "Liên từ và từ nối",
+    "levelMin": 6,
+    "levelMax": 12
+  },
+  {
+    "code": "gerunds",
+    "name": "Gerunds after verbs",
+    "nameVi": "Danh động từ sau động từ",
+    "levelMin": 7,
+    "levelMax": 12
+  },
+  {
+    "code": "to_infinitive",
+    "name": "To-infinitive",
+    "nameVi": "Động từ nguyên mẫu có to",
+    "levelMin": 7,
+    "levelMax": 12
+  },
+  {
+    "code": "verb_patterns",
+    "name": "Verbs + to-infinitive / V-ing",
+    "nameVi": "Động từ đi với to-V hoặc V-ing",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "passive_present_past",
+    "name": "Passive voice (present and past simple)",
+    "nameVi": "Câu bị động (hiện tại, quá khứ đơn)",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "passive_advanced",
+    "name": "Passive voice with modals and perfect tenses",
+    "nameVi": "Câu bị động với động từ khuyết thiếu và thì hoàn thành",
+    "levelMin": 10,
+    "levelMax": 12
+  },
+  {
+    "code": "reported_statements",
+    "name": "Reported speech: statements",
+    "nameVi": "Câu tường thuật: câu kể",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "reported_questions",
+    "name": "Reported speech: questions",
+    "nameVi": "Câu tường thuật: câu hỏi",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "conditional_1",
+    "name": "Conditional type 1",
+    "nameVi": "Câu điều kiện loại 1",
+    "levelMin": 8,
+    "levelMax": 12
+  },
+  {
+    "code": "conditional_2",
+    "name": "Conditional type 2",
+    "nameVi": "Câu điều kiện loại 2",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "conditional_3",
+    "name": "Conditional type 3",
+    "nameVi": "Câu điều kiện loại 3",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "wish_clauses",
+    "name": "Wish clauses",
+    "nameVi": "Câu ước",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "relative_clauses",
+    "name": "Relative clauses",
+    "nameVi": "Mệnh đề quan hệ",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "relative_clauses_reduced",
+    "name": "Reduced relative clauses",
+    "nameVi": "Rút gọn mệnh đề quan hệ",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "question_tags",
+    "name": "Question tags",
+    "nameVi": "Câu hỏi đuôi",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "used_to",
+    "name": "Used to",
+    "nameVi": "Used to",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "phrasal_verbs",
+    "name": "Phrasal verbs",
+    "nameVi": "Cụm động từ",
+    "levelMin": 9,
+    "levelMax": 12
+  },
+  {
+    "code": "articles_advanced",
+    "name": "Articles with geographical and abstract nouns",
+    "nameVi": "Mạo từ nâng cao",
+    "levelMin": 10,
+    "levelMax": 12
+  },
+  {
+    "code": "cleft_sentences",
+    "name": "Cleft sentences",
+    "nameVi": "Câu chẻ",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "participle_clauses",
+    "name": "Participle clauses",
+    "nameVi": "Mệnh đề phân từ",
+    "levelMin": 11,
+    "levelMax": 12
+  },
+  {
+    "code": "subject_verb_agreement",
+    "name": "Subject-verb agreement",
+    "nameVi": "Sự hòa hợp chủ ngữ và động từ",
+    "levelMin": 10,
+    "levelMax": 12
+  },
+  {
+    "code": "word_formation",
+    "name": "Word formation (prefixes, suffixes)",
+    "nameVi": "Cấu tạo từ",
+    "levelMin": 7,
+    "levelMax": 12
+  },
+  {
+    "code": "pronunciation_endings",
+    "name": "Pronunciation of -s/-es and -ed endings",
+    "nameVi": "Phát âm đuôi -s/-es và -ed",
+    "levelMin": 6,
+    "levelMax": 12
+  },
+  {
+    "code": "word_stress",
+    "name": "Word stress",
+    "nameVi": "Trọng âm từ",
+    "levelMin": 7,
+    "levelMax": 12
+  }
+]

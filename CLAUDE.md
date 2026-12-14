@@ -8,15 +8,15 @@ The full plan lives in docs/PLAN.md. Read it before starting a task.
 
 ## Current phase
 
-Phase 0 (foundation). T0.1 (monorepo) and T0.2 (database) are done; next is T0.3 (curriculum seed data).
+Phase 0 (foundation). T0.1 (monorepo) and T0.2 (database, Cloudflare D1) are done; next is T0.3 (curriculum seed data).
 Do not build features from later phases.
 
 ## Repo layout
 
 - apps/web Next.js App Router (teacher, admin, student web)
 - apps/mobile Expo (student app, teacher document scanner). See apps/mobile/AGENTS.md for Expo rules.
-- apps/api Hono on Node.js
-- apps/worker BullMQ workers for all AI and document jobs
+- apps/api Hono on Cloudflare Workers
+- apps/worker Cloudflare Workflows + Queues for all AI and document jobs (BullMQ code is replaced in T0.6)
 - packages/shared Zod schemas, types, scoring logic shared by web, mobile, api
 - packages/db Drizzle schema for Cloudflare D1 (SQLite), migrations, seed data (curriculum JSON)
 - packages/ai Claude client wrapper, model config, versioned prompts, pipelines
@@ -27,9 +27,11 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 ## Commands
 
 - pnpm install
-- docker compose up -d Postgres (pgvector) + Redis for local dev
+- No Docker needed: `wrangler dev` runs D1, R2, Queues and Workflows locally
+- pnpm db:migrate apply migrations to the local D1 (`--remote` variant: pnpm --filter @cts/api db:migrate:remote)
 - pnpm db:generate create a migration after changing packages/db/src/schema (never edit an applied migration)
-- pnpm dev run web (3000), api (4000), worker
+- pnpm dev run web (3000), api (8787), worker
+- pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
 - pnpm --filter @cts/mobile start
 - pnpm test Vitest, all packages
 - pnpm typecheck && pnpm lint
@@ -42,7 +44,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - Every API route validates input with Zod and checks role + ownership (owner_id). Add an access-control test for every new route.
 - Students must never receive content whose status is not `approved`.
 - AI calls only through packages/ai: it logs ai_usage, enforces daily cost caps, handles retries.
-- Long AI work runs in apps/worker via BullMQ, never inside an API request.
+- Long AI work runs in apps/worker as Cloudflare Workflows, never inside an API request.
 - Model: `claude-opus-5-5` by default. Set `output_config.effort` explicitly (default is medium; use high for lesson plans and tests). Thinking cannot be disabled on this model; do not send budget_tokens.
 - Use structured outputs (`output_config.format`) with JSON Schema generated from Zod. No assistant prefill. No forced tool_choice (`any`/`tool` returns 400).
 - Always check `stop_reason` (including `refusal`) before reading content. Stream long requests.
@@ -51,6 +53,13 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - Vietnamese UI text lives in i18n files (vi default, en secondary). Explanations for students are in Vietnamese.
 - Never commit student data, API keys, or textbook scans. Secrets via .env (see .env.example).
 - Mobile: add native packages with `npx expo install`, not pnpm add. UI must work for grade-1 children: large tap targets (>= 48dp), minimal text.
+
+## Deployment target
+
+Everything ships to Cloudflare: web (OpenNext on Workers), api and worker (Workers, Queues, Workflows), D1 (SQLite), Vectorize, R2.
+Design for the free plan first: 10 ms CPU per request, D1 100k rows written/day, Vectorize 5M stored dimensions (768-dim embeddings).
+Code for apps/web, apps/api, apps/worker must run on the Workers runtime: no native modules (sharp, canvas), no filesystem,
+no Node.js middleware in Next.js. Use Cloudflare Images / Containers for work that needs native code. See docs/PLAN.md, "Triển khai lên Cloudflare".
 
 ## Domain glossary
 

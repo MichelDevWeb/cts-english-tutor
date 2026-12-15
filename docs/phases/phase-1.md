@@ -12,7 +12,7 @@ Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài t
 | T1.6 Phân tích và chia đoạn    | Chưa bắt đầu  | T1.5; Vectorize                                                                   |                                                                  |
 | T1.7 trở đi                    | Chưa bắt đầu  | Xem `PLAN.md`                                                                     |                                                                  |
 
-Có thể làm trước T1.1 mà không cần dữ liệu của bạn: T1.7 (schema nội dung).
+Có thể làm trước T1.1 mà không cần dữ liệu của bạn: không còn task nào trong 1A/1B; T1.8 cần T1.6 và khóa Claude API.
 
 ## T1.2 Tải lên và thư viện (xong 15/12/2026, PR #10)
 
@@ -27,3 +27,12 @@ Nghiệm thu:
 Còn thiếu (ghi trong `TODO.md`): xoá tài liệu; dọn tệp tải lên dở; tìm kiếm chưa gộp chữ hoa/thường có dấu; tải lên từ mobile là T1.4.
 
 Khi một task xong: đổi trạng thái, ghi PR và kết quả nghiệm thu như `phase-0.md`.
+
+## T1.7 Schema nội dung (xong 15/12/2026, PR #11)
+
+Nghiệm thu:
+
+- Test round-trip (parse, ghi JSON như trong D1, parse lại, so khớp) cho giáo án CV 5512, giáo án gia sư, bảng ngữ pháp, danh sách từ vựng, bộ bài tập và từng dạng trong 11 dạng câu hỏi.
+- Một giáo án CV 5512 mẫu viết tay (Tiếng Anh 6, Unit 1, Getting Started) qua được schema: `packages/shared/src/content/fixtures.ts`. Giáo án mẫu của chính bạn chưa có: thêm vào cùng file khi có (ghi trong `TODO.md`).
+- Chuyển sang JSON Schema cho structured outputs bằng `betaZodOutputFormat` của SDK: test kiểm tra gốc là object, không đệ quy, mọi object đóng (`additionalProperties: false`), mọi khóa bắt buộc, không còn từ khóa API không nhận.
+- Luật toàn vẹn câu hỏi kiểm ngay trong schema: trắc nghiệm có đúng một đáp án nằm trong các phương án, phương án không trùng, số chỗ trống bằng số đáp án, phần gạch chân nằm trong câu hoặc từ.

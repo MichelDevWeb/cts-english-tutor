@@ -3,7 +3,7 @@
 Danh sách việc chưa làm hoặc làm dở, để xử lý sau (ví dụ bằng Claude Code CLI).
 Mỗi mục ghi: việc gì, vì sao chưa làm, cách làm. Khi xong một mục, xoá nó trong cùng PR.
 
-Cập nhật lần cuối: 2026-12-15, sau T1.2.
+Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
 
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
@@ -14,6 +14,7 @@ Cập nhật lần cuối: 2026-12-15, sau T1.2.
 - [ ] **Nghiệm thu T0.5 trên thiết bị thật:** đăng nhập cùng một tài khoản trên web và Expo Go (Android thật, iOS thật hoặc giả lập). Môi trường cloud của Claude không có thiết bị; đã kiểm tra bản web của app ở khung 360x640 và đóng gói Android thành công. Cách chạy: `cd apps/api && npx wrangler dev --ip 0.0.0.0`, tạo `apps/mobile/.env` với `EXPO_PUBLIC_API_URL=http://<IP-máy-tính>:8787`, rồi `pnpm --filter @cts/mobile start` và quét QR bằng Expo Go. Nếu đăng nhập trên điện thoại bị từ chối vì origin, thêm origin mà Expo Go gửi (ví dụ `exp://<IP>:8081`) vào `TRUSTED_ORIGINS` trong `apps/api/wrangler.jsonc`.
 - [ ] **Tạo queue trước lần deploy đầu của worker:** `npx wrangler queues create cts-ai-jobs` (cần `wrangler login`). Workflow `cts-ai-job` được tạo khi `pnpm --filter @cts/worker deploy`.
 - [ ] **Tạo bucket R2 và áp migration 0004 trước lần deploy API tiếp theo** (T1.2): `npx wrangler r2 bucket create cts-english-tutor-files` và `pnpm --filter @cts/api db:migrate:remote` (cần `wrangler login`). Khi deploy: đặt `UPLOAD_BASE_URL` trong `apps/api/wrangler.jsonc` là địa chỉ công khai của API và thêm domain web vào `TRUSTED_ORIGINS`, để tệp lớn đi thẳng tới API.
+- [ ] **Giáo án CV 5512 mẫu của bạn** (nghiệm thu T1.7, và làm mẫu chuẩn cho T1.8): gửi một giáo án bạn tự soạn; thêm vào `packages/shared/src/content/fixtures.ts` và test round-trip. Hiện test dùng một giáo án mẫu do Claude viết theo đúng khung.
 - [ ] **T1.1 cần bộ trang mẫu của bạn:** 20 đến 30 trang (PDF có chữ, PDF scan, ảnh chụp điện thoại, bảng, chữ viết tay, đề cũ) kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git).
 
 ## Kỹ thuật, có thể giao cho Claude

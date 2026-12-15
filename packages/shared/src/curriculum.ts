@@ -23,3 +23,8 @@ export function stageOfGrade(grade: GradeLevel): SchoolStage {
 export const DIFFICULTIES = ["nhan_biet", "thong_hieu", "van_dung", "van_dung_cao"] as const;
 export const difficultySchema = z.enum(DIFFICULTIES);
 export type Difficulty = z.infer<typeof difficultySchema>;
+
+/** Query of GET /api/curriculum/units. */
+export const unitsQuerySchema = z.object({
+  gradeLevel: z.coerce.number().pipe(gradeLevelSchema),
+});

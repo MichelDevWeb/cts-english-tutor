@@ -2,6 +2,7 @@ import { createDb } from "@cts/db";
 import { createApp, trustedOrigins } from "./app";
 import { createAuth } from "./auth/auth";
 import type { Bindings, Deps } from "./env";
+import { r2FileStore } from "./lib/storage";
 
 // One Deps per isolate: env bindings are stable for the isolate's lifetime.
 const cache = new WeakMap<Bindings, Deps>();
@@ -21,6 +22,9 @@ function getDeps(env: Bindings): Deps {
       enqueue: async (message) => {
         await env.AI_QUEUE.send(message);
       },
+      files: r2FileStore(env.FILES),
+      uploadSecret: env.BETTER_AUTH_SECRET,
+      uploadBaseUrl: (env.UPLOAD_BASE_URL ?? "").replace(/\/+$/, ""),
     };
     cache.set(env, deps);
   }

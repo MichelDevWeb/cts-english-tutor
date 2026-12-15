@@ -5,6 +5,7 @@ import type { AiJobMessage, Role } from "@cts/shared";
 import { createApp } from "../app";
 import { createUserWithPassword } from "../auth/accounts";
 import { createAuth } from "../auth/auth";
+import { memoryFileStore } from "../lib/storage";
 
 export const BASE_URL = "http://localhost:8787";
 export const PASSWORD = "correct-horse-1";
@@ -26,12 +27,16 @@ export async function createHarness() {
     trustedOrigins: [BASE_URL],
   });
   const queued: AiJobMessage[] = [];
+  const files = memoryFileStore();
   const app = createApp(() => ({
     db: typedDb,
     auth,
     enqueue: async (m) => {
       queued.push(m);
     },
+    files,
+    uploadSecret: "upload-secret-for-tests",
+    uploadBaseUrl: "",
   }));
 
   async function call(
@@ -76,5 +81,5 @@ export async function createHarness() {
     return { id: user.id, cookie: await signInEmail(email) };
   }
 
-  return { db: typedDb, auth, app, queued, call, signInEmail, signInUsername, staff };
+  return { db: typedDb, auth, app, queued, files, call, signInEmail, signInUsername, staff };
 }

@@ -10,7 +10,8 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
       me={me}
       nav={[
         { label: t.nav.teacherHome, href: "/teacher" },
-        { label: t.nav.documents },
+        { label: t.nav.documents, href: "/teacher/documents" },
+        { label: t.nav.jobs, href: "/teacher/jobs" },
         { label: t.nav.content },
       ]}
     >

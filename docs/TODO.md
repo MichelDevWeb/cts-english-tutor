@@ -3,7 +3,7 @@
 Danh sách việc chưa làm hoặc làm dở, để xử lý sau (ví dụ bằng Claude Code CLI).
 Mỗi mục ghi: việc gì, vì sao chưa làm, cách làm. Khi xong một mục, xoá nó trong cùng PR.
 
-Cập nhật lần cuối: 2026-12-15, sau T0.6 và sắp xếp lại docs/.
+Cập nhật lần cuối: 2026-12-15, sau T1.2.
 
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
@@ -13,6 +13,7 @@ Cập nhật lần cuối: 2026-12-15, sau T0.6 và sắp xếp lại docs/.
 - [ ] **Đăng nhập Google** (kế hoạch có, chưa làm): tạo OAuth client trên Google Cloud Console, rồi thêm `socialProviders.google` vào `apps/api/src/auth/auth.ts` với `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` qua `wrangler secret put`.
 - [ ] **Nghiệm thu T0.5 trên thiết bị thật:** đăng nhập cùng một tài khoản trên web và Expo Go (Android thật, iOS thật hoặc giả lập). Môi trường cloud của Claude không có thiết bị; đã kiểm tra bản web của app ở khung 360x640 và đóng gói Android thành công. Cách chạy: `cd apps/api && npx wrangler dev --ip 0.0.0.0`, tạo `apps/mobile/.env` với `EXPO_PUBLIC_API_URL=http://<IP-máy-tính>:8787`, rồi `pnpm --filter @cts/mobile start` và quét QR bằng Expo Go. Nếu đăng nhập trên điện thoại bị từ chối vì origin, thêm origin mà Expo Go gửi (ví dụ `exp://<IP>:8081`) vào `TRUSTED_ORIGINS` trong `apps/api/wrangler.jsonc`.
 - [ ] **Tạo queue trước lần deploy đầu của worker:** `npx wrangler queues create cts-ai-jobs` (cần `wrangler login`). Workflow `cts-ai-job` được tạo khi `pnpm --filter @cts/worker deploy`.
+- [ ] **Tạo bucket R2 và áp migration 0004 trước lần deploy API tiếp theo** (T1.2): `npx wrangler r2 bucket create cts-english-tutor-files` và `pnpm --filter @cts/api db:migrate:remote` (cần `wrangler login`). Khi deploy: đặt `UPLOAD_BASE_URL` trong `apps/api/wrangler.jsonc` là địa chỉ công khai của API và thêm domain web vào `TRUSTED_ORIGINS`, để tệp lớn đi thẳng tới API.
 - [ ] **T1.1 cần bộ trang mẫu của bạn:** 20 đến 30 trang (PDF có chữ, PDF scan, ảnh chụp điện thoại, bảng, chữ viết tay, đề cũ) kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git).
 
 ## Kỹ thuật, có thể giao cho Claude
@@ -29,7 +30,11 @@ Cập nhật lần cuối: 2026-12-15, sau T0.6 và sắp xếp lại docs/.
 - [ ] **Deploy worker** (`pnpm --filter @cts/worker deploy`) sau khi có queue và secret ở trên.
 - [ ] **Giới hạn CPU 10 ms của gói Free với job lớn.** Job mẫu nhỏ nên không sao. Giáo án/đề (giai đoạn 1) trả về nhiều token; phân tích luồng stream có thể vượt 10 ms CPU mỗi bước Workflow. Đo khi làm T1.7; nếu vượt, chia nhỏ bước hoặc lên Workers Paid (5 USD/tháng).
 - [ ] **Hàng đợi lỗi (dead-letter queue)** cho `cts-ai-jobs`: hiện thông điệp lỗi quá 5 lần bị bỏ (job vẫn ở `queued`). Thêm DLQ hoặc cron quét job `queued` quá lâu.
-- [ ] **Hiển thị trạng thái job trên web** (danh sách job, nút tạo job mẫu): API đã có `/api/jobs`, client có `createSampleJob/listJobs/getJob`, chưa có màn hình. Làm cùng màn hình tài liệu ở T1.2.
+- [ ] **Nút tạo job mẫu trên web:** trang `/teacher/jobs` đã liệt kê job (T1.2), chưa có nút tạo job mẫu; không cần cho người dùng, chỉ tiện khi thử.
+- [ ] **Xoá tài liệu** (T1.2 chưa làm): route `DELETE /api/documents/:id` xoá dòng `source_documents` (trang, đoạn xoá theo cascade) và các tệp trong R2 dưới `storageKey`. Cần trước khi giáo viên dùng thật, vì tài liệu trùng chặn tải lại.
+- [ ] **Dọn tệp tải lên dở:** tệp đã `PUT` mà không gọi `POST /api/documents` nằm lại trong R2 dưới `documents/<chủ>/<id>/` mà không có dòng trong D1. Thêm cron (Worker Cron Trigger) liệt kê tiền tố, xoá thư mục cũ hơn 1 ngày không có tài liệu.
+- [ ] **Tìm tài liệu không phân biệt hoa thường có dấu:** `lower()` của SQLite chỉ gộp chữ ASCII ("Đề" và "đề" khác nhau). Khi cần: thêm cột `title_search` (chữ thường, bỏ dấu) ghi lúc tạo tài liệu.
+- [ ] **Nhận ra trùng trên web không ghi lỗi console:** API trả 409 khi trùng, trình duyệt ghi dòng "Failed to load resource 409". Đúng ý, nhưng nếu cần console sạch hoàn toàn thì đổi sang 200 `{ duplicate }`.
 - [ ] **Ghi giá cache-write riêng trong `ai_usage`:** bảng chưa có cột này, đang cộng vào `input_tokens` (chi phí vẫn tính đúng 1,25x). Thêm cột khi bắt đầu dùng prompt caching.
 
 ## Để sau (bạn đã chọn hoãn)

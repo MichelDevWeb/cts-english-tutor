@@ -1,5 +1,13 @@
 import type { Role } from "./roles";
 import type { CreateInviteInput, CreateStudentInput, RedeemInviteInput } from "./accounts";
+import type {
+  CompleteUploadInput,
+  CreateUploadInput,
+  DocumentView,
+  ListDocumentsQuery,
+  UnitOption,
+  UploadPlan,
+} from "./documents";
 import type { AiJobView, CreateSampleJobInput } from "./jobs";
 
 /**
@@ -40,6 +48,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    /** The parsed error body, e.g. `{ error: "duplicate", document }`. */
+    readonly body: Record<string, unknown> = {},
   ) {
     super(`${status} ${code}`);
   }
@@ -51,6 +61,16 @@ export interface ApiClientOptions {
   /** Extra headers per request, e.g. the session cookie on mobile or server-side rendering. */
   headers?: () => Record<string, string> | undefined | Promise<Record<string, string> | undefined>;
   fetch?: typeof fetch;
+}
+
+/** `?a=1&b=2` from the defined values, or "". */
+export function queryString(query: object): string {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+  }
+  const s = params.toString();
+  return s ? `?${s}` : "";
 }
 
 export function createApiClient(opts: ApiClientOptions) {
@@ -69,8 +89,8 @@ export function createApiClient(opts: ApiClientOptions) {
     };
     const res = await doFetch(`${opts.baseUrl}/api${path}`, init);
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new ApiError(res.status, err.error ?? "http_error");
+      const err = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      throw new ApiError(res.status, typeof err.error === "string" ? err.error : "http_error", err);
     }
     return (await res.json()) as T;
   }
@@ -88,6 +108,17 @@ export function createApiClient(opts: ApiClientOptions) {
       request<{ job: AiJobView }>("POST", "/jobs/sample", input),
     listJobs: () => request<{ jobs: AiJobView[] }>("GET", "/jobs"),
     getJob: (id: string) => request<{ job: AiJobView }>("GET", `/jobs/${encodeURIComponent(id)}`),
+    listUnits: (gradeLevel: number) =>
+      request<{ units: UnitOption[] }>("GET", `/curriculum/units?gradeLevel=${gradeLevel}`),
+    listDocuments: (query: ListDocumentsQuery = {}) =>
+      request<{ documents: DocumentView[] }>("GET", `/documents${queryString(query)}`),
+    getDocument: (id: string) =>
+      request<{ document: DocumentView }>("GET", `/documents/${encodeURIComponent(id)}`),
+    /** 409 `duplicate` (ApiError) when the teacher already has this document. */
+    createUpload: (input: CreateUploadInput) =>
+      request<UploadPlan>("POST", "/documents/uploads", input),
+    completeUpload: (input: CompleteUploadInput) =>
+      request<{ document: DocumentView }>("POST", "/documents", input),
   };
 }
 

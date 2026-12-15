@@ -6,6 +6,8 @@ import { HttpError } from "./http";
 import { requireUser } from "./middleware";
 import { accountRoutes } from "./routes/accounts";
 import { contentRoutes } from "./routes/content";
+import { curriculumRoutes } from "./routes/curriculum";
+import { documentRoutes, uploadRoutes } from "./routes/documents";
 import { jobRoutes } from "./routes/jobs";
 
 /**
@@ -13,7 +15,7 @@ import { jobRoutes } from "./routes/jobs";
  * and call app.request() without Workers; worker.ts builds them from the D1 binding.
  *
  * Every route except /api/health, /api/meta/*, /api/auth/* and /api/invites/redeem goes through
- * requireUser or requireRole.
+ * requireUser or requireRole. PUT /api/uploads/:token is authorized by its signed token instead.
  */
 export function trustedOrigins(env: Partial<Bindings> | undefined): string[] {
   return (env?.TRUSTED_ORIGINS ?? "")
@@ -46,7 +48,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
       origin: (origin, c) => (trustedOrigins(c.env).includes(origin) ? origin : null),
       credentials: true,
       allowHeaders: ["content-type", "authorization"],
-      allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
   );
 
@@ -61,6 +63,9 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.route("/", accountRoutes);
   app.route("/", contentRoutes);
   app.route("/", jobRoutes);
+  app.route("/", curriculumRoutes);
+  app.route("/", documentRoutes);
+  app.route("/", uploadRoutes);
 
   return app;
 }

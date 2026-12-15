@@ -1,7 +1,14 @@
-import { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES } from "@cts/shared";
+import {
+  CONTENT_STATUSES,
+  DIFFICULTIES,
+  DOCUMENT_KINDS,
+  DOCUMENT_STATUSES,
+  ROLES,
+  SCHOOL_STAGES,
+} from "@cts/shared";
 
 // Value lists for TEXT columns. Shared ones come from @cts/shared so app and DB stay in sync.
-export { CONTENT_STATUSES, DIFFICULTIES, ROLES, SCHOOL_STAGES };
+export { CONTENT_STATUSES, DIFFICULTIES, DOCUMENT_KINDS, DOCUMENT_STATUSES, ROLES, SCHOOL_STAGES };
 
 /** Lesson sections inside a Unit. Structure differs by school stage (see seed lessonTemplates). */
 export const LESSON_TYPES = [
@@ -31,9 +38,6 @@ export const LESSON_TYPES = [
 ] as const;
 
 export const EXAM_KINDS = ["giua_ky_1", "cuoi_ky_1", "giua_ky_2", "cuoi_ky_2", "vao_10"] as const;
-
-export const DOCUMENT_KINDS = ["pdf", "images"] as const;
-export const DOCUMENT_STATUSES = ["uploaded", "extracting", "review", "ready", "failed"] as const;
 
 export const AI_JOB_TYPES = [
   "extract",

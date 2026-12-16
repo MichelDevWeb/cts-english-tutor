@@ -1,48 +1,57 @@
+import { RefreshCw } from "lucide-react";
+import { DataTable } from "@/components/data-table";
+import { PageHeader } from "@/components/page-header";
+import { Badge, buttonClass, Card, EmptyState, ProgressBar, type Tone } from "@/components/ui";
 import { t } from "@/lib/i18n";
 import { serverApi } from "@/lib/session";
+
+const TONE: Record<keyof typeof t.jobs.statuses, Tone> = {
+  queued: "neutral",
+  running: "accent",
+  succeeded: "primary",
+  failed: "danger",
+  waiting_budget: "accent",
+};
 
 /** AI jobs of this teacher (all jobs for an admin), newest first. */
 export default async function JobsPage() {
   const { jobs } = await (await serverApi()).listJobs();
   return (
-    <div className="max-w-4xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{t.jobs.title}</h1>
-        <a
-          href="/teacher/jobs"
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50"
-        >
+    <>
+      <PageHeader title={t.jobs.title} intro={t.jobs.intro} pose="think">
+        <a href="/teacher/jobs" className={buttonClass("secondary")}>
+          <RefreshCw size={18} />
           {t.jobs.refresh}
         </a>
-      </div>
+      </PageHeader>
       {jobs.length === 0 ? (
-        <p className="mt-4 text-slate-500">{t.jobs.empty}</p>
+        <Card>
+          <EmptyState text={t.jobs.empty} />
+        </Card>
       ) : (
-        <table className="mt-4 w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-500">
-            <tr>
-              <th className="py-2">{t.jobs.type}</th>
-              <th className="py-2">{t.jobs.status}</th>
-              <th className="py-2">{t.jobs.progress}</th>
-              <th className="py-2">{t.jobs.createdAt}</th>
-              <th className="py-2">{t.jobs.error}</th>
+        <DataTable
+          head={[t.jobs.type, t.jobs.status, t.jobs.progress, t.jobs.createdAt, t.jobs.error]}
+        >
+          {jobs.map((j) => (
+            <tr key={j.id}>
+              <td className="font-mono">{j.type}</td>
+              <td>
+                <Badge tone={TONE[j.status]}>{t.jobs.statuses[j.status]}</Badge>
+              </td>
+              <td>
+                <div className="flex w-40 items-center gap-2">
+                  <ProgressBar value={j.progress} label={t.jobs.progress} />
+                  {Math.round(j.progress * 100)}%
+                </div>
+              </td>
+              <td className="text-muted">
+                {new Date(j.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+              </td>
+              <td className="max-w-xs whitespace-normal text-danger">{j.error ?? ""}</td>
             </tr>
-          </thead>
-          <tbody>
-            {jobs.map((j) => (
-              <tr key={j.id} className="border-b border-slate-100">
-                <td className="py-2 font-mono">{j.type}</td>
-                <td className="py-2">{t.jobs.statuses[j.status]}</td>
-                <td className="py-2">{Math.round(j.progress * 100)}%</td>
-                <td className="py-2 text-slate-500">
-                  {new Date(j.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
-                </td>
-                <td className="py-2 text-red-600">{j.error ?? ""}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+          ))}
+        </DataTable>
       )}
-    </div>
+    </>
   );
 }

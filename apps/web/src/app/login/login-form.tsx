@@ -2,6 +2,7 @@
 
 import { homePathForRole, type Role, signInPath } from "@cts/shared";
 import { useState, type FormEvent } from "react";
+import { buttonClass, Field, inputClass } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
 export function LoginForm() {
@@ -36,36 +37,30 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
-      <label className="block">
-        <span className="text-sm font-medium text-slate-700">{t.signIn.identifier}</span>
+      <Field label={t.signIn.identifier}>
         <input
           name="identifier"
           required
           autoComplete="username"
           autoCapitalize="none"
-          className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none"
+          className={`${inputClass} w-full`}
         />
-      </label>
-      <label className="block">
-        <span className="text-sm font-medium text-slate-700">{t.signIn.password}</span>
+      </Field>
+      <Field label={t.signIn.password}>
         <input
           name="password"
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none"
+          className={`${inputClass} w-full`}
         />
-      </label>
+      </Field>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm font-bold text-danger">
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-md bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={`${buttonClass("primary", "lg")} w-full`}>
         {pending ? t.signIn.submitting : t.signIn.submit}
       </button>
     </form>

@@ -1,9 +1,25 @@
-import { DOCUMENT_STATUSES, listDocumentsQuerySchema, type DocumentView } from "@cts/shared";
+import {
+  DOCUMENT_STATUSES,
+  listDocumentsQuerySchema,
+  type DocumentStatus,
+  type DocumentView,
+} from "@cts/shared";
+import { DataTable } from "@/components/data-table";
+import { PageHeader } from "@/components/page-header";
+import { Badge, buttonClass, Card, EmptyState, inputClass, type Tone } from "@/components/ui";
 import { t } from "@/lib/i18n";
 import { serverApi } from "@/lib/session";
 import { UploadForm } from "./upload-form";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
+
+const TONE: Record<DocumentStatus, Tone> = {
+  uploaded: "neutral",
+  extracting: "accent",
+  review: "accent",
+  ready: "primary",
+  failed: "danger",
+};
 
 function formatSize(bytes: number | null): string {
   if (bytes === null) return "";
@@ -32,103 +48,99 @@ export default async function DocumentsPage({
   const { documents } = await (await serverApi()).listDocuments(query);
 
   return (
-    <div className="max-w-5xl">
-      <h1 className="text-2xl font-semibold">{t.documents.title}</h1>
+    <>
+      <PageHeader title={t.documents.title} intro={t.documents.intro} pose="read" />
 
-      <h2 className="mt-6 text-lg font-semibold">{t.documents.uploadTitle}</h2>
-      <UploadForm defaultGrade={query.gradeLevel ?? 6} />
+      <section className="space-y-3">
+        <h2 className="text-xl font-extrabold">{t.documents.uploadTitle}</h2>
+        <UploadForm defaultGrade={query.gradeLevel ?? 6} />
+      </section>
 
-      <form method="get" className="mt-8 flex flex-wrap items-end gap-3">
-        <input
-          name="q"
-          defaultValue={query.q ?? ""}
-          placeholder={t.documents.search}
-          aria-label={t.documents.search}
-          className="w-64 rounded-md border border-slate-300 px-3 py-2"
-        />
-        <select
-          name="gradeLevel"
-          defaultValue={query.gradeLevel ?? ""}
-          aria-label={t.documents.grade}
-          className="rounded-md border border-slate-300 px-3 py-2"
-        >
-          <option value="">{t.documents.allGrades}</option>
-          {GRADES.map((g) => (
-            <option key={g} value={g}>
-              {t.documents.grade} {g}
-            </option>
-          ))}
-        </select>
-        <select
-          name="status"
-          defaultValue={query.status ?? ""}
-          aria-label={t.jobs.status}
-          className="rounded-md border border-slate-300 px-3 py-2"
-        >
-          <option value="">{t.documents.allStatuses}</option>
-          {DOCUMENT_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t.documents.status[s]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
-        >
-          {t.documents.filter}
-        </button>
-      </form>
+      <section className="space-y-4">
+        <form method="get" className="flex flex-wrap items-center gap-3">
+          <input
+            name="q"
+            defaultValue={query.q ?? ""}
+            placeholder={t.documents.search}
+            aria-label={t.documents.search}
+            className={`${inputClass} w-full sm:w-64`}
+          />
+          <select
+            name="gradeLevel"
+            defaultValue={query.gradeLevel ?? ""}
+            aria-label={t.documents.grade}
+            className={inputClass}
+          >
+            <option value="">{t.documents.allGrades}</option>
+            {GRADES.map((g) => (
+              <option key={g} value={g}>
+                {t.documents.grade} {g}
+              </option>
+            ))}
+          </select>
+          <select
+            name="status"
+            defaultValue={query.status ?? ""}
+            aria-label={t.jobs.status}
+            className={inputClass}
+          >
+            <option value="">{t.documents.allStatuses}</option>
+            {DOCUMENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t.documents.status[s]}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className={buttonClass("secondary")}>
+            {t.documents.filter}
+          </button>
+        </form>
 
-      {documents.length === 0 ? (
-        <p className="mt-4 text-slate-500">{t.documents.empty}</p>
-      ) : (
-        <table className="mt-4 w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-500">
-            <tr>
-              <th className="py-2">{t.documents.docTitle}</th>
-              <th className="py-2">{t.documents.grade}</th>
-              <th className="py-2">{t.documents.unit}</th>
-              <th className="py-2" />
-              <th className="py-2">{t.jobs.status}</th>
-              <th className="py-2">{t.documents.uploadedAt}</th>
-            </tr>
-          </thead>
-          <tbody>
+        {documents.length === 0 ? (
+          <Card>
+            <EmptyState text={t.documents.empty} />
+          </Card>
+        ) : (
+          <DataTable
+            head={[
+              t.documents.docTitle,
+              t.documents.grade,
+              t.documents.unit,
+              t.documents.size,
+              t.jobs.status,
+              t.documents.uploadedAt,
+            ]}
+          >
             {documents.map((d) => (
-              <tr key={d.id} className="border-b border-slate-100">
-                <td className="py-2">
+              <tr key={d.id}>
+                <td className="max-w-xs whitespace-normal">
                   <a
                     href={`/api/documents/${d.id}/files/0`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-teal-800 hover:underline"
+                    className="font-bold wrap-break-word text-primary-dark hover:underline"
                   >
                     {d.title}
                   </a>
                 </td>
-                <td className="py-2">{d.gradeLevel ?? ""}</td>
-                <td className="py-2">
-                  {d.unitNumber !== null ? `Unit ${d.unitNumber}: ${d.unitTitle}` : ""}
-                </td>
-                <td className="py-2 text-slate-500">
+                <td>{d.gradeLevel ?? ""}</td>
+                <td>{d.unitNumber !== null ? `Unit ${d.unitNumber}: ${d.unitTitle}` : ""}</td>
+                <td className="text-muted">
                   {pagesLabel(d)} · {formatSize(d.sizeBytes)}
                 </td>
-                <td className="py-2">
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
-                    {t.documents.status[d.status]}
-                  </span>
+                <td>
+                  <Badge tone={TONE[d.status]}>{t.documents.status[d.status]}</Badge>
                 </td>
-                <td className="py-2 text-slate-500">
+                <td className="text-muted">
                   {new Date(d.createdAt).toLocaleDateString("vi-VN", {
                     timeZone: "Asia/Ho_Chi_Minh",
                   })}
                 </td>
               </tr>
             ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+          </DataTable>
+        )}
+      </section>
+    </>
   );
 }

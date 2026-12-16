@@ -11,7 +11,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={signOut}
-      className="rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+      className="min-h-11 rounded-xl px-3 text-sm font-bold whitespace-nowrap text-muted hover:bg-canvas hover:text-ink"
     >
       {t.signOut}
     </button>

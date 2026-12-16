@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+/* Design tokens. Usage rules: docs/DESIGN.md */
+@theme {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #0f766e; /* same as colors.primary in apps/mobile */
+  --color-primary-dark: #115e59;
+  --color-primary-soft: #e6f5f2;
+  --color-accent: #f59e0b; /* fills only: too light for text on white */
+  --color-accent-dark: #92400e;
+  --color-accent-soft: #fef3c7;
+  --color-ink: #0f172a;
+  --color-muted: #526077;
+  --color-line: #dde5ea;
+  --color-canvas: #f5f8f8;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes capy-wave {
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes capy-breathe {
+  50% {
+    transform: scaleY(1.025);
+  }
+}
+
+.capy-wave {
+  transform-origin: 138px 158px;
+  animation: capy-wave 1.2s ease-in-out infinite;
+}
+
+.capy-breathe {
+  transform-origin: 100px 188px;
+  animation: capy-breathe 3.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

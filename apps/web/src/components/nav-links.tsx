@@ -42,13 +42,13 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
                   <Link
                     href={item.href}
                     aria-current={item.href === active ? "page" : undefined}
-                    className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold whitespace-nowrap hover:bg-canvas aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-dark"
+                    className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-bold whitespace-nowrap hover:bg-canvas aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-dark"
                   >
                     {item.icon}
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="flex min-h-11 items-center gap-3 px-3 text-sm font-semibold whitespace-nowrap text-muted">
+                  <span className="flex min-h-12 items-center gap-3 px-3 text-sm font-semibold whitespace-nowrap text-muted">
                     {item.icon}
                     {item.label}
                     <span className="ml-auto">

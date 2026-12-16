@@ -130,7 +130,7 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
           accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"
           onChange={(e) => onPick(e.target.files)}
           disabled={busy}
-          className="block w-full rounded-xl border-2 border-dashed border-slate-400 bg-canvas p-4 text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-primary-soft file:px-5 file:font-bold file:text-primary-dark"
+          className="block w-full rounded-xl border-2 border-dashed border-slate-400 bg-canvas p-4 text-sm file:mr-3 file:min-h-12 file:rounded-full file:border-0 file:bg-primary-soft file:px-5 file:font-bold file:text-primary-dark"
         />
         <span className="block text-sm text-muted">{t.documents.filesHint}</span>
       </Field>

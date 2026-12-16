@@ -8,13 +8,13 @@ const BUTTON = {
 
 /** Pill button with a solid bottom edge. A class, so <button> and <Link> look the same. */
 export function buttonClass(variant: keyof typeof BUTTON = "primary", size: "md" | "lg" = "md") {
-  const sizing = size === "lg" ? "min-h-14 px-7 text-lg" : "min-h-11 px-5 text-sm";
+  const sizing = size === "lg" ? "min-h-14 px-7 text-lg" : "min-h-12 px-5 text-sm";
   return `inline-flex items-center justify-center gap-2 rounded-full border border-b-4 font-bold transition active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 ${sizing} ${BUTTON[variant]}`;
 }
 
 /** Inputs and selects. Add a width next to it. */
 export const inputClass =
-  "min-h-11 rounded-xl border border-slate-400 bg-white px-3.5 py-2 text-ink placeholder:text-muted";
+  "min-h-12 rounded-xl border border-slate-400 bg-white px-3.5 py-2 text-ink placeholder:text-muted";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

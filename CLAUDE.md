@@ -61,6 +61,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - Always check `stop_reason` (including `refusal`) before reading content. Stream long requests.
 - Prompts live in packages/ai/prompts/<name>.v<N>.ts. Never edit a released prompt in place; add a new version and record prompt_ref.
 - Every generated item stores source references (document id + page) for teacher verification.
+- Web UI: reuse apps/web/src/components and the tokens in globals.css (docs/DESIGN.md); preview everything at /ui-kit (dev only).
 - Vietnamese UI text lives in i18n files (vi default, en secondary). Explanations for students are in Vietnamese.
 - Never commit student data, API keys, or textbook scans. Secrets via .env (see .env.example).
 - Mobile: add native packages with `npx expo install` (in this cloud sandbox api.expo.dev is blocked: prefix EXPO_OFFLINE=1), not pnpm add. UI must work for grade-1 children: large tap targets (>= 48dp), minimal text.

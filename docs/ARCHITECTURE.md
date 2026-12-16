@@ -58,6 +58,10 @@ Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test q
 
 URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `/api` của web (Next.js cho phép body tới 100 MB). Production nên đặt `UPLOAD_BASE_URL` là địa chỉ công khai của API để tệp lớn không đi qua Worker của web. Một PDF là một tệp; ảnh chụp nhiều trang là nhiều tệp theo thứ tự trang. Trang web: `/teacher/documents` (tải lên, thư viện), `/teacher/jobs` (trạng thái job AI).
 
+## Giao diện web
+
+Mọi trang dùng component trong `apps/web/src/components` và token trong `app/globals.css`; quy tắc ở `DESIGN.md`. `components/templates` là mẫu trang chưa nối dữ liệu, xem tại `/ui-kit` (chỉ khi chạy dev).
+
 ## Schema nội dung (T1.7)
 
 `packages/shared/src/content`: Zod cho mọi nội dung AI sinh và giáo viên duyệt. Cùng schema vừa là JSON Schema gửi Claude (structured outputs, qua `betaZodOutputFormat`), vừa kiểm tra kết quả trước khi ghi `content_versions.body`.

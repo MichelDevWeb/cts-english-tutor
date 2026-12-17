@@ -1,6 +1,7 @@
 import type { Db } from "@cts/db";
 import type { AiJobMessage, Role } from "@cts/shared";
 import type { Auth } from "./auth/auth";
+import type { FileStore } from "./lib/storage";
 
 /** Worker bindings and secrets (wrangler.jsonc vars, `wrangler secret put`, .dev.vars locally). */
 export interface Bindings {
@@ -11,6 +12,13 @@ export interface Bindings {
   TRUSTED_ORIGINS?: string;
   /** Producer for the cts-ai-jobs queue; apps/worker consumes it. */
   AI_QUEUE: Queue<AiJobMessage>;
+  /** R2 bucket for uploaded documents (cts-english-tutor-files). */
+  FILES: R2Bucket;
+  /**
+   * Origin that upload URLs point at, e.g. https://api.example.com. Empty: relative URLs,
+   * so uploads go through the web app's /api proxy (fine locally, one extra hop in production).
+   */
+  UPLOAD_BASE_URL?: string;
 }
 
 export interface Deps {
@@ -18,6 +26,12 @@ export interface Deps {
   auth: Auth;
   /** Puts an AI job on the queue (a fake in tests). */
   enqueue: (message: AiJobMessage) => Promise<void>;
+  /** Uploaded document files (R2; in memory in tests). */
+  files: FileStore;
+  /** HMAC key for upload URLs. */
+  uploadSecret: string;
+  /** See Bindings.UPLOAD_BASE_URL. */
+  uploadBaseUrl: string;
 }
 
 export interface SessionUser {

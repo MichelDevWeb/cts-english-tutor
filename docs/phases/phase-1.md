@@ -2,16 +2,37 @@
 
 Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài tập, duyệt rồi giao cho học sinh làm trên app. Mô tả và tiêu chí nghiệm thu từng task ở `PLAN.md`, mục "Giai đoạn 1".
 
-| Task                           | Trạng thái    | Cần trước khi bắt đầu                                                             | PR  |
-| ------------------------------ | ------------- | --------------------------------------------------------------------------------- | --- |
-| T1.1 Bộ tài liệu kiểm thử      | Chờ chủ dự án | 20 đến 30 trang mẫu kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git) |     |
-| T1.2 Tải lên và thư viện       | Chưa bắt đầu  | Tạo bucket R2                                                                     |     |
-| T1.3 Tiền xử lý và trích xuất  | Chưa bắt đầu  | T1.1, T1.2; khóa Claude API để chạy `pnpm eval:ocr`                               |     |
-| T1.4 Quét tài liệu trên mobile | Chưa bắt đầu  | T1.2; Expo development build, điện thoại thật                                     |     |
-| T1.5 Màn hình soát OCR         | Chưa bắt đầu  | T1.3                                                                              |     |
-| T1.6 Phân tích và chia đoạn    | Chưa bắt đầu  | T1.5; Vectorize                                                                   |     |
-| T1.7 trở đi                    | Chưa bắt đầu  | Xem `PLAN.md`                                                                     |     |
+| Task                           | Trạng thái    | Cần trước khi bắt đầu                                                             | PR                                                               |
+| ------------------------------ | ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| T1.1 Bộ tài liệu kiểm thử      | Chờ chủ dự án | 20 đến 30 trang mẫu kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git) |                                                                  |
+| T1.2 Tải lên và thư viện       | Xong          | Tạo bucket R2 trước khi deploy                                                    | [#10](https://github.com/MichelDevWeb/cts-english-tutor/pull/10) |
+| T1.3 Tiền xử lý và trích xuất  | Chưa bắt đầu  | T1.1, T1.2; khóa Claude API để chạy `pnpm eval:ocr`                               |                                                                  |
+| T1.4 Quét tài liệu trên mobile | Chưa bắt đầu  | T1.2; Expo development build, điện thoại thật                                     |                                                                  |
+| T1.5 Màn hình soát OCR         | Chưa bắt đầu  | T1.3                                                                              |                                                                  |
+| T1.6 Phân tích và chia đoạn    | Chưa bắt đầu  | T1.5; Vectorize                                                                   |                                                                  |
+| T1.7 trở đi                    | Chưa bắt đầu  | Xem `PLAN.md`                                                                     |                                                                  |
 
-Có thể làm trước T1.1 mà không cần dữ liệu của bạn: T1.2 (tải lên R2, thư viện tài liệu, phát hiện file trùng bằng băm).
+Có thể làm trước T1.1 mà không cần dữ liệu của bạn: không còn task nào trong 1A/1B; T1.8 cần T1.6 và khóa Claude API.
+
+## T1.2 Tải lên và thư viện (xong 15/12/2026, PR #10)
+
+Nghiệm thu:
+
+- PDF 50 trang, 41,6 MB tải lên thành công qua trang web (`pnpm dev`, R2 local của `wrangler dev`), qua proxy `/api` của web, khoảng 1 giây trên máy local; mở lại tệp qua `GET /api/documents/:id/files/0` đúng 41.563.899 byte.
+- Tải lại cùng tệp: nhận ra trùng bằng SHA-256 trước khi gửi byte nào, báo tên tài liệu đã có. Trùng tính theo từng giáo viên.
+- Byte không khớp SHA-256 đã khai: R2 từ chối, API trả 400 `checksum_mismatch` (thử cả với R2 local của wrangler).
+- Gắn lớp và Unit (Unit phải thuộc đúng lớp), danh sách có trạng thái, tìm theo tên, lọc theo lớp và trạng thái.
+- 14 test API mới (tải lên, trùng, sai băm, thiếu tệp, kiểm tra đầu vào, tìm kiếm, token) và 4 test quyền truy cập; 5 test schema trong `packages/shared`.
+
+Còn thiếu (ghi trong `TODO.md`): xoá tài liệu; dọn tệp tải lên dở; tìm kiếm chưa gộp chữ hoa/thường có dấu; tải lên từ mobile là T1.4.
 
 Khi một task xong: đổi trạng thái, ghi PR và kết quả nghiệm thu như `phase-0.md`.
+
+## T1.7 Schema nội dung (xong 15/12/2026, PR #11)
+
+Nghiệm thu:
+
+- Test round-trip (parse, ghi JSON như trong D1, parse lại, so khớp) cho giáo án CV 5512, giáo án gia sư, bảng ngữ pháp, danh sách từ vựng, bộ bài tập và từng dạng trong 11 dạng câu hỏi.
+- Một giáo án CV 5512 mẫu viết tay (Tiếng Anh 6, Unit 1, Getting Started) qua được schema: `packages/shared/src/content/fixtures.ts`. Giáo án mẫu của chính bạn chưa có: thêm vào cùng file khi có (ghi trong `TODO.md`).
+- Chuyển sang JSON Schema cho structured outputs bằng `betaZodOutputFormat` của SDK: test kiểm tra gốc là object, không đệ quy, mọi object đóng (`additionalProperties: false`), mọi khóa bắt buộc, không còn từ khóa API không nhận.
+- Luật toàn vẹn câu hỏi kiểm ngay trong schema: trắc nghiệm có đúng một đáp án nằm trong các phương án, phương án không trùng, số chỗ trống bằng số đáp án, phần gạch chân nằm trong câu hoặc từ.

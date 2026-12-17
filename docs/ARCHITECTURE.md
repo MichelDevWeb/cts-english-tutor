@@ -1,6 +1,6 @@
 # Kiến trúc hiện tại
 
-Những gì đã xây và đang chạy, tính đến hết giai đoạn 0 (14/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
+Những gì đã xây và đang chạy, tính đến T1.2 (15/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
 
 ## Thành phần
 
@@ -41,8 +41,36 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `POST /api/invites/redeem`                                         | Mọi người        | Đổi mã mời lấy tài khoản học sinh                                                                                     |
 | `GET /api/content/:id`                                             | Đã đăng nhập     | Học sinh chỉ thấy nội dung `approved` của giáo viên mình                                                              |
 | `POST /api/jobs/sample`, `GET /api/jobs`, `GET /api/jobs/:id`      | Giáo viên, admin | Job AI; giáo viên chỉ thấy job của mình                                                                               |
+| `GET /api/curriculum/units?gradeLevel=`                            | Giáo viên, admin | Danh sách Unit của một lớp (chọn Unit khi tải tài liệu)                                                               |
+| `POST /api/documents/uploads`                                      | Giáo viên, admin | Khai tệp (SHA-256, kích thước, loại); trả 409 `duplicate` nếu đã có, nếu không trả URL tải lên cho từng tệp           |
+| `PUT /api/uploads/:token`                                          | Ai giữ URL       | Không cần phiên: token ký HMAC (chủ, tài liệu, số thứ tự, SHA-256, kích thước, hạn 1 giờ); byte đi thẳng vào R2       |
+| `POST /api/documents`                                              | Giáo viên, admin | Kiểm tra mọi tệp đã nằm trong R2 đúng băm rồi ghi `source_documents`                                                  |
+| `GET /api/documents`, `GET /api/documents/:id`                     | Giáo viên, admin | Thư viện: tìm theo tên, lọc lớp/Unit/trạng thái; giáo viên chỉ thấy tài liệu của mình                                 |
+| `GET /api/documents/:id/files/:index`                              | Giáo viên, admin | Tải tệp gốc từ R2                                                                                                     |
 
 Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test quyền truy cập trong `apps/api/src/access.test.ts`.
+
+## Tải tài liệu lên (T1.2)
+
+1. Trình duyệt tính SHA-256 từng tệp, gửi `POST /api/documents/uploads` với tên, lớp, Unit, danh sách tệp. Tài liệu trùng (cùng giáo viên, cùng băm) bị báo ngay, chưa tải byte nào.
+2. Với mỗi tệp, trình duyệt `PUT` lên URL được cấp. API kiểm tra token và `content-length`, rồi đẩy luồng byte vào R2 tại `documents/<chủ>/<id tài liệu>/<số thứ tự>` kèm SHA-256; R2 từ chối nếu byte không khớp.
+3. `POST /api/documents` kiểm tra từng tệp trong R2 (kích thước, SHA-256) rồi ghi `source_documents` với `status = uploaded`.
+
+URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `/api` của web (Next.js cho phép body tới 100 MB). Production nên đặt `UPLOAD_BASE_URL` là địa chỉ công khai của API để tệp lớn không đi qua Worker của web. Một PDF là một tệp; ảnh chụp nhiều trang là nhiều tệp theo thứ tự trang. Trang web: `/teacher/documents` (tải lên, thư viện), `/teacher/jobs` (trạng thái job AI).
+
+## Schema nội dung (T1.7)
+
+`packages/shared/src/content`: Zod cho mọi nội dung AI sinh và giáo viên duyệt. Cùng schema vừa là JSON Schema gửi Claude (structured outputs, qua `betaZodOutputFormat`), vừa kiểm tra kết quả trước khi ghi `content_versions.body`.
+
+| Schema                                          | Dùng cho                                                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `lessonPlan5512Schema`, `tutorLessonPlanSchema` | Giáo án CV 5512 (I, II, III với 4 hoạt động, mỗi hoạt động a b c d) và giáo án gia sư; `lessonPlanSchema` là union theo `template` |
+| `grammarSheetSchema`                            | Bảng ngữ pháp: 3 dạng câu, cách dùng, dấu hiệu, lỗi hay gặp                                                                        |
+| `vocabListSchema`                               | Từ vựng: IPA, loại từ, nghĩa, ví dụ, từ liên quan                                                                                  |
+| `questionSchema`, `exerciseSetSchema`           | 11 dạng câu hỏi (union theo `type`), bộ bài tập                                                                                    |
+| `contentBodySchemas`                            | Schema của `content_versions.body` theo loại nội dung                                                                              |
+
+Mọi phần sinh ra có `sources` (`documentId`, `page`, `locator`) để giáo viên đối chiếu trang gốc. Giải thích cho học sinh nằm ở các trường `...Vi`.
 
 ## Đăng nhập
 
@@ -63,15 +91,16 @@ Thêm loại job mới: thêm vào `AI_JOB_TYPES` (cần migration), viết prom
 
 ## Tài nguyên Cloudflare
 
-| Tài nguyên            | Tên                                                                      | Trạng thái                                                                |
-| --------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| D1                    | `cts-english-tutor-db` (id `96c60864-3360-4203-8e75-ba753b2888f6`, APAC) | Đã tạo; migration 0000 đến 0003 và seed đã áp dụng (bảng `d1_migrations`) |
-| Worker                | `cts-api`                                                                | Chưa deploy                                                               |
-| Worker + Workflow     | `cts-worker`, workflow `cts-ai-job`                                      | Chưa deploy                                                               |
-| Queue                 | `cts-ai-jobs`                                                            | Chưa tạo                                                                  |
-| R2, Vectorize, Images |                                                                          | Thêm ở giai đoạn 1                                                        |
+| Tài nguyên        | Tên                                                                      | Trạng thái                                                              |
+| ----------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| D1                | `cts-english-tutor-db` (id `96c60864-3360-4203-8e75-ba753b2888f6`, APAC) | Đã tạo; migration 0000 đến 0003 và seed đã áp dụng; 0004 (T1.2) chưa áp |
+| Worker            | `cts-api`                                                                | Chưa deploy                                                             |
+| Worker + Workflow | `cts-worker`, workflow `cts-ai-job`                                      | Chưa deploy                                                             |
+| Queue             | `cts-ai-jobs`                                                            | Chưa tạo                                                                |
+| R2                | `cts-english-tutor-files` (binding `FILES` của API)                      | Chưa tạo (local dùng R2 giả lập của `wrangler dev`)                     |
+| Vectorize, Images |                                                                          | Thêm ở giai đoạn 1                                                      |
 
-Secret: `BETTER_AUTH_SECRET` (api), `ANTHROPIC_API_KEY` (worker). Biến: `BETTER_AUTH_URL`, `TRUSTED_ORIGINS` (api), `AI_DAILY_CAP_USD` (worker, mặc định 2).
+Secret: `BETTER_AUTH_SECRET` (api), `ANTHROPIC_API_KEY` (worker). Biến: `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`, `UPLOAD_BASE_URL` (api), `AI_DAILY_CAP_USD` (worker, mặc định 2).
 
 ## Chạy local
 

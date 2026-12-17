@@ -10,6 +10,9 @@
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
     "TRUSTED_ORIGINS": "http://localhost:3000,http://localhost:8081,ctsenglish://",
+    // Origin for upload URLs. Empty: relative, through the web app's /api proxy. In production set
+    // the API's public origin so large files skip the web Worker (the web origin must be in TRUSTED_ORIGINS).
+    "UPLOAD_BASE_URL": "",
   },
   "d1_databases": [
     {
@@ -24,5 +27,8 @@
   "queues": {
     "producers": [{ "binding": "AI_QUEUE", "queue": "cts-ai-jobs" }],
   },
-  // R2 and Vectorize bindings are added by the tasks that need them.
+  // Uploaded documents (T1.2). Create once with `npx wrangler r2 bucket create cts-english-tutor-files`.
+  // `wrangler dev` keeps a local copy under .wrangler/state.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "cts-english-tutor-files" }],
+  // Vectorize is added by the task that needs it.
 }

@@ -9,7 +9,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { baseColumns, inList } from "./common";
-import { units } from "./curriculum";
+import { grades, units } from "./curriculum";
 import { AI_JOB_STATUSES, AI_JOB_TYPES, DOCUMENT_KINDS, DOCUMENT_STATUSES } from "./enums";
 import { ownerId, users } from "./users";
 
@@ -26,10 +26,12 @@ export const sourceDocuments = sqliteTable(
     ownerId: ownerId(),
     title: text().notNull(),
     kind: text({ enum: DOCUMENT_KINDS }).notNull(),
+    /** Grade the document is for; set even when no Unit is chosen. */
+    gradeId: text().references(() => grades.id, { onDelete: "set null" }),
     unitId: text().references(() => units.id, { onDelete: "set null" }),
     status: text({ enum: DOCUMENT_STATUSES }).notNull().default("uploaded"),
     pageCount: integer(),
-    /** R2 object key. */
+    /** R2 key prefix: file i (0-based) is stored at `${storageKey}${i}`. */
     storageKey: text().notNull(),
     /** SHA-256 of the uploaded bytes, so re-uploads reuse extraction results. */
     sha256: text().notNull(),

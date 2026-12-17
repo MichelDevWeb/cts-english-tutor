@@ -1,6 +1,7 @@
 import { schema } from "@cts/db";
 import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "./auth/password";
+import { fileMeta, pdfBytes, putFile, uploadDocument } from "./test/documents";
 import { createHarness, PASSWORD } from "./test/harness";
 
 async function setup() {
@@ -52,6 +53,12 @@ describe("authentication", () => {
       ["POST", "/teacher/invites"],
       ["POST", "/admin/teachers"],
       ["GET", "/content/x"],
+      ["GET", "/documents"],
+      ["POST", "/documents"],
+      ["POST", "/documents/uploads"],
+      ["GET", "/documents/x"],
+      ["GET", "/documents/x/files/0"],
+      ["GET", "/curriculum/units?gradeLevel=6"],
     ] as const) {
       expect(
         (await call(method, path, method === "POST" ? { body: {} } : {})).status,
@@ -335,5 +342,54 @@ describe("AI jobs", () => {
     });
     expect(bad.status).toBe(400);
     expect(s.queued).toHaveLength(0);
+  });
+});
+
+describe("documents", () => {
+  it("another teacher gets 404 and an empty list; admin sees the document", async () => {
+    const s = await setup();
+    const doc = await uploadDocument(s, s.teacherA.cookie, [pdfBytes("a")]);
+    const b = s.teacherB.cookie;
+    expect((await s.call("GET", `/documents/${doc.id}`, { cookie: b })).status).toBe(404);
+    expect((await s.call("GET", `/documents/${doc.id}/files/0`, { cookie: b })).status).toBe(404);
+    const list = await s.call("GET", "/documents", { cookie: b });
+    expect(((await list.json()) as { documents: unknown[] }).documents).toHaveLength(0);
+    expect((await s.call("GET", `/documents/${doc.id}`, { cookie: s.admin.cookie })).status).toBe(
+      200,
+    );
+  });
+
+  it("students cannot use the library or the Unit picker", async () => {
+    const s = await setup();
+    const doc = await uploadDocument(s, s.teacherA.cookie, [pdfBytes("a")]);
+    const c = s.studentA.cookie;
+    const body = { title: "x", kind: "pdf", gradeLevel: 6, files: [await fileMeta(pdfBytes("b"))] };
+    expect((await s.call("POST", "/documents/uploads", { cookie: c, body })).status).toBe(403);
+    expect((await s.call("GET", "/documents", { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", `/documents/${doc.id}`, { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", `/documents/${doc.id}/files/0`, { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", "/curriculum/units?gradeLevel=6", { cookie: c })).status).toBe(403);
+  });
+
+  it("a teacher cannot complete another teacher's upload", async () => {
+    const s = await setup();
+    const bytes = pdfBytes("mine");
+    const body = { title: "x", kind: "pdf", gradeLevel: 6, files: [await fileMeta(bytes)] };
+    const planRes = await s.call("POST", "/documents/uploads", { cookie: s.teacherA.cookie, body });
+    const plan = (await planRes.json()) as { uploadId: string; uploads: { url: string }[] };
+    expect((await putFile(s, plan.uploads[0]!.url, bytes)).status).toBe(204);
+    const stolen = await s.call("POST", "/documents", {
+      cookie: s.teacherB.cookie,
+      body: { ...body, uploadId: plan.uploadId },
+    });
+    expect(stolen.status).toBe(409);
+    const list = await s.call("GET", "/documents", { cookie: s.teacherB.cookie });
+    expect(((await list.json()) as { documents: unknown[] }).documents).toHaveLength(0);
+  });
+
+  it("an upload URL without a valid token is refused", async () => {
+    const s = await setup();
+    expect((await putFile(s, "/api/uploads/not-a-token", pdfBytes("x"))).status).toBe(403);
+    expect(s.files.objects.size).toBe(0);
   });
 });

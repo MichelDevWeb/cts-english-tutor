@@ -1,3 +1,4 @@
+import { FileText, LayoutDashboard, NotebookPen, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
@@ -9,10 +10,19 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
     <AppShell
       me={me}
       nav={[
-        { label: t.nav.teacherHome, href: "/teacher" },
-        { label: t.nav.documents, href: "/teacher/documents" },
-        { label: t.nav.jobs, href: "/teacher/jobs" },
-        { label: t.nav.content },
+        {
+          items: [
+            { label: t.nav.teacherHome, href: "/teacher", icon: <LayoutDashboard size={20} /> },
+          ],
+        },
+        {
+          title: t.nav.groupPrepare,
+          items: [
+            { label: t.nav.documents, href: "/teacher/documents", icon: <FileText size={20} /> },
+            { label: t.nav.jobs, href: "/teacher/jobs", icon: <Sparkles size={20} /> },
+            { label: t.nav.content, icon: <NotebookPen size={20} /> },
+          ],
+        },
       ]}
     >
       {children}

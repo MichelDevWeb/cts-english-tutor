@@ -12,6 +12,7 @@ import {
 } from "@cts/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { buttonClass, Field, inputClass, ProgressBar } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
 const api = createApiClient({ baseUrl: "" });
@@ -119,10 +120,9 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-4 space-y-4 rounded-lg border border-slate-200 bg-white p-5"
+      className="space-y-5 rounded-card border border-b-4 border-line bg-white p-5"
     >
-      <label className="block">
-        <span className="text-sm font-medium text-slate-700">{t.documents.files}</span>
+      <Field label={t.documents.files}>
         <input
           key={inputKey}
           type="file"
@@ -130,35 +130,33 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
           accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"
           onChange={(e) => onPick(e.target.files)}
           disabled={busy}
-          className="mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:text-teal-800"
+          className="block w-full rounded-xl border-2 border-dashed border-slate-400 bg-canvas p-4 text-sm file:mr-3 file:min-h-12 file:rounded-full file:border-0 file:bg-primary-soft file:px-5 file:font-bold file:text-primary-dark"
         />
-        <span className="mt-1 block text-xs text-slate-500">{t.documents.filesHint}</span>
-      </label>
+        <span className="block text-sm text-muted">{t.documents.filesHint}</span>
+      </Field>
       {files.length > 0 && !kind && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm font-bold text-danger">
           {t.documents.mixedFiles}
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-[1fr_8rem_1fr]">
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">{t.documents.docTitle}</span>
+        <Field label={t.documents.docTitle}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             maxLength={200}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+            className={`${inputClass} w-full`}
           />
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">{t.documents.grade}</span>
+        </Field>
+        <Field label={t.documents.grade}>
           <select
             value={grade}
             onChange={(e) => {
               setGrade(Number(e.target.value));
               setUnitId("");
             }}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+            className={`${inputClass} w-full`}
           >
             {GRADES.map((g) => (
               <option key={g} value={g}>
@@ -166,13 +164,12 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
               </option>
             ))}
           </select>
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium text-slate-700">{t.documents.unit}</span>
+        </Field>
+        <Field label={t.documents.unit}>
           <select
             value={unitId}
             onChange={(e) => setUnitId(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+            className={`${inputClass} w-full`}
           >
             <option value="">{t.documents.noUnit}</option>
             {units.map((u) => (
@@ -181,14 +178,10 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
               </option>
             ))}
           </select>
-        </label>
+        </Field>
       </div>
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={!kind || busy || !title.trim()}
-          className="rounded-md bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
-        >
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={!kind || busy || !title.trim()} className={buttonClass()}>
           {t.documents.upload}
         </button>
         <Status phase={phase} />
@@ -202,28 +195,30 @@ function Status({ phase }: { phase: Phase }) {
     case "idle":
       return null;
     case "hashing":
-      return <span className="text-sm text-slate-600">{t.documents.hashing}</span>;
+      return <span className="text-sm text-muted">{t.documents.hashing}</span>;
     case "uploading":
       return (
-        <span className="flex items-center gap-2 text-sm text-slate-600">
+        <span className="flex items-center gap-2 text-sm text-muted">
           {t.documents.uploading}
-          <progress value={phase.percent} max={100} className="w-40" />
+          <span className="w-40">
+            <ProgressBar value={phase.percent / 100} label={t.documents.uploading} />
+          </span>
           {phase.percent}%
         </span>
       );
     case "finishing":
-      return <span className="text-sm text-slate-600">{t.documents.finishing}</span>;
+      return <span className="text-sm text-muted">{t.documents.finishing}</span>;
     case "done":
-      return <span className="text-sm text-teal-700">{t.documents.done}</span>;
+      return <span className="text-sm font-bold text-primary-dark">{t.documents.done}</span>;
     case "duplicate":
       return (
-        <span role="alert" className="text-sm text-amber-700">
+        <span role="alert" className="text-sm font-bold text-accent-dark">
           {t.documents.duplicate}{" "}
           <a
             href={`/api/documents/${phase.document.id}/files/0`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium underline"
+            className="underline"
           >
             {phase.document.title}
           </a>
@@ -231,7 +226,7 @@ function Status({ phase }: { phase: Phase }) {
       );
     case "error":
       return (
-        <span role="alert" className="text-sm text-red-600">
+        <span role="alert" className="text-sm font-bold text-danger">
           {phase.message}
         </span>
       );

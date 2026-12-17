@@ -1,3 +1,4 @@
+import { ClipboardList, Layers, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
@@ -9,9 +10,13 @@ export default async function StudentLayout({ children }: { children: ReactNode 
     <AppShell
       me={me}
       nav={[
-        { label: t.nav.studentHome, href: "/student" },
-        { label: t.nav.assignments },
-        { label: t.nav.review },
+        {
+          items: [
+            { label: t.nav.studentHome, href: "/student", icon: <Sun size={20} /> },
+            { label: t.nav.assignments, icon: <ClipboardList size={20} /> },
+            { label: t.nav.review, icon: <Layers size={20} /> },
+          ],
+        },
       ]}
     >
       {children}

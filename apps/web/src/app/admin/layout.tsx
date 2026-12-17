@@ -1,3 +1,4 @@
+import { GraduationCap, LayoutDashboard, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
@@ -9,9 +10,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <AppShell
       me={me}
       nav={[
-        { label: t.nav.adminHome, href: "/admin" },
-        { label: t.nav.teacherHome, href: "/teacher" },
-        { label: t.nav.teachers },
+        {
+          title: t.nav.groupManage,
+          items: [
+            { label: t.nav.adminHome, href: "/admin", icon: <ShieldCheck size={20} /> },
+            { label: t.nav.teachers, icon: <GraduationCap size={20} /> },
+          ],
+        },
+        {
+          title: t.nav.groupPrepare,
+          items: [
+            { label: t.nav.teacherHome, href: "/teacher", icon: <LayoutDashboard size={20} /> },
+          ],
+        },
       ]}
     >
       {children}

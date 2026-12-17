@@ -5,3 +5,4 @@ export * from "./api-client";
 export * from "./i18n";
 export * from "./jobs";
 export * from "./documents";
+export * from "./content";

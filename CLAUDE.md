@@ -12,7 +12,7 @@ In the same PR as each task, update docs/phases/phase-N.md, docs/TODO.md, and DE
 ## Current phase
 
 Phase 0 (foundation) is done: T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth), T0.5 (app shells), T0.6 (Queues + Workflows, Claude wrapper).
-Phase 1 is in progress (docs/phases/phase-1.md). T1.2 (upload + library) is done. T1.1 (OCR test set) needs sample pages from the owner; T1.7 (content schemas) can start without them.
+Phase 1 is in progress (docs/phases/phase-1.md). T1.2 (upload + library) and T1.7 (content schemas, packages/shared/src/content) are done. T1.1 (OCR test set) needs sample pages from the owner; T1.3 also needs the Claude API key.
 The Claude API key is deferred by the owner: develop and test AI jobs against the mock (apps/worker/scripts/mock-claude.mjs).
 Do not build features from later phases.
 

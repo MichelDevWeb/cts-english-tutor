@@ -58,6 +58,20 @@ Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test q
 
 URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `/api` của web (Next.js cho phép body tới 100 MB). Production nên đặt `UPLOAD_BASE_URL` là địa chỉ công khai của API để tệp lớn không đi qua Worker của web. Một PDF là một tệp; ảnh chụp nhiều trang là nhiều tệp theo thứ tự trang. Trang web: `/teacher/documents` (tải lên, thư viện), `/teacher/jobs` (trạng thái job AI).
 
+## Schema nội dung (T1.7)
+
+`packages/shared/src/content`: Zod cho mọi nội dung AI sinh và giáo viên duyệt. Cùng schema vừa là JSON Schema gửi Claude (structured outputs, qua `betaZodOutputFormat`), vừa kiểm tra kết quả trước khi ghi `content_versions.body`.
+
+| Schema                                          | Dùng cho                                                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `lessonPlan5512Schema`, `tutorLessonPlanSchema` | Giáo án CV 5512 (I, II, III với 4 hoạt động, mỗi hoạt động a b c d) và giáo án gia sư; `lessonPlanSchema` là union theo `template` |
+| `grammarSheetSchema`                            | Bảng ngữ pháp: 3 dạng câu, cách dùng, dấu hiệu, lỗi hay gặp                                                                        |
+| `vocabListSchema`                               | Từ vựng: IPA, loại từ, nghĩa, ví dụ, từ liên quan                                                                                  |
+| `questionSchema`, `exerciseSetSchema`           | 11 dạng câu hỏi (union theo `type`), bộ bài tập                                                                                    |
+| `contentBodySchemas`                            | Schema của `content_versions.body` theo loại nội dung                                                                              |
+
+Mọi phần sinh ra có `sources` (`documentId`, `page`, `locator`) để giáo viên đối chiếu trang gốc. Giải thích cho học sinh nằm ở các trường `...Vi`.
+
 ## Đăng nhập
 
 - Better Auth 1.7, adapter Drizzle. Bảng `users`, `sessions`, `accounts`, `verifications`, thêm `invite_codes`.

@@ -1,6 +1,6 @@
 # Kiến trúc hiện tại
 
-Những gì đã xây và đang chạy, tính đến T1.2 (15/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
+Những gì đã xây và đang chạy, tính đến T1.12 (23/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
 
 ## Thành phần
 
@@ -47,6 +47,10 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `POST /api/documents`                                              | Giáo viên, admin | Kiểm tra mọi tệp đã nằm trong R2 đúng băm rồi ghi `source_documents`                                                  |
 | `GET /api/documents`, `GET /api/documents/:id`                     | Giáo viên, admin | Thư viện: tìm theo tên, lọc lớp/Unit/trạng thái; giáo viên chỉ thấy tài liệu của mình                                 |
 | `GET /api/documents/:id/files/:index`                              | Giáo viên, admin | Tải tệp gốc từ R2                                                                                                     |
+| `POST, GET /api/questions`, `GET, PATCH /api/questions/:id`        | Giáo viên, admin | Ngân hàng câu hỏi: thêm (kiểm bằng `questionSchema`), lọc lớp/Unit/dạng/mức độ/kỹ năng/trạng thái, duyệt hoặc lưu trữ |
+| `POST, GET /api/question-sets`, `GET /api/question-sets/:id`       | Giáo viên, admin | Bộ bài tập từ câu đã duyệt (tạo `content_items` loại `exercise_set`, `approved`)                                      |
+| `POST /api/question-sets/:id/assignments`                          | Giáo viên, admin | Giao cho học sinh của chính giáo viên sở hữu bộ, kèm hạn nộp; giao lại thì bỏ qua                                     |
+| `GET /api/me/assignments`                                          | Học sinh         | Bài được giao, chỉ bộ có nội dung `approved`                                                                          |
 
 Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test quyền truy cập trong `apps/api/src/access.test.ts`.
 

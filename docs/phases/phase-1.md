@@ -2,15 +2,18 @@
 
 Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài tập, duyệt rồi giao cho học sinh làm trên app. Mô tả và tiêu chí nghiệm thu từng task ở `PLAN.md`, mục "Giai đoạn 1".
 
-| Task                           | Trạng thái    | Cần trước khi bắt đầu                                                             | PR                                                               |
-| ------------------------------ | ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| T1.1 Bộ tài liệu kiểm thử      | Chờ chủ dự án | 20 đến 30 trang mẫu kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git) |                                                                  |
-| T1.2 Tải lên và thư viện       | Xong          | Tạo bucket R2 trước khi deploy                                                    | [#10](https://github.com/MichelDevWeb/cts-english-tutor/pull/10) |
-| T1.3 Tiền xử lý và trích xuất  | Chưa bắt đầu  | T1.1, T1.2; khóa Claude API để chạy `pnpm eval:ocr`                               |                                                                  |
-| T1.4 Quét tài liệu trên mobile | Chưa bắt đầu  | T1.2; Expo development build, điện thoại thật                                     |                                                                  |
-| T1.5 Màn hình soát OCR         | Chưa bắt đầu  | T1.3                                                                              |                                                                  |
-| T1.6 Phân tích và chia đoạn    | Chưa bắt đầu  | T1.5; Vectorize                                                                   |                                                                  |
-| T1.7 trở đi                    | Chưa bắt đầu  | Xem `PLAN.md`                                                                     |                                                                  |
+| Task                              | Trạng thái                 | Cần trước khi bắt đầu                                                             | PR                                                               |
+| --------------------------------- | -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| T1.1 Bộ tài liệu kiểm thử         | Chờ chủ dự án              | 20 đến 30 trang mẫu kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git) |                                                                  |
+| T1.2 Tải lên và thư viện          | Xong                       | Tạo bucket R2 trước khi deploy                                                    | [#10](https://github.com/MichelDevWeb/cts-english-tutor/pull/10) |
+| T1.3 Tiền xử lý và trích xuất     | Chưa bắt đầu               | T1.1, T1.2; khóa Claude API để chạy `pnpm eval:ocr`                               |                                                                  |
+| T1.4 Quét tài liệu trên mobile    | Chưa bắt đầu               | T1.2; Expo development build, điện thoại thật                                     |                                                                  |
+| T1.5 Màn hình soát OCR            | Chưa bắt đầu               | T1.3                                                                              |                                                                  |
+| T1.6 Phân tích và chia đoạn       | Chưa bắt đầu               | T1.5; Vectorize                                                                   |                                                                  |
+| T1.7 Schema nội dung              | Xong                       |                                                                                   | [#11](https://github.com/MichelDevWeb/cts-english-tutor/pull/11) |
+| T1.8 đến T1.11                    | Chưa bắt đầu               | T1.6; khóa Claude API                                                             |                                                                  |
+| T1.12 Ngân hàng câu hỏi, giao bài | Xong (thiếu thông báo đẩy) | Câu hỏi thật đến từ T1.9, T1.10; tạm dùng câu mẫu                                 | [#13](https://github.com/MichelDevWeb/cts-english-tutor/pull/13) |
+| T1.13 trở đi                      | Chưa bắt đầu               | Xem `PLAN.md`                                                                     |                                                                  |
 
 Có thể làm trước T1.1 mà không cần dữ liệu của bạn: không còn task nào trong 1A/1B; T1.8 cần T1.6 và khóa Claude API.
 
@@ -36,3 +39,11 @@ Nghiệm thu:
 - Một giáo án CV 5512 mẫu viết tay (Tiếng Anh 6, Unit 1, Getting Started) qua được schema: `packages/shared/src/content/fixtures.ts`. Giáo án mẫu của chính bạn chưa có: thêm vào cùng file khi có (ghi trong `TODO.md`).
 - Chuyển sang JSON Schema cho structured outputs bằng `betaZodOutputFormat` của SDK: test kiểm tra gốc là object, không đệ quy, mọi object đóng (`additionalProperties: false`), mọi khóa bắt buộc, không còn từ khóa API không nhận.
 - Luật toàn vẹn câu hỏi kiểm ngay trong schema: trắc nghiệm có đúng một đáp án nằm trong các phương án, phương án không trùng, số chỗ trống bằng số đáp án, phần gạch chân nằm trong câu hoặc từ.
+
+## T1.12 Ngân hàng câu hỏi và giao bài (23/12/2026, PR #13)
+
+Nghiệm thu:
+
+- Giao một bộ 5 câu cho 3 học sinh: chạy `pnpm dev`, nạp 11 câu mẫu (`seed-sample-questions`), giáo viên chọn câu ở `/teacher/questions`, tạo bộ, giao cho 3 em kèm hạn nộp ở `/teacher/sets/:id`. Cả 3 em thấy bài trong Hôm nay trên web (khung 360x640, không tràn ngang) và trong app (bản web của Expo, 360x640). Không có lỗi console. Test API cùng kịch bản.
+- Lọc theo lớp, Unit, dạng, mức độ, kỹ năng, trạng thái. Chỉ câu đã duyệt vào được bộ; học sinh chỉ thấy bộ có nội dung `approved`.
+- Chưa có: **thông báo đẩy** (cần Expo development build có `projectId` của EAS và điện thoại thật; ghi trong `TODO.md`).

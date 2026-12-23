@@ -15,6 +15,7 @@ Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
 - [ ] **Tạo queue trước lần deploy đầu của worker:** `npx wrangler queues create cts-ai-jobs` (cần `wrangler login`). Workflow `cts-ai-job` được tạo khi `pnpm --filter @cts/worker deploy`.
 - [ ] **Tạo bucket R2 và áp migration 0004 trước lần deploy API tiếp theo** (T1.2): `npx wrangler r2 bucket create cts-english-tutor-files` và `pnpm --filter @cts/api db:migrate:remote` (cần `wrangler login`). Khi deploy: đặt `UPLOAD_BASE_URL` trong `apps/api/wrangler.jsonc` là địa chỉ công khai của API và thêm domain web vào `TRUSTED_ORIGINS`, để tệp lớn đi thẳng tới API.
 - [ ] **Giáo án CV 5512 mẫu của bạn** (nghiệm thu T1.7, và làm mẫu chuẩn cho T1.8): gửi một giáo án bạn tự soạn; thêm vào `packages/shared/src/content/fixtures.ts` và test round-trip. Hiện test dùng một giáo án mẫu do Claude viết theo đúng khung.
+- [ ] **Thông báo đẩy khi giao bài** (nghiệm thu T1.12 còn thiếu): cần Expo development build có `projectId` của EAS (`eas init`) và điện thoại thật. Cách làm: `npx expo install expo-notifications`, app gửi Expo push token lên API (bảng mới `push_tokens`), API gọi `https://exp.host/--/api/v2/push/send` sau khi giao bài.
 - [ ] **T1.1 cần bộ trang mẫu của bạn:** 20 đến 30 trang (PDF có chữ, PDF scan, ảnh chụp điện thoại, bảng, chữ viết tay, đề cũ) kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git).
 
 ## Kỹ thuật, có thể giao cho Claude
@@ -38,6 +39,9 @@ Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
 - [ ] **Tìm tài liệu không phân biệt hoa thường có dấu:** `lower()` của SQLite chỉ gộp chữ ASCII ("Đề" và "đề" khác nhau). Khi cần: thêm cột `title_search` (chữ thường, bỏ dấu) ghi lúc tạo tài liệu.
 - [ ] **Nhận ra trùng trên web không ghi lỗi console:** API trả 409 khi trùng, trình duyệt ghi dòng "Failed to load resource 409". Đúng ý, nhưng nếu cần console sạch hoàn toàn thì đổi sang 200 `{ duplicate }`.
 - [ ] **Ghi giá cache-write riêng trong `ai_usage`:** bảng chưa có cột này, đang cộng vào `input_tokens` (chi phí vẫn tính đúng 1,25x). Thêm cột khi bắt đầu dùng prompt caching.
+
+- [ ] **Soạn câu hỏi bằng tay trên web:** API `POST /api/questions` đã có, chưa có form cho 11 dạng. Câu hỏi sẽ đến chủ yếu từ T1.9 và trình duyệt T1.10; lúc này dùng `pnpm --filter @cts/api seed-sample-questions -- --email <giáo viên>`.
+- [ ] **Áp migration 0005 lên D1 thật** trước lần deploy API tiếp theo: `pnpm --filter @cts/api db:migrate:remote`.
 
 ## Để sau (bạn đã chọn hoãn)
 

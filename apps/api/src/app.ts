@@ -9,6 +9,7 @@ import { contentRoutes } from "./routes/content";
 import { curriculumRoutes } from "./routes/curriculum";
 import { documentRoutes, uploadRoutes } from "./routes/documents";
 import { jobRoutes } from "./routes/jobs";
+import { myAssignmentRoutes, questionBankRoutes } from "./routes/question-bank";
 
 /**
  * The HTTP app. Dependencies come from a factory so tests can pass an in-memory database
@@ -66,6 +67,8 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.route("/", curriculumRoutes);
   app.route("/", documentRoutes);
   app.route("/", uploadRoutes);
+  app.route("/", questionBankRoutes);
+  app.route("/", myAssignmentRoutes);
 
   return app;
 }

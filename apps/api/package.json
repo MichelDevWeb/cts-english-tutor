@@ -13,7 +13,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply cts-english-tutor-db --remote",
     "db:seed:local": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --local --file ../../packages/db/seed/.generated/seed.sql",
     "db:seed:remote": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --remote --file ../../packages/db/seed/.generated/seed.sql",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "seed-sample-questions": "tsx scripts/seed-sample-questions.ts"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.30",

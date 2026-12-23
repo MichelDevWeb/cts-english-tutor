@@ -264,6 +264,7 @@ Giai đoạn 0 (nền móng) đã xong ngày 14/12/2026; bước tiếp theo là
 | T0.5 Khung web và mobile | Xong | [#7](https://github.com/MichelDevWeb/cts-english-tutor/pull/7) | Trang theo vai trò trên web; app Expo có đăng nhập và 4 tab |
 | T0.6 Hàng đợi, gọi Claude | Xong | [#8](https://github.com/MichelDevWeb/cts-english-tutor/pull/8) | Queues + Workflows; ghi token và chi phí; vượt hạn mức thì job chờ |
 | T1.1 Bộ tài liệu kiểm thử | Chờ bạn |  | Cần 20 đến 30 trang mẫu kèm bản chép đúng |
+| T1.12 Ngân hàng câu hỏi và giao bài | Xong, thiếu thông báo đẩy | [#13](https://github.com/MichelDevWeb/cts-english-tutor/pull/13) | Lọc câu hỏi, tạo bộ bài tập, giao cho từng học sinh có hạn nộp; bài hiện trong Hôm nay |
 | T1.7 Schema nội dung | Xong | [#11](https://github.com/MichelDevWeb/cts-english-tutor/pull/11) | Zod cho giáo án CV 5512, giáo án gia sư, ngữ pháp, từ vựng, 11 dạng câu hỏi; JSON Schema cho structured outputs |
 | T1.2 Tải lên và thư viện | Xong | [#10](https://github.com/MichelDevWeb/cts-english-tutor/pull/10) | Tải thẳng lên R2 bằng URL ký có hạn; gắn lớp/Unit; nhận ra file trùng bằng SHA-256; PDF 40 MB tải được |
 

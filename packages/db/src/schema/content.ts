@@ -112,6 +112,11 @@ export const questions = sqliteTable(
     difficulty: text({ enum: DIFFICULTIES }).notNull(),
     sourceRef: text({ mode: "json" }).$type<SourceRef>(),
     status: text({ enum: CONTENT_STATUSES }).notNull().default("draft"),
+    /**
+     * The whole question as validated by questionSchema (@cts/shared, T1.7). `stem` holds a
+     * one-line summary for lists and `answer` the type's answer fields; `body` is the source.
+     */
+    body: text({ mode: "json" }).$type<Record<string, unknown>>(),
   },
   (t) => [
     index("questions_owner_idx").on(t.ownerId),

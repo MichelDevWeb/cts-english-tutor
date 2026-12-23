@@ -49,7 +49,7 @@ Nghiệm thu:
 - Lọc theo lớp, Unit, dạng, mức độ, kỹ năng, trạng thái. Chỉ câu đã duyệt vào được bộ; học sinh chỉ thấy bộ có nội dung `approved`.
 - Chưa có: **thông báo đẩy** (cần Expo development build có `projectId` của EAS và điện thoại thật; ghi trong `TODO.md`).
 
-## T1.13 Trình làm bài (23/12/2026)
+## T1.13 Trình làm bài (23/12/2026, PR #14)
 
 Nghiệm thu:
 

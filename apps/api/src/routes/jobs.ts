@@ -8,7 +8,7 @@ import { requireRole } from "../middleware";
 
 const { aiJobs } = schema;
 
-function view(row: typeof aiJobs.$inferSelect): AiJobView {
+export function jobView(row: typeof aiJobs.$inferSelect): AiJobView {
   return {
     id: row.id,
     type: row.type,
@@ -47,7 +47,7 @@ export const jobRoutes = new Hono<AppEnv>()
         .where(eq(aiJobs.id, row!.id));
       return c.json({ error: "queue_unavailable" }, 503);
     }
-    return c.json({ job: view(row!) }, 202);
+    return c.json({ job: jobView(row!) }, 202);
   })
 
   .get("/jobs", async (c) => {
@@ -58,7 +58,7 @@ export const jobRoutes = new Hono<AppEnv>()
       .where(user.role === "admin" ? undefined : eq(aiJobs.ownerId, user.id))
       .orderBy(desc(aiJobs.createdAt))
       .limit(50);
-    return c.json({ jobs: rows.map(view) });
+    return c.json({ jobs: rows.map(jobView) });
   })
 
   .get("/jobs/:id", async (c) => {
@@ -74,5 +74,5 @@ export const jobRoutes = new Hono<AppEnv>()
       )
       .limit(1);
     if (!row) throw new HttpError(404, "not_found");
-    return c.json({ job: view(row) });
+    return c.json({ job: jobView(row) });
   });

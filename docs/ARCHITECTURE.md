@@ -47,6 +47,7 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `POST /api/documents`                                                        | Giáo viên, admin          | Kiểm tra mọi tệp đã nằm trong R2 đúng băm rồi ghi `source_documents`                                                                     |
 | `GET /api/documents`, `GET /api/documents/:id`                               | Giáo viên, admin          | Thư viện: tìm theo tên, lọc lớp/Unit/trạng thái; giáo viên chỉ thấy tài liệu của mình                                                    |
 | `GET /api/documents/:id/files/:index`                                        | Giáo viên, admin          | Tải tệp gốc từ R2                                                                                                                        |
+| `POST /api/documents/:id/extract`, `GET /api/documents/:id/extraction`       | Giáo viên, admin          | Bắt đầu đọc tài liệu (job `extract`, chỉ đọc trang chưa có chữ; 409 khi đang chạy/đã xong); xem tiến độ và chữ từng trang                |
 | `POST, GET /api/questions`, `GET, PATCH /api/questions/:id`                  | Giáo viên, admin          | Ngân hàng câu hỏi: thêm (kiểm bằng `questionSchema`), lọc lớp/Unit/dạng/mức độ/kỹ năng/trạng thái, duyệt hoặc lưu trữ                    |
 | `POST, GET /api/question-sets`, `GET /api/question-sets/:id`                 | Giáo viên, admin          | Bộ bài tập từ câu đã duyệt (tạo `content_items` loại `exercise_set`, `approved`)                                                         |
 | `POST /api/question-sets/:id/assignments`                                    | Giáo viên, admin          | Giao cho học sinh của chính giáo viên sở hữu bộ, kèm hạn nộp; giao lại thì bỏ qua                                                        |
@@ -64,7 +65,7 @@ Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test q
 2. Với mỗi tệp, trình duyệt `PUT` lên URL được cấp. API kiểm tra token và `content-length`, rồi đẩy luồng byte vào R2 tại `documents/<chủ>/<id tài liệu>/<số thứ tự>` kèm SHA-256; R2 từ chối nếu byte không khớp.
 3. `POST /api/documents` kiểm tra từng tệp trong R2 (kích thước, SHA-256) rồi ghi `source_documents` với `status = uploaded`.
 
-URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `/api` của web (Next.js cho phép body tới 100 MB). Production nên đặt `UPLOAD_BASE_URL` là địa chỉ công khai của API để tệp lớn không đi qua Worker của web. Một PDF là một tệp; ảnh chụp nhiều trang là nhiều tệp theo thứ tự trang. Trang web: `/teacher/documents` (tải lên, thư viện), `/teacher/jobs` (trạng thái job AI).
+URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `/api` của web (Next.js cho phép body tới 100 MB). Production nên đặt `UPLOAD_BASE_URL` là địa chỉ công khai của API để tệp lớn không đi qua Worker của web. Một PDF là một tệp; ảnh chụp nhiều trang là nhiều tệp theo thứ tự trang. Trang web: `/teacher/documents` (tải lên, thư viện), `/teacher/jobs` (trạng thái job AI), `/teacher/documents/[id]` (đọc tài liệu, tiến độ, chữ từng trang).
 
 ## Giao diện web
 
@@ -98,6 +99,8 @@ Mọi phần sinh ra có `sources` (`documentId`, `page`, `locator`) để giáo
 3. Workflow chạy các bước có tên: nạp job, gọi Claude (thử lại 3 lần, giãn cách 30 s, 60 s, 120 s), lưu kết quả vào `ai_jobs.output`.
 4. `callClaude` kiểm tra hạn mức ngày trước khi gọi. Vượt hạn mức: job chuyển `waiting_budget`, Workflow ngủ đến 0 giờ (giờ Việt Nam) rồi thử lại, tối đa 7 ngày.
 5. Mỗi lần gọi ghi một dòng `ai_usage` (token, model thật sự trả lời, chi phí micro-USD), kể cả khi Claude từ chối hoặc trả lời hỏng.
+
+Job `extract` (T1.3, `apps/worker/src/extract.ts`): nạp tài liệu, tải tệp từ R2 lên Files API của Claude (PDF một lần; ảnh theo nhóm), rồi đọc từng nhóm 6 trang qua `OcrProvider` (`packages/ai/src/ocr.ts`, prompt `extract.v1`). Nhóm đầu của PDF cho biết số trang; các nhóm sau chạy 3 nhóm song song, mỗi nhóm lưu ngay vào `document_pages` (`ocr_markdown`, `layout`, `ocr_confidence`, `ocr_uncertain`, `printed_page_no`) hoặc ghi `ocr_error` cho trang của nhóm lỗi. Tài liệu chuyển `extracting` rồi `review` (hoặc `failed` khi không trang nào đọc được). Worker cần binding R2 `FILES` (cùng bucket với API). Tệp trên Files API hết hạn sau 8 ngày.
 
 Thêm loại job mới: thêm vào `AI_JOB_TYPES` (cần migration), viết prompt `packages/ai/prompts/<name>.v1.ts` và pipeline, thêm một `case` trong `apps/worker/src/runner.ts`.
 

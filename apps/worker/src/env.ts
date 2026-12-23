@@ -3,6 +3,8 @@ import type { AiJobMessage } from "@cts/shared";
 /** Worker bindings and secrets (wrangler.jsonc, `wrangler secret put`, .dev.vars locally). */
 export interface Env {
   DB: D1Database;
+  /** Uploaded documents (same bucket as the API), read by extraction jobs. */
+  FILES: R2Bucket;
   AI_JOB_WORKFLOW: Workflow<AiJobMessage>;
   ANTHROPIC_API_KEY: string;
   /** Optional: point the SDK at another endpoint (a local mock in development). */

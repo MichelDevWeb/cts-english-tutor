@@ -5,19 +5,23 @@ import {
   documentSha256,
   documentStoragePrefix,
   listDocumentsQuerySchema,
+  SKIP_REVIEW_CONFIDENCE,
+  type DocumentPageView,
   type DocumentView,
   type DuplicateDocument,
+  type ExtractionView,
   type UploadPlan,
 } from "@cts/shared";
-import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
 import { ChecksumMismatchError } from "../lib/storage";
 import { signUploadToken, verifyUploadToken } from "../lib/upload-token";
 import { requireRole } from "../middleware";
+import { jobView } from "./jobs";
 
-const { grades, sourceDocuments, textbooks, units } = schema;
+const { aiJobs, documentPages, grades, sourceDocuments, textbooks, units } = schema;
 
 /** How long an upload URL stays valid. A 100 MB file on a slow connection needs a while. */
 const UPLOAD_TTL_MS = 60 * 60 * 1000;
@@ -107,6 +111,38 @@ async function resolveGradeAndUnit(
     .limit(1);
   if (!unit) throw new HttpError(400, "invalid_input", "unit does not belong to this grade");
   return { gradeId: grade.id, unitId: unit.id };
+}
+
+/** The latest extract job of a document (ai_jobs.input holds { documentId }). */
+async function latestExtractJob(deps: Deps, doc: Pick<DocumentRow, "id" | "ownerId">) {
+  const [job] = await deps.db
+    .select()
+    .from(aiJobs)
+    .where(
+      and(
+        eq(aiJobs.ownerId, doc.ownerId),
+        eq(aiJobs.type, "extract"),
+        sql`json_extract(${aiJobs.input}, '$.documentId') = ${doc.id}`,
+      ),
+    )
+    .orderBy(desc(aiJobs.createdAt))
+    .limit(1);
+  return job ?? null;
+}
+
+function pageView(p: typeof documentPages.$inferSelect): DocumentPageView {
+  const done = p.ocrMarkdown !== null;
+  return {
+    pageNo: p.pageNo,
+    status: done ? "done" : "failed",
+    markdown: p.editedMarkdown ?? p.ocrMarkdown,
+    edited: p.editedMarkdown !== null,
+    confidence: p.ocrConfidence,
+    uncertain: p.ocrUncertain ?? [],
+    printedPageNo: p.printedPageNo,
+    error: done ? null : p.ocrError,
+    canSkipReview: done && (p.ocrConfidence ?? 0) >= SKIP_REVIEW_CONFIDENCE,
+  };
 }
 
 function isUniqueViolation(err: unknown): boolean {
@@ -226,6 +262,82 @@ export const documentRoutes = new Hono<AppEnv>()
     const [row] = await selectViews(c.var.deps, ownedBy(c.var.user, c.req.param("id")));
     if (!row) throw new HttpError(404, "not_found");
     return c.json({ document: view(row) });
+  })
+
+  /**
+   * Starts extraction (T1.3). Reads only pages without text yet, so after a partial failure it
+   * retries just the failed pages. 409 while a run is in progress or when every page is done.
+   */
+  .post("/documents/:id/extract", async (c) => {
+    const deps = c.var.deps;
+    const [doc] = await deps.db
+      .select()
+      .from(sourceDocuments)
+      .where(ownedBy(c.var.user, c.req.param("id")))
+      .limit(1);
+    if (!doc) throw new HttpError(404, "not_found");
+    const last = await latestExtractJob(deps, doc);
+    if (last && ["queued", "running", "waiting_budget"].includes(last.status)) {
+      return c.json({ error: "already_running", job: jobView(last) }, 409);
+    }
+    if (doc.pageCount !== null) {
+      const [done] = await deps.db
+        .select({ n: sql<number>`count(*)` })
+        .from(documentPages)
+        .where(
+          and(eq(documentPages.documentId, doc.id), sql`${documentPages.ocrMarkdown} is not null`),
+        );
+      if ((done?.n ?? 0) >= doc.pageCount) throw new HttpError(409, "already_extracted");
+    }
+
+    // The job belongs to the document's owner, whose budget and usage it counts against.
+    const [job] = await deps.db
+      .insert(aiJobs)
+      .values({ ownerId: doc.ownerId, type: "extract", input: { documentId: doc.id } })
+      .returning();
+    try {
+      await deps.enqueue({ jobId: job!.id });
+    } catch (err) {
+      console.error(err);
+      await deps.db
+        .update(aiJobs)
+        .set({ status: "failed", error: "could not enqueue" })
+        .where(eq(aiJobs.id, job!.id));
+      return c.json({ error: "queue_unavailable" }, 503);
+    }
+    await deps.db
+      .update(sourceDocuments)
+      .set({ status: "extracting" })
+      .where(eq(sourceDocuments.id, doc.id));
+    return c.json({ job: jobView(job!) }, 202);
+  })
+
+  /** Extraction progress and the text of every page read so far. */
+  .get("/documents/:id/extraction", async (c) => {
+    const deps = c.var.deps;
+    const [doc] = await deps.db
+      .select()
+      .from(sourceDocuments)
+      .where(ownedBy(c.var.user, c.req.param("id")))
+      .limit(1);
+    if (!doc) throw new HttpError(404, "not_found");
+    const [job, rows] = await Promise.all([
+      latestExtractJob(deps, doc),
+      deps.db
+        .select()
+        .from(documentPages)
+        .where(eq(documentPages.documentId, doc.id))
+        .orderBy(asc(documentPages.pageNo)),
+    ]);
+    const pages = rows.filter((p) => p.ocrMarkdown !== null || p.ocrError !== null).map(pageView);
+    const view: ExtractionView = {
+      job: job ? jobView(job) : null,
+      pageCount: doc.pageCount,
+      pagesDone: pages.filter((p) => p.status === "done").length,
+      pagesFailed: pages.filter((p) => p.status === "failed").length,
+      pages,
+    };
+    return c.json(view);
   })
 
   .get("/documents/:id/files/:index", async (c) => {

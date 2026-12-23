@@ -59,6 +59,12 @@ export interface LayoutBlock {
   exerciseNumber?: string;
 }
 
+/** A passage the extractor was unsure about, highlighted on the OCR review screen (T1.5). */
+export interface UncertainSpan {
+  text: string;
+  reason: string;
+}
+
 export const documentPages = sqliteTable(
   "document_pages",
   {
@@ -73,6 +79,11 @@ export const documentPages = sqliteTable(
     ocrConfidence: real(),
     editedMarkdown: text(),
     layout: text({ mode: "json" }).$type<LayoutBlock[]>(),
+    ocrUncertain: text({ mode: "json" }).$type<UncertainSpan[]>(),
+    /** Why extraction failed for this page; cleared when a later run succeeds. */
+    ocrError: text(),
+    /** The page number printed on the page, when the extractor saw one (helps the teacher check). */
+    printedPageNo: text(),
   },
   (t) => [
     uniqueIndex("document_pages_doc_page_uq").on(t.documentId, t.pageNo),

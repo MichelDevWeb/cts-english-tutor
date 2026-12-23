@@ -160,6 +160,30 @@ describe("sets and assignments", () => {
     expect(again.status).toBe(409);
   });
 
+  it("stays under D1's 100-parameter limit for a large set and class", async () => {
+    const s = await setup();
+    const ids: string[] = [];
+    for (let i = 0; i < 30; i++) ids.push((await s.question(s.teacherA.cookie, i % 9)).id);
+    const res = await s.set(s.teacherA.cookie, ids);
+    expect(res.status).toBe(201);
+    const { set } = await json<{ set: QuestionSetView }>(res);
+    expect(set.questionCount).toBe(30);
+    const studentIds: string[] = [];
+    for (let i = 0; i < 15; i++) {
+      const r = await s.call("POST", "/teacher/students", {
+        cookie: s.teacherA.cookie,
+        body: { name: `HS ${i}`, username: `hs${i}`, password: "hocsinh-123", gradeLevel: 6 },
+      });
+      studentIds.push((await json<{ id: string }>(r)).id);
+    }
+    const assigned = await s.call("POST", `/question-sets/${set.id}/assignments`, {
+      cookie: s.teacherA.cookie,
+      body: { studentIds, dueAt: null },
+    });
+    expect(assigned.status).toBe(201);
+    expect((await json<{ assignments: AssignmentView[] }>(assigned)).assignments).toHaveLength(15);
+  });
+
   it("validates the due date", async () => {
     const s = await setup();
     const q = await s.question(s.teacherA.cookie, 0);

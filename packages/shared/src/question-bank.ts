@@ -40,7 +40,12 @@ export const listQuestionsQuerySchema = z.object({
 });
 export type ListQuestionsQuery = z.infer<typeof listQuestionsQuerySchema>;
 
-export const MAX_SET_QUESTIONS = 100;
+/**
+ * Lists of ids end up in one `IN (...)` query, and D1 binds at most 100 parameters per
+ * statement, so these stay well below 100.
+ */
+export const MAX_SET_QUESTIONS = 60;
+export const MAX_ASSIGN_STUDENTS = 60;
 
 /** Body of POST /api/question-sets. */
 export const createQuestionSetSchema = z.object({
@@ -60,7 +65,7 @@ export const createAssignmentsSchema = z.object({
   studentIds: z
     .array(z.string().min(1))
     .min(1)
-    .max(100)
+    .max(MAX_ASSIGN_STUDENTS)
     .refine((ids) => new Set(ids).size === ids.length, "students must be distinct"),
   /** ISO date-time; null for no deadline. */
   dueAt: z.iso.datetime({ offset: true }).nullable(),

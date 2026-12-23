@@ -20,6 +20,7 @@ import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
+import { chunkRows } from "../lib/d1";
 import { requireRole } from "../middleware";
 
 const {
@@ -283,9 +284,15 @@ export const questionBankRoutes = new Hono<AppEnv>()
       .insert(questionSets)
       .values({ contentItemId: item!.id, title: input.title, shuffle: input.shuffle })
       .returning();
-    await deps.db
-      .insert(questionSetItems)
-      .values(ordered.map((q, order) => ({ setId: set!.id, questionId: q.id, order, points: 1 })));
+    const items = ordered.map((q, order) => ({
+      setId: set!.id,
+      questionId: q.id,
+      order,
+      points: 1,
+    }));
+    for (const chunk of chunkRows(items, 4)) {
+      await deps.db.insert(questionSetItems).values(chunk);
+    }
     const [view] = await setViews(deps, eq(questionSets.id, set!.id));
     return c.json({ set: view }, 201);
   })
@@ -331,18 +338,17 @@ export const questionBankRoutes = new Hono<AppEnv>()
         ),
       );
     if (students.length !== input.studentIds.length) throw new HttpError(404, "student_not_found");
-    await deps.db
-      .insert(assignments)
-      .values(
-        input.studentIds.map((studentId) => ({
-          setId: set.id,
-          studentId,
-          assignedBy: user.id,
-          dueAt: input.dueAt ? new Date(input.dueAt) : null,
-          mode: "practice" as const,
-        })),
-      )
-      .onConflictDoNothing();
+    const rows = input.studentIds.map((studentId) => ({
+      setId: set.id,
+      studentId,
+      assignedBy: user.id,
+      dueAt: input.dueAt ? new Date(input.dueAt) : null,
+      mode: "practice" as const,
+    }));
+    // 9 columns per row (id and timestamps included).
+    for (const chunk of chunkRows(rows, 9)) {
+      await deps.db.insert(assignments).values(chunk).onConflictDoNothing();
+    }
     return c.json({ assignments: await assignmentViews(deps, set.id) }, 201);
   });
 
@@ -359,7 +365,7 @@ export const myAssignmentRoutes = new Hono<AppEnv>().get(
       .innerJoin(contentItems, eq(questionSets.contentItemId, contentItems.id))
       .where(and(eq(assignments.studentId, c.var.user.id), eq(contentItems.status, "approved")))
       .orderBy(desc(assignments.createdAt))
-      .limit(100);
+      .limit(60);
     const counts = rows.length
       ? await deps.db
           .select({ setId: questionSetItems.setId, n: count() })

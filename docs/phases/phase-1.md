@@ -60,7 +60,7 @@ Nghiệm thu:
 - Chạy thật với `pnpm dev`: học sinh làm bộ đủ 11 dạng ở khung 360x640 trên web và app (bản web của Expo), nộp bài, thấy điểm 8.25 (9/11, 2 câu chờ chấm) cùng đáp án và giải thích. Không lỗi console, không tràn ngang.
 - Học sinh không nhận đáp án trước khi nộp (`toStudentQuestion`, có test). Mỗi bài giao một lượt làm; làm lại để sau.
 
-## T1.14 Kết quả và tiến độ (24/12/2026)
+## T1.14 Kết quả và tiến độ (24/12/2026, PR #15)
 
 Nghiệm thu:
 

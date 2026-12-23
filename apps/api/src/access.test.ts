@@ -61,6 +61,8 @@ describe("authentication", () => {
       ["POST", "/documents/uploads"],
       ["GET", "/documents/x"],
       ["GET", "/documents/x/files/0"],
+      ["POST", "/documents/x/extract"],
+      ["GET", "/documents/x/extraction"],
       ["GET", "/curriculum/units?gradeLevel=6"],
     ] as const) {
       expect(
@@ -371,7 +373,22 @@ describe("documents", () => {
     expect((await s.call("GET", "/documents", { cookie: c })).status).toBe(403);
     expect((await s.call("GET", `/documents/${doc.id}`, { cookie: c })).status).toBe(403);
     expect((await s.call("GET", `/documents/${doc.id}/files/0`, { cookie: c })).status).toBe(403);
+    expect((await s.call("POST", `/documents/${doc.id}/extract`, { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", `/documents/${doc.id}/extraction`, { cookie: c })).status).toBe(
+      403,
+    );
     expect((await s.call("GET", "/curriculum/units?gradeLevel=6", { cookie: c })).status).toBe(403);
+  });
+
+  it("another teacher cannot start or watch extraction (404, nothing queued)", async () => {
+    const s = await setup();
+    const doc = await uploadDocument(s, s.teacherA.cookie, [pdfBytes("a")]);
+    const b = s.teacherB.cookie;
+    expect((await s.call("POST", `/documents/${doc.id}/extract`, { cookie: b })).status).toBe(404);
+    expect((await s.call("GET", `/documents/${doc.id}/extraction`, { cookie: b })).status).toBe(
+      404,
+    );
+    expect(s.queued).toHaveLength(0);
   });
 
   it("a teacher cannot complete another teacher's upload", async () => {

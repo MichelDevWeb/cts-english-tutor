@@ -4,6 +4,7 @@ import {
   type DocumentStatus,
   type DocumentView,
 } from "@cts/shared";
+import Link from "next/link";
 import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Badge, buttonClass, Card, EmptyState, inputClass, type Tone } from "@/components/ui";
@@ -114,14 +115,12 @@ export default async function DocumentsPage({
             {documents.map((d) => (
               <tr key={d.id}>
                 <td className="max-w-xs whitespace-normal">
-                  <a
-                    href={`/api/documents/${d.id}/files/0`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <Link
+                    href={`/teacher/documents/${d.id}`}
                     className="font-bold wrap-break-word text-primary-dark hover:underline"
                   >
                     {d.title}
-                  </a>
+                  </Link>
                 </td>
                 <td>{d.gradeLevel ?? ""}</td>
                 <td>{d.unitNumber !== null ? `Unit ${d.unitNumber}: ${d.unitTitle}` : ""}</td>

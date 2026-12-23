@@ -9,6 +9,7 @@ import type {
   UploadPlan,
 } from "./documents";
 import type { AiJobView, CreateSampleJobInput } from "./jobs";
+import type { ExtractionView } from "./extraction";
 import type {
   AssignmentView,
   CreateAssignmentsInput,
@@ -190,6 +191,11 @@ export function createApiClient(opts: ApiClientOptions) {
       request<{ documents: DocumentView[] }>("GET", `/documents${queryString(query)}`),
     getDocument: (id: string) =>
       request<{ document: DocumentView }>("GET", `/documents/${encodeURIComponent(id)}`),
+    /** 409 `already_running` or `already_extracted` (ApiError). */
+    startExtraction: (id: string) =>
+      request<{ job: AiJobView }>("POST", `/documents/${encodeURIComponent(id)}/extract`),
+    getExtraction: (id: string) =>
+      request<ExtractionView>("GET", `/documents/${encodeURIComponent(id)}/extraction`),
     /** 409 `duplicate` (ApiError) when the teacher already has this document. */
     createUpload: (input: CreateUploadInput) =>
       request<UploadPlan>("POST", "/documents/uploads", input),

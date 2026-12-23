@@ -88,6 +88,7 @@ describe("runAiJob", () => {
     transport,
     dailyCapUsd,
     now: () => clock.now,
+    files: { get: async () => null },
   });
 
   it("runs a sample job: output saved, tokens and cost logged", async () => {

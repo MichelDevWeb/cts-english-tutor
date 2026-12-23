@@ -70,7 +70,7 @@ Nghiệm thu:
 - Giáo viên xem bảng điểm theo bài (`/teacher/sets/:id`: điểm từng em, tỉ lệ đúng từng câu) và theo học sinh (Tổng quan: số bài giao, đã nộp, điểm trung bình; `/teacher/students/:id`).
 - Giáo viên mở bài làm (`/teacher/attempts/:id`), chấm câu viết và nói, sửa hoặc bỏ điểm tự chấm; tổng điểm và trạng thái bài (`submitted` hoặc `graded`) cập nhật theo. Câu viết hoặc nói để trống được 0 ngay, không chờ chấm.
 
-## T1.11 Xuất Word và PDF (24/12/2026)
+## T1.11 Xuất Word và PDF (24/12/2026, PR #16)
 
 Nghiệm thu:
 

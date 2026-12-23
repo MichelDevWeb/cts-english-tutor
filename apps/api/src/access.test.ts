@@ -478,3 +478,43 @@ describe("question bank access", () => {
     }
   });
 });
+
+describe("exercise player access", () => {
+  it("only the assigned student opens an attempt; others get 404, staff 403, anonymous 401", async () => {
+    const s = await setupQuestionBank();
+    const a = s.teacherA.cookie;
+    const q = await s.question(a, 0);
+    const { set } = await json<{ set: QuestionSetView }>(await s.set(a, [q.id]));
+    const mine = await s.student(a, "an.6a");
+    const classmate = await s.student(a, "binh.6a");
+    await s.call("POST", `/question-sets/${set.id}/assignments`, {
+      cookie: a,
+      body: { studentIds: [mine.id], dueAt: null },
+    });
+    const [assignment] = await s.db.select().from(schema.assignments);
+    const started = await s.call("POST", `/me/assignments/${assignment!.id}/attempt`, {
+      cookie: mine.cookie,
+      body: {},
+    });
+    const { attempt } = (await started.json()) as { attempt: { id: string } };
+    const body = { answers: [] };
+    const routes = [
+      ["POST", `/me/assignments/${assignment!.id}/attempt`],
+      ["GET", `/me/attempts/${attempt.id}`],
+      ["PUT", `/me/attempts/${attempt.id}/answers`],
+      ["POST", `/me/attempts/${attempt.id}/submit`],
+    ] as const;
+    const opts = (method: string, cookie?: string) =>
+      method === "GET" ? { cookie } : { cookie, body };
+    for (const [method, path] of routes) {
+      expect((await s.call(method, path, opts(method, classmate.cookie))).status).toBe(404);
+      expect((await s.call(method, path, opts(method, a))).status).toBe(403);
+      expect((await s.call(method, path, opts(method))).status).toBe(401);
+    }
+    // Once the set's content is no longer approved, the student cannot open it either.
+    await s.db.update(schema.contentItems).set({ status: "archived" });
+    for (const [method, path] of routes) {
+      expect((await s.call(method, path, opts(method, mine.cookie))).status).toBe(404);
+    }
+  });
+});

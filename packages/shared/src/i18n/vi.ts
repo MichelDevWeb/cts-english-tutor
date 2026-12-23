@@ -195,6 +195,15 @@ export const vi = {
     saveFailed: "Chưa lưu được điểm, thử lại.",
     submittedAt: "Nộp lúc",
   },
+  export: {
+    word: "Tải Word",
+    print: "In / lưu PDF",
+    preparing: "Đang tạo...",
+    failed: "Không tạo được tệp. Thử lại.",
+    printNow: "In phiếu",
+    back: "Quay lại",
+    printHint: 'Chọn khổ A4. Muốn có PDF thì chọn "Lưu dưới dạng PDF" trong hộp thoại in.',
+  },
   learn: {
     due: "Hạn",
     questionsCount: "câu",

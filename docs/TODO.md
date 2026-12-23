@@ -40,6 +40,7 @@ Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
 - [ ] **Nhận ra trùng trên web không ghi lỗi console:** API trả 409 khi trùng, trình duyệt ghi dòng "Failed to load resource 409". Đúng ý, nhưng nếu cần console sạch hoàn toàn thì đổi sang 200 `{ duplicate }`.
 - [ ] **Ghi giá cache-write riêng trong `ai_usage`:** bảng chưa có cột này, đang cộng vào `input_tokens` (chi phí vẫn tính đúng 1,25x). Thêm cột khi bắt đầu dùng prompt caching.
 
+- [ ] **Nút xuất giáo án ra Word** đặt trong trình soạn T1.10 (hàm `lessonPlan5512Docx`, `tutorLessonPlanDocx` đã có). Bạn mở thử phiếu bài tập bằng Word và Google Docs để xác nhận định dạng.
 - [ ] **Làm lại bài:** chưa có, mỗi bài giao một lượt (giáo viên chấm câu viết và nói đã có ở T1.14).
 - [ ] **Soạn câu hỏi bằng tay trên web:** API `POST /api/questions` đã có, chưa có form cho 11 dạng. Câu hỏi sẽ đến chủ yếu từ T1.9 và trình duyệt T1.10; lúc này dùng `pnpm --filter @cts/api seed-sample-questions -- --email <giáo viên>`.
 - [ ] **Áp migration 0005 lên D1 thật** trước lần deploy API tiếp theo: `pnpm --filter @cts/api db:migrate:remote`.

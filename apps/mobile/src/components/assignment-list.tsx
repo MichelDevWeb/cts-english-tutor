@@ -1,7 +1,7 @@
 import { isOverdue, type MyAssignmentView } from "@cts/shared";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text } from "react-native";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { colors, EmptyState } from "./ui";
@@ -48,9 +48,15 @@ export function AssignmentList({
       }}
       contentContainerStyle={{ gap: 12 }}
       renderItem={({ item }) => {
-        const late = isOverdue(item.dueAt);
+        const finished = item.status === "submitted" || item.status === "graded";
+        const late = !finished && isOverdue(item.dueAt);
         return (
-          <View style={styles.card} accessible accessibilityLabel={item.title}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={item.title}
+            onPress={() => router.push(`/assignment/${item.id}`)}
+            style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+          >
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.detail}>
               {item.questionCount} {t.learn.questionsCount}
@@ -61,7 +67,7 @@ export function AssignmentList({
             <Text style={[styles.status, late && { color: colors.danger }]}>
               {late ? t.learn.overdue : t.sets.statuses[item.status]}
             </Text>
-          </View>
+          </Pressable>
         );
       }}
     />

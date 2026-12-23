@@ -518,3 +518,55 @@ describe("exercise player access", () => {
     }
   });
 });
+
+describe("results access", () => {
+  it("another teacher gets 404 for attempts and students; students 403; anonymous 401", async () => {
+    const s = await setupQuestionBank();
+    const a = s.teacherA.cookie;
+    const b = s.teacherB.cookie;
+    const q = await s.question(a, 0);
+    const { set } = await json<{ set: QuestionSetView }>(await s.set(a, [q.id]));
+    const st = await s.student(a, "an.6a");
+    await s.call("POST", `/question-sets/${set.id}/assignments`, {
+      cookie: a,
+      body: { studentIds: [st.id], dueAt: null },
+    });
+    const [assignment] = await s.db.select().from(schema.assignments);
+    const { attempt } = (await (
+      await s.call("POST", `/me/assignments/${assignment!.id}/attempt`, {
+        cookie: st.cookie,
+        body: {},
+      })
+    ).json()) as { attempt: { id: string } };
+    await s.call("POST", `/me/attempts/${attempt.id}/submit`, {
+      cookie: st.cookie,
+      body: { answers: [] },
+    });
+
+    const grade = { points: 1 };
+    const routes = [
+      ["GET", `/attempts/${attempt.id}`, undefined],
+      ["PATCH", `/attempts/${attempt.id}/answers/${q.id}`, grade],
+      ["GET", `/teacher/results/students/${st.id}`, undefined],
+    ] as const;
+    for (const [method, path, body] of routes) {
+      expect((await s.call(method, path, { cookie: a, body })).status).toBe(200);
+      expect((await s.call(method, path, { cookie: s.admin.cookie, body })).status).toBe(200);
+      expect((await s.call(method, path, { cookie: b, body })).status).toBe(404);
+      expect((await s.call(method, path, { cookie: st.cookie, body })).status).toBe(403);
+      expect((await s.call(method, path, { body })).status).toBe(401);
+    }
+    // The class overview lists only the teacher's own students.
+    const overview = async (cookie: string) =>
+      (
+        (await (await s.call("GET", "/teacher/results/students", { cookie })).json()) as {
+          students: { studentId: string }[];
+        }
+      ).students.map((x) => x.studentId);
+    expect(await overview(a)).toEqual([st.id]);
+    expect(await overview(b)).toEqual([]);
+    expect((await s.call("GET", "/teacher/results/students", { cookie: st.cookie })).status).toBe(
+      403,
+    );
+  });
+});

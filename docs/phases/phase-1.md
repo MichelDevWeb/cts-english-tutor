@@ -14,7 +14,8 @@ Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài t
 | T1.8 đến T1.11                    | Chưa bắt đầu               | T1.6; khóa Claude API                                                             |                                                                  |
 | T1.12 Ngân hàng câu hỏi, giao bài | Xong (thiếu thông báo đẩy) | Câu hỏi thật đến từ T1.9, T1.10; tạm dùng câu mẫu                                 | [#13](https://github.com/MichelDevWeb/cts-english-tutor/pull/13) |
 | T1.13 Trình làm bài               | Xong                       |                                                                                   | PR riêng (sau #13)                                               |
-| T1.14 trở đi                      | Chưa bắt đầu               | Xem `PLAN.md`                                                                     |                                                                  |
+| T1.14 Kết quả và tiến độ          | Xong                       |                                                                                   | PR riêng (sau #14)                                               |
+| T1.15 Phát hành thử               | Chưa bắt đầu               | Tài khoản Cloudflare (`wrangler login`), EAS, Apple/Google, 3 học sinh thật       |                                                                  |
 
 Có thể làm trước T1.1 mà không cần dữ liệu của bạn: không còn task nào trong 1A/1B; T1.8 cần T1.6 và khóa Claude API.
 
@@ -58,3 +59,12 @@ Nghiệm thu:
 - Lưu nháp: web lưu sau 1 giây và khi ẩn tab; app lưu sau 1 giây, khi app xuống nền và khi rời màn. Vào lại thì làm tiếp đúng chỗ (chạy thử: tải lại trang, quay ra rồi vào lại trên app).
 - Chạy thật với `pnpm dev`: học sinh làm bộ đủ 11 dạng ở khung 360x640 trên web và app (bản web của Expo), nộp bài, thấy điểm 8.25 (9/11, 2 câu chờ chấm) cùng đáp án và giải thích. Không lỗi console, không tràn ngang.
 - Học sinh không nhận đáp án trước khi nộp (`toStudentQuestion`, có test). Mỗi bài giao một lượt làm; làm lại để sau.
+
+## T1.14 Kết quả và tiến độ (24/12/2026, PR #15)
+
+Nghiệm thu:
+
+- Số liệu khớp dữ liệu thô trong DB trên 3 tài khoản thử: `apps/api/src/results.test.ts` so điểm của từng học sinh (một em làm đúng hết, một em đúng một phần, một em chưa nộp) với các dòng `attempts` và `answers`. Chạy thật với `pnpm dev`: điểm trên trang bằng `score`/`max_score` đọc bằng `wrangler d1 execute` (An 10,5/11 = 9,5; Chi 2/11 = 1,75).
+- Học sinh xem điểm và giải thích ngay sau khi nộp (T1.13); điểm hiện trong danh sách bài trên web và app.
+- Giáo viên xem bảng điểm theo bài (`/teacher/sets/:id`: điểm từng em, tỉ lệ đúng từng câu) và theo học sinh (Tổng quan: số bài giao, đã nộp, điểm trung bình; `/teacher/students/:id`).
+- Giáo viên mở bài làm (`/teacher/attempts/:id`), chấm câu viết và nói, sửa hoặc bỏ điểm tự chấm; tổng điểm và trạng thái bài (`submitted` hoặc `graded`) cập nhật theo. Câu viết hoặc nói để trống được 0 ngay, không chờ chấm.

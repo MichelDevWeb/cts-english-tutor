@@ -66,6 +66,7 @@ export function AssignmentList({
             </Text>
             <Text style={[styles.status, late && { color: colors.danger }]}>
               {late ? t.learn.overdue : t.sets.statuses[item.status]}
+              {item.scoreTen !== null ? ` · ${item.scoreTen} ${t.learn.points}` : ""}
             </Text>
           </Pressable>
         );

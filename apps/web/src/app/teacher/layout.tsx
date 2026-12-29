@@ -1,4 +1,6 @@
 import {
+  Banknote,
+  CalendarDays,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -20,6 +22,13 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
         {
           items: [
             { label: t.nav.teacherHome, href: "/teacher", icon: <LayoutDashboard size={20} /> },
+          ],
+        },
+        {
+          title: t.nav.groupTeaching,
+          items: [
+            { label: t.nav.schedule, href: "/teacher/schedule", icon: <CalendarDays size={20} /> },
+            { label: t.nav.tuition, href: "/teacher/tuition", icon: <Banknote size={20} /> },
           ],
         },
         {

@@ -3,7 +3,7 @@
 Danh sách việc chưa làm hoặc làm dở, để xử lý sau (ví dụ bằng Claude Code CLI).
 Mỗi mục ghi: việc gì, vì sao chưa làm, cách làm. Khi xong một mục, xoá nó trong cùng PR.
 
-Cập nhật lần cuối: 2026-12-24, sau T1.3.
+Cập nhật lần cuối: 2026-12-29, sau T4.1.
 
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
@@ -48,7 +48,8 @@ Cập nhật lần cuối: 2026-12-24, sau T1.3.
 - [ ] **Nút xuất giáo án ra Word** đặt trong trình soạn T1.10 (hàm `lessonPlan5512Docx`, `tutorLessonPlanDocx` đã có). Bạn mở thử phiếu bài tập bằng Word và Google Docs để xác nhận định dạng.
 - [ ] **Làm lại bài:** chưa có, mỗi bài giao một lượt (giáo viên chấm câu viết và nói đã có ở T1.14).
 - [ ] **Soạn câu hỏi bằng tay trên web:** API `POST /api/questions` đã có, chưa có form cho 11 dạng. Câu hỏi sẽ đến chủ yếu từ T1.9 và trình duyệt T1.10; lúc này dùng `pnpm --filter @cts/api seed-sample-questions -- --email <giáo viên>`.
-- [ ] **Áp migration 0005 lên D1 thật** trước lần deploy API tiếp theo: `pnpm --filter @cts/api db:migrate:remote`.
+- [ ] **Áp migration 0005 đến 0007 lên D1 thật** trước lần deploy API tiếp theo: `pnpm --filter @cts/api db:migrate:remote`.
+- [ ] **Theo dõi học phí đã thu** (T4.1 chỉ tính tiền): chưa đánh dấu được tháng nào phụ huynh đã đóng. Cách làm: bảng `tuition_payments` theo học sinh và tháng, thêm cột "Đã thu" ở `/teacher/tuition`.
 
 ## Để sau (bạn đã chọn hoãn)
 

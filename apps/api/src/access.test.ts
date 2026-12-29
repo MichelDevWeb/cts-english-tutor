@@ -587,3 +587,64 @@ describe("results access", () => {
     );
   });
 });
+
+describe("schedule and tuition access", () => {
+  it("another teacher gets 404 or nothing; students 403; anonymous 401", async () => {
+    const s = await setupQuestionBank();
+    const a = s.teacherA.cookie;
+    const st = await s.student(a, "an.6a");
+    const other = await s.student(s.teacherB.cookie, "binh.6b");
+    const time = { startMinute: 1080, durationMinutes: 90, fee: 200_000 };
+    const slotBody = { studentId: st.id, weekday: 2, ...time, startsOn: "2027-01-01" };
+    const lesson = { date: "2027-01-05", ...time, plan: "", cancelled: false };
+    const examBody = { title: "Giữa kỳ", date: "2027-01-09", focus: "" };
+    const create = async (path: string, body: unknown) => {
+      const res = await s.call("POST", path, { cookie: a, body });
+      expect(res.status, path).toBe(201);
+      return ((await res.json()) as { id: string }).id;
+    };
+    const slot = await create("/teacher/slots", slotBody);
+    const oneOff = await create("/teacher/sessions", { studentId: st.id, ...lesson });
+    const exam = await create("/teacher/exams", { studentId: st.id, ...examBody });
+
+    const range = "from=2027-01-04&to=2027-01-10";
+    const routes = [
+      ["POST", "/teacher/slots", slotBody],
+      ["POST", "/teacher/sessions", { studentId: st.id, ...lesson }],
+      ["POST", "/teacher/exams", { studentId: st.id, ...examBody }],
+      ["PATCH", `/teacher/slots/${slot}`, { weekday: 3, ...time, from: "2027-01-01" }],
+      ["PUT", `/teacher/slots/${slot}/sessions/2027-01-05`, lesson],
+      ["PUT", `/teacher/sessions/${oneOff}`, lesson],
+      ["PUT", `/teacher/exams/${exam}`, examBody],
+      ["DELETE", `/teacher/sessions/${oneOff}`, undefined],
+      ["DELETE", `/teacher/slots/${slot}?from=2027-01-01`, undefined],
+      ["DELETE", `/teacher/exams/${exam}`, undefined],
+    ] as const;
+    for (const [method, path, body] of routes) {
+      const as = async (cookie?: string) => (await s.call(method, path, { cookie, body })).status;
+      expect(await as(s.teacherB.cookie), `${method} ${path}`).toBe(404);
+      expect(await as(st.cookie), `${method} ${path}`).toBe(403);
+      expect(await as(), `${method} ${path}`).toBe(401);
+    }
+    const views = [`/teacher/schedule?${range}`, "/teacher/tuition?month=2027-01"];
+    for (const path of views) {
+      const read = async (cookie: string) =>
+        json<{ sessions: unknown[] }>(await s.call("GET", path, { cookie }));
+      // Teacher A's rows are untouched by the attempts above; the admin sees them too.
+      const expected = path.includes("tuition") ? 5 : 2;
+      expect((await read(a)).sessions).toHaveLength(expected);
+      expect((await read(s.admin.cookie)).sessions).toHaveLength(expected);
+      expect((await read(s.teacherB.cookie)).sessions).toEqual([]);
+      expect((await s.call("GET", path, { cookie: st.cookie })).status).toBe(403);
+      expect((await s.call("GET", path)).status).toBe(401);
+    }
+
+    const mine = `/me/schedule?${range}`;
+    expect(await json(await s.call("GET", mine, { cookie: other.cookie }))).toEqual({
+      sessions: [],
+      exams: [],
+    });
+    expect((await s.call("GET", mine, { cookie: a })).status).toBe(403);
+    expect((await s.call("GET", mine)).status).toBe(401);
+  });
+});

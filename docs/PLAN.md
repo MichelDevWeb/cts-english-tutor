@@ -367,7 +367,7 @@ Bốn giai đoạn, MVP (giai đoạn 0 và 1) khoảng 12 tuần. Mỗi task d�
 
 ### Giai đoạn 4: Vận hành lớp và mở rộng (khi có nhu cầu)
 
-Lịch dạy, điểm danh, nhật ký buổi học, theo dõi học phí; nhiều giáo viên dùng chung ngân hàng câu hỏi; phân quyền theo trung tâm. Chỉ làm khi bạn có thêm giáo viên hoặc cần quản lý vận hành.
+Lịch dạy, điểm danh, nhật ký buổi học, theo dõi học phí; nhiều giáo viên dùng chung ngân hàng câu hỏi; phân quyền theo trung tâm. Chỉ làm khi bạn có thêm giáo viên hoặc cần quản lý vận hành. Lịch dạy và tính học phí (T4.1) đã làm sớm ngày 29/12/2026, xem `docs/phases/phase-4.md`.
 
 ## CLAUDE.md và thư mục docs trong repo
 

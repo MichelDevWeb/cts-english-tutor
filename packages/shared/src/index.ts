@@ -11,3 +11,4 @@ export * from "./grading";
 export * from "./attempts";
 export * from "./results";
 export * from "./extraction";
+export * from "./schedule";

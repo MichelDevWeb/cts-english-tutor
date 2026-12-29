@@ -4,6 +4,9 @@ import type { Messages } from "./vi";
 export const en: Messages = {
   appName: "CTS English",
   signIn: {
+    server: "Server address (test build)",
+    serverConnect: "Connect",
+    serverFailed: "Could not connect. Check the address and the Wi-Fi.",
     title: "Sign in",
     identifier: "Email or username",
     password: "Password",

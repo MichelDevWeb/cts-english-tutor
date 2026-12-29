@@ -2,6 +2,9 @@
 export const vi = {
   appName: "CTS English",
   signIn: {
+    server: "Địa chỉ máy chủ (bản thử nghiệm)",
+    serverConnect: "Kết nối",
+    serverFailed: "Không kết nối được. Kiểm tra địa chỉ và mạng Wi-Fi.",
     title: "Đăng nhập",
     identifier: "Email hoặc tên đăng nhập",
     password: "Mật khẩu",

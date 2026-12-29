@@ -3,8 +3,8 @@ import { t } from "../../lib/i18n";
 
 export default function ReviewScreen() {
   return (
-    <Screen>
-      <EmptyState emoji="🃏" text={t.student.review} />
+    <Screen title={t.nav.review}>
+      <EmptyState pose="read" text={t.student.review} />
     </Screen>
   );
 }

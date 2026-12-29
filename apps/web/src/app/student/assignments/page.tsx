@@ -1,3 +1,4 @@
+import { splitAssignments } from "@cts/shared";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Card, EmptyState } from "@/components/ui";
@@ -13,8 +14,8 @@ export default async function StudentAssignments({
 }) {
   const showDone = (await searchParams).done === "1";
   const { assignments } = await (await serverApi()).myAssignments();
-  const done = assignments.filter((a) => a.status === "submitted" || a.status === "graded");
-  const todo = assignments.filter((a) => !done.includes(a));
+  const { first, rest, done } = splitAssignments(assignments);
+  const todo = first ? [first, ...rest] : [];
   const shown = showDone ? done : todo;
   return (
     <>

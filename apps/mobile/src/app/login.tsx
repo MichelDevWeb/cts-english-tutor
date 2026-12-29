@@ -1,7 +1,9 @@
 import { signInPath } from "@cts/shared";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Mascot } from "../components/mascot";
+import { Text, TextInput } from "../components/text";
 import { BigButton, colors } from "../components/ui";
 import { authClient } from "../lib/auth-client";
 import { t } from "../lib/i18n";
@@ -32,67 +34,80 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Text style={styles.brand}>{t.appName}</Text>
-        <Text style={styles.title}>{t.signIn.title}</Text>
-        <View style={styles.field}>
-          <Text style={styles.label}>{t.signIn.identifier}</Text>
-          <TextInput
-            value={identifier}
-            onChangeText={setIdentifier}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="username"
-            style={styles.input}
-            accessibilityLabel={t.signIn.identifier}
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={{ alignItems: "center" }}>
+            <Mascot pose="wave" size={140} />
+            <Text style={styles.brand}>{t.appName}</Text>
+            <Text style={styles.title}>{t.signIn.title}</Text>
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>{t.signIn.identifier}</Text>
+            <TextInput
+              value={identifier}
+              onChangeText={setIdentifier}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="username"
+              style={styles.input}
+              accessibilityLabel={t.signIn.identifier}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>{t.signIn.password}</Text>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete="current-password"
+              style={styles.input}
+              accessibilityLabel={t.signIn.password}
+              onSubmitEditing={submit}
+            />
+          </View>
+          {error && (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          )}
+          <BigButton
+            label={loading ? t.signIn.submitting : t.signIn.submit}
+            onPress={submit}
+            loading={loading}
           />
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.label}>{t.signIn.password}</Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            style={styles.input}
-            accessibilityLabel={t.signIn.password}
-            onSubmitEditing={submit}
-          />
-        </View>
-        {error && (
-          <Text style={styles.error} accessibilityRole="alert">
-            {error}
-          </Text>
-        )}
-        <BigButton
-          label={loading ? t.signIn.submitting : t.signIn.submit}
-          onPress={submit}
-          loading={loading}
-        />
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },
+  container: {
+    flexGrow: 1,
+    justifyContent: "center",
+    padding: 24,
+    gap: 16,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
+  },
   brand: { fontSize: 18, fontWeight: "700", color: colors.primary },
-  title: { fontSize: 32, fontWeight: "800", color: colors.text, marginBottom: 8 },
+  title: { fontSize: 28, fontWeight: "800", color: colors.ink },
   field: { gap: 6 },
-  label: { fontSize: 16, color: colors.text },
+  label: { fontSize: 16, fontWeight: "700", color: colors.ink },
   input: {
     minHeight: 56,
     borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: 12,
+    borderColor: colors.line,
+    borderRadius: 16,
     paddingHorizontal: 16,
     fontSize: 20,
     backgroundColor: "#fff",
-    color: colors.text,
+    color: colors.ink,
   },
   error: { color: colors.danger, fontSize: 16 },
 });

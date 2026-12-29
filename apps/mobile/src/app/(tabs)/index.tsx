@@ -1,20 +1,67 @@
-import type { MyAssignmentView } from "@cts/shared";
-import { Text } from "react-native";
-import { AssignmentList } from "../../components/assignment-list";
-import { Screen, colors } from "../../components/ui";
+import {
+  addDays,
+  nextSession,
+  splitAssignments,
+  vietnamToday,
+  type MyAssignmentView,
+} from "@cts/shared";
+import { AssignmentCard, NextAssignment } from "../../components/assignment-card";
+import { LoadState } from "../../components/load-state";
+import { ExamCard, LessonCard } from "../../components/schedule";
+import { EmptyState, Heading, Screen } from "../../components/ui";
+import { api } from "../../lib/api";
 import { authClient } from "../../lib/auth-client";
 import { t } from "../../lib/i18n";
+import { useLoad } from "../../lib/use-load";
 
-const notDone = (a: MyAssignmentView) => a.status === "assigned" || a.status === "in_progress";
+const MAX_TODO = 4;
 
+async function loadToday() {
+  const today = vietnamToday();
+  const [{ assignments }, schedule] = await Promise.all([
+    api.myAssignments(),
+    api.mySchedule({ from: today, to: addDays(today, 13) }),
+  ]);
+  return { today, assignments, schedule };
+}
+
+/** Hôm nay: one exercise to do now, then the rest, the next lesson and the next exam. */
 export default function TodayScreen() {
-  const { data } = authClient.useSession();
+  const { data: session } = authClient.useSession();
+  const { data, failed, refreshing, reload } = useLoad(loadToday);
   return (
-    <Screen>
-      <Text style={{ fontSize: 28, fontWeight: "800", color: colors.text, marginBottom: 16 }}>
-        {t.student.hello} {data?.user.name}!
-      </Text>
-      <AssignmentList filter={notDone} emptyEmoji="🌟" emptyText={t.student.today} />
+    <Screen
+      title={`${t.student.hello} ${session?.user.name ?? ""}!`}
+      refreshing={refreshing}
+      onRefresh={() => void reload()}
+    >
+      {data ? <Today {...data} /> : <LoadState failed={failed} onRetry={() => void reload()} />}
     </Screen>
+  );
+}
+
+function Today({ today, assignments, schedule }: Awaited<ReturnType<typeof loadToday>>) {
+  const { first, rest } = splitAssignments<MyAssignmentView>(assignments);
+  const lesson = nextSession(schedule.sessions);
+  const exam = schedule.exams.find((e) => e.date >= today);
+  return (
+    <>
+      {first ? (
+        <NextAssignment assignment={first} />
+      ) : (
+        <EmptyState pose="love" text={t.student.free} />
+      )}
+      {rest.length > 0 && <Heading>{t.student.todoTitle}</Heading>}
+      {rest.slice(0, MAX_TODO).map((a) => (
+        <AssignmentCard key={a.id} assignment={a} />
+      ))}
+      {lesson && (
+        <>
+          <Heading>{t.schedule.myUpcoming}</Heading>
+          <LessonCard session={lesson} today={today} />
+        </>
+      )}
+      {exam && <ExamCard exam={exam} today={today} />}
+    </>
   );
 }

@@ -4,9 +4,11 @@ import {
   type ResponseOf,
   type StudentQuestion,
 } from "@cts/shared";
+import { RotateCcw } from "../icons";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { t } from "../../lib/i18n";
+import { Text, TextInput } from "../text";
 import { colors } from "../ui";
 
 const LETTERS = "ABCDEF";
@@ -53,10 +55,10 @@ function Choices({
             onPress={() => onPick(i)}
             style={({ pressed }) => [s.choice, on && s.choiceOn, pressed && { opacity: 0.85 }]}
           >
-            <View style={[s.letter, on && { backgroundColor: "#fff" }]}>
-              <Text style={[s.letterText, on && { color: colors.primaryDark }]}>{LETTERS[i]}</Text>
+            <View style={[s.letter, on && { backgroundColor: colors.primary }]}>
+              <Text style={[s.letterText, on && { color: "#fff" }]}>{LETTERS[i]}</Text>
             </View>
-            <Text style={[s.choiceText, on && { color: "#fff" }]}>{render ? render(i) : o}</Text>
+            <Text style={s.choiceText}>{render ? render(i) : o}</Text>
           </Pressable>
         );
       })}
@@ -233,7 +235,8 @@ export function QuestionInput({
               onPress={() => onChange({ type: "reorder", order: [] })}
               style={s.link}
             >
-              <Text style={s.linkText}>↺ {t.play.reorderAgain}</Text>
+              <RotateCcw size={20} color={colors.muted} />
+              <Text style={s.linkText}>{t.play.reorderAgain}</Text>
             </Pressable>
           )}
         </View>
@@ -244,7 +247,9 @@ export function QuestionInput({
       return (
         <View style={{ gap: 12 }}>
           <Text style={s.stem}>{q.original}</Text>
-          <Text style={[s.stem, { color: colors.primaryDark, fontWeight: "800" }]}>{q.cue} …</Text>
+          <Text style={[s.stem, { color: colors["primary-dark"], fontWeight: "800" }]}>
+            {q.cue} …
+          </Text>
           <TextInput
             accessibilityLabel={t.play.typeHere}
             autoCapitalize="none"
@@ -331,31 +336,31 @@ export function QuestionInput({
 }
 
 const s = StyleSheet.create({
-  stem: { fontSize: 22, lineHeight: 32, color: colors.text, fontWeight: "600" },
+  stem: { fontSize: 22, lineHeight: 32, color: colors.ink, fontWeight: "600" },
   choice: {
     minHeight: 64,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 18,
     borderWidth: 2,
     borderBottomWidth: 4,
-    borderColor: colors.border,
+    borderColor: colors.line,
     backgroundColor: "#fff",
   },
-  choiceOn: { backgroundColor: colors.primary, borderColor: colors.primaryDark },
+  choiceOn: { backgroundColor: colors["primary-soft"], borderColor: colors.primary },
   letter: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.canvas,
   },
-  letterText: { fontSize: 16, fontWeight: "800", color: colors.muted },
-  choiceText: { flex: 1, fontSize: 22, fontWeight: "700", color: colors.text },
+  letterText: { fontSize: 18, fontWeight: "800", color: colors.ink },
+  choiceText: { flex: 1, fontSize: 22, fontWeight: "700", color: colors.ink },
   gapRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   gapNumber: { fontSize: 20, fontWeight: "800", color: colors.muted },
   gap: {
@@ -363,31 +368,31 @@ const s = StyleSheet.create({
     minWidth: 0,
     minHeight: 56,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: colors.line,
     borderRadius: 14,
     backgroundColor: "#fff",
     paddingHorizontal: 14,
     fontSize: 22,
     fontWeight: "700",
-    color: colors.text,
+    color: colors.ink,
   },
   input: {
     minHeight: 56,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: colors.line,
     borderRadius: 14,
     backgroundColor: "#fff",
     padding: 14,
     fontSize: 20,
-    color: colors.text,
+    color: colors.ink,
     textAlignVertical: "top",
   },
   bank: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   bankWord: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#92400E",
-    backgroundColor: "#FEF3C7",
+    color: colors["accent-dark"],
+    backgroundColor: colors["accent-soft"],
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -402,7 +407,7 @@ const s = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: colors.border,
+    borderColor: colors.line,
   },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   tile: {
@@ -413,20 +418,20 @@ const s = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     borderBottomWidth: 4,
-    borderColor: colors.border,
+    borderColor: colors.line,
     backgroundColor: "#fff",
   },
-  tileOn: { backgroundColor: colors.primary, borderColor: colors.primaryDark },
-  tileText: { fontSize: 22, fontWeight: "800", color: colors.text },
-  link: { minHeight: 48, justifyContent: "center" },
+  tileOn: { backgroundColor: colors.primary, borderColor: colors["primary-dark"] },
+  tileText: { fontSize: 22, fontWeight: "800", color: colors.ink },
+  link: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8 },
   linkText: { fontSize: 18, fontWeight: "800", color: colors.muted },
   passage: { backgroundColor: "#fff", borderRadius: 16, padding: 16, gap: 8 },
-  passageText: { fontSize: 20, lineHeight: 30, color: colors.text },
+  passageText: { fontSize: 20, lineHeight: 30, color: colors.ink },
   target: {
     fontSize: 24,
     fontWeight: "800",
-    color: colors.text,
-    backgroundColor: "#FEF3C7",
+    color: colors.ink,
+    backgroundColor: colors["accent-soft"],
     borderRadius: 16,
     padding: 16,
     overflow: "hidden",

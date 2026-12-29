@@ -6,9 +6,33 @@ import {
   isOverdue,
   mainSkill,
   questionSummary,
+  splitAssignments,
 } from "./question-bank";
 
 describe("question bank helpers", () => {
+  it("splitAssignments puts the draft first, then the soonest due date", () => {
+    const a = (
+      id: string,
+      status: "assigned" | "in_progress" | "graded",
+      dueAt: string | null,
+    ) => ({
+      id,
+      status,
+      dueAt,
+    });
+    const { first, rest, done } = splitAssignments([
+      a("none", "assigned", null),
+      a("late", "assigned", "2027-02-01T00:00:00.000Z"),
+      a("soon", "assigned", "2027-01-01T00:00:00.000Z"),
+      a("draft", "in_progress", null),
+      a("done", "graded", null),
+    ]);
+    expect(first?.id).toBe("draft");
+    expect(rest.map((x) => x.id)).toEqual(["soon", "late", "none"]);
+    expect(done.map((x) => x.id)).toEqual(["done"]);
+    expect(splitAssignments([]).first).toBeUndefined();
+  });
+
   it("mainSkill picks the skill with the most questions", () => {
     expect(mainSkill([])).toBeNull();
     expect(

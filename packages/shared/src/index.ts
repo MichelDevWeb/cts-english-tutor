@@ -10,3 +10,4 @@ export * from "./question-bank";
 export * from "./grading";
 export * from "./attempts";
 export * from "./results";
+export * from "./extraction";

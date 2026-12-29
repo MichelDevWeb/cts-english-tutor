@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type {
   BetaContentBlockParam,
@@ -35,6 +35,37 @@ export function anthropicTransport(options: { apiKey: string; baseURL?: string }
   return (request) => client.beta.messages.stream(request).finalMessage();
 }
 
+/** A file for the Files API: uploaded once, then referenced by id from several requests. */
+export interface UploadableFile {
+  body: ReadableStream<Uint8Array> | Uint8Array<ArrayBuffer>;
+  name: string;
+  mediaType: string;
+}
+
+/** Uploads a file to the Files API and returns its id. Swapped for a fake in tests. */
+export type FileUploader = (file: UploadableFile) => Promise<{ id: string }>;
+
+/**
+ * Uploaded files expire after 8 days: long enough for a job that waits up to 7 days for the
+ * daily budget, short enough that textbook scans do not stay with the API provider.
+ */
+export const UPLOAD_EXPIRES_SECONDS = 8 * 24 * 3600;
+
+export function anthropicFileUploader(options: { apiKey: string; baseURL?: string }): FileUploader {
+  const client = new Anthropic({
+    apiKey: options.apiKey,
+    baseURL: options.baseURL,
+    maxRetries: 2,
+  });
+  return async (file) => {
+    const meta = await client.files.upload({
+      file: await toFile(file.body, file.name, { type: file.mediaType }),
+      expires_in_seconds: UPLOAD_EXPIRES_SECONDS,
+    });
+    return { id: meta.id };
+  };
+}
+
 /**
  * Opt-in server-side fallback: if claude-opus-5-5 declines for policy reasons, the API retries
  * on its default fallback model. The answering model is in `response.model` and priced as such.
@@ -44,6 +75,8 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 export interface ClaudeContext {
   db: Db;
   transport: ClaudeTransport;
+  /** Files API upload, needed by jobs that read documents (extraction). */
+  uploadFile?: FileUploader;
   /** Daily spending cap in USD (env AI_DAILY_CAP_USD). */
   dailyCapUsd: number;
   now?: () => Date;

@@ -19,6 +19,8 @@
       "migrations_dir": "../../packages/db/migrations",
     },
   ],
+  // Same bucket as apps/api: extraction jobs read the uploaded documents.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "cts-english-tutor-files" }],
   "queues": {
     "consumers": [
       {

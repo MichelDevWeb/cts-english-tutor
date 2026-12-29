@@ -6,7 +6,7 @@ Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài t
 | --------------------------------- | -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | T1.1 Bộ tài liệu kiểm thử         | Chờ chủ dự án              | 20 đến 30 trang mẫu kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git) |                                                                  |
 | T1.2 Tải lên và thư viện          | Xong                       | Tạo bucket R2 trước khi deploy                                                    | [#10](https://github.com/MichelDevWeb/cts-english-tutor/pull/10) |
-| T1.3 Tiền xử lý và trích xuất     | Chưa bắt đầu               | T1.1, T1.2; khóa Claude API để chạy `pnpm eval:ocr`                               |                                                                  |
+| T1.3 Tiền xử lý và trích xuất     | Xong phần code (chờ đo)    | Đo nghiệm thu cần T1.1 và khóa Claude API (`pnpm eval:ocr`)                       | PR riêng (sau #16)                                               |
 | T1.4 Quét tài liệu trên mobile    | Chưa bắt đầu               | T1.2; Expo development build, điện thoại thật                                     |                                                                  |
 | T1.5 Màn hình soát OCR            | Chưa bắt đầu               | T1.3                                                                              |                                                                  |
 | T1.6 Phân tích và chia đoạn       | Chưa bắt đầu               | T1.5; Vectorize                                                                   |                                                                  |
@@ -31,6 +31,27 @@ Nghiệm thu:
 - 14 test API mới (tải lên, trùng, sai băm, thiếu tệp, kiểm tra đầu vào, tìm kiếm, token) và 4 test quyền truy cập; 5 test schema trong `packages/shared`.
 
 Còn thiếu (ghi trong `TODO.md`): xoá tài liệu; dọn tệp tải lên dở; tìm kiếm chưa gộp chữ hoa/thường có dấu; tải lên từ mobile là T1.4.
+
+## T1.3 Tiền xử lý và trích xuất (24/12/2026, phần code; PR riêng sau #16)
+
+Cách làm (do điều phối chọn khi chủ dự án chưa trả lời thẻ hỏi; đổi được sau khi có số đo T1.1): gửi thẳng PDF hoặc ảnh cho Claude, không dùng OCR riêng. PDF tải lên Files API một lần, mỗi lượt gọi gửi lại cả PDF (đánh dấu prompt cache) và nêu số trang cần chép; Worker không phân tích PDF nên mỗi bước nằm trong 10 ms CPU của gói miễn phí. Ảnh tải lên Files API theo từng nhóm.
+
+Đã làm:
+
+- Prompt `packages/ai/prompts/extract.v1.ts`: mỗi trang trả `markdown` (giữ dấu, bảng Markdown, chỗ trống `____`, `[Hình: ...]`), `blocks`, `confidence`, `uncertain` (đoạn chưa chắc kèm lý do), `printedPageNo` (số in trên trang, để giáo viên kiểm tra Claude đếm trang đúng).
+- Giao diện `OcrProvider` (`packages/ai/src/ocr.ts`), bản dùng Claude là `claudeOcr`. Loại trang thừa, trùng; thiếu trang thì thử lại.
+- Job `extract` (`apps/worker/src/extract.ts`): nhóm 6 trang; nhóm đầu cho biết số trang của PDF, các nhóm sau chạy 3 nhóm một lúc. Mỗi nhóm lưu ngay vào `document_pages` và cập nhật tiến độ. Nhóm lỗi sau 3 lần thử chỉ đánh dấu trang của nó (`ocr_error`); chạy lại chỉ đọc trang còn thiếu, không bao giờ đọc lại trang đã có chữ và không đụng `edited_markdown`. Ảnh HEIC báo lỗi riêng từng trang. Hết hạn mức ngày: chờ đến 0 giờ như các job khác.
+- API: `POST /api/documents/:id/extract` (409 khi đang chạy hoặc đã đọc hết), `GET /api/documents/:id/extraction` (tiến độ, chữ từng trang, chỗ chưa chắc, trang lỗi). Job thuộc giáo viên chủ tài liệu (admin bấm thì vẫn tính vào hạn mức của giáo viên đó).
+- Web: trang `/teacher/documents/[id]` có nút "Đọc tài liệu", thanh tiến độ tự làm mới mỗi 3 giây, danh sách trang có độ tin cậy, nhãn "Có thể bỏ qua khi soát" (từ 0,9), chỗ chưa chắc tô vàng, xem chữ đã đọc. Màn hình soát và sửa là T1.5.
+- Migration `0006_page_extraction`: thêm `ocr_uncertain`, `ocr_error`, `printed_page_no` vào `document_pages`.
+- Claude giả lập (`apps/worker/scripts/mock-claude.mjs`) trả lời cả Files API và yêu cầu trích xuất.
+
+Đã kiểm tra:
+
+- 5 test worker (PDF 14 trang chia 3 nhóm, một lần tải lên, cache; nhóm lỗi rồi chạy lại chỉ nhóm đó; ảnh có HEIC; mọi trang lỗi; không đọc tài liệu của giáo viên khác), 3 test `claudeOcr`, 4 test API, 1 test quyền truy cập, 2 test chia nhóm trang.
+- Chạy thật trên web với `pnpm dev` và Claude giả lập: tải PDF lên, bấm "Đọc tài liệu", 8 trang xong trong khoảng 6 giây (giả lập trả lời ngay), 2 lượt gọi đều tham chiếu cùng một file id có cache; không lỗi console; khung 360 px không tràn.
+
+Chưa đo được (cần T1.1 và khóa Claude API, `pnpm eval:ocr` tốn tiền nên phải hỏi trước): CER dưới 2% / 5%, dấu tiếng Việt, bảng giữ hàng/cột ở 90% bảng, 10 trang dưới 2 phút. Rủi ro đã biết: Claude phải tự đếm trang trong PDF (đối chiếu bằng `printedPageNo`); tài liệu dài tốn hơn chia PDF trên server vì mỗi nhóm gửi lại cả PDF (đọc từ cache giá 0,1 lần, nhưng hết 5 phút cache khi chờ hạn mức thì ghi cache lại).
 
 Khi một task xong: đổi trạng thái, ghi PR và kết quả nghiệm thu như `phase-0.md`.
 

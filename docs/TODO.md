@@ -3,7 +3,7 @@
 Danh sách việc chưa làm hoặc làm dở, để xử lý sau (ví dụ bằng Claude Code CLI).
 Mỗi mục ghi: việc gì, vì sao chưa làm, cách làm. Khi xong một mục, xoá nó trong cùng PR.
 
-Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
+Cập nhật lần cuối: 2026-12-24, sau T1.3.
 
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
@@ -16,9 +16,14 @@ Cập nhật lần cuối: 2026-12-15, sau T1.2 và T1.7.
 - [ ] **Tạo bucket R2 và áp migration 0004 trước lần deploy API tiếp theo** (T1.2): `npx wrangler r2 bucket create cts-english-tutor-files` và `pnpm --filter @cts/api db:migrate:remote` (cần `wrangler login`). Khi deploy: đặt `UPLOAD_BASE_URL` trong `apps/api/wrangler.jsonc` là địa chỉ công khai của API và thêm domain web vào `TRUSTED_ORIGINS`, để tệp lớn đi thẳng tới API.
 - [ ] **Giáo án CV 5512 mẫu của bạn** (nghiệm thu T1.7, và làm mẫu chuẩn cho T1.8): gửi một giáo án bạn tự soạn; thêm vào `packages/shared/src/content/fixtures.ts` và test round-trip. Hiện test dùng một giáo án mẫu do Claude viết theo đúng khung.
 - [ ] **Thông báo đẩy khi giao bài** (nghiệm thu T1.12 còn thiếu): cần Expo development build có `projectId` của EAS (`eas init`) và điện thoại thật. Cách làm: `npx expo install expo-notifications`, app gửi Expo push token lên API (bảng mới `push_tokens`), API gọi `https://exp.host/--/api/v2/push/send` sau khi giao bài.
+- [ ] **Đo nghiệm thu T1.3 bằng khóa Claude thật** (sau T1.1): CER, dấu tiếng Việt, bảng, thời gian 10 trang. `pnpm eval:ocr` chưa viết (thuộc T1.1) và tốn tiền: hỏi trước khi chạy. Nếu Claude đếm sai trang trong PDF hoặc chi phí tài liệu dài quá cao, chuyển sang tách PDF trên server (cần gói Workers Paid để tăng `limits.cpu_ms`, hoặc Containers).
 - [ ] **T1.1 cần bộ trang mẫu của bạn:** 20 đến 30 trang (PDF có chữ, PDF scan, ảnh chụp điện thoại, bảng, chữ viết tay, đề cũ) kèm bản chép đúng, đặt trong `eval/data/` (không đưa lên git).
 
 ## Kỹ thuật, có thể giao cho Claude
+
+- [ ] **Ảnh HEIC và ảnh lớn khi đọc tài liệu (T1.3):** Claude không đọc HEIC, trang HEIC đang báo lỗi `unsupported_image_type`. Cần bước 2 của pipeline: Cloudflare Images (xoay theo EXIF, đổi sang JPEG, nén còn khoảng 1.500 px), hoặc chuyển HEIC sang JPEG ngay trên trình duyệt/app trước khi tải lên.
+- [ ] **PDF rất lớn khi tải lên Files API (T1.3):** Worker đọc cả tệp vào bộ nhớ (giới hạn 128 MB) trước khi gửi; PDF gần 100 MB có thể vượt. Cách làm: gửi multipart dạng stream, hoặc hạ `MAX_PDF_BYTES`.
+- [ ] **`has_text_layer` và ảnh trang (T1.3, bước 2):** chưa kiểm tra PDF có lớp chữ (Claude tự đọc lớp chữ khi nhận PDF) và chưa lưu ảnh từng trang để hiện cạnh chữ ở màn hình soát T1.5; T1.5 có thể hiện trang PDF bằng trình xem PDF của trình duyệt.
 
 - [ ] **Deploy API và web lên Cloudflare** (`pnpm --filter @cts/api deploy`, `pnpm --filter @cts/web deploy`). Chưa deploy vì chưa có secret và chưa chọn domain.
 - [ ] **Xoá các nhánh đã merge trên GitHub** (`t0.2-database`, `cloudflare-target`, `t0.3-curriculum-seed`, `d1-remote-db`, `t0.4-auth`, ...). Phiên cloud không có quyền xoá nhánh.

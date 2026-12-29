@@ -2,11 +2,11 @@
 
 Chủ dự án yêu cầu làm sớm thời khoá biểu và học phí ngày 29/12/2026, khi giai đoạn 1 chưa xong. Phần còn lại của giai đoạn 4 vẫn chờ.
 
-| Task                                         | Trạng thái   | PR                 |
-| -------------------------------------------- | ------------ | ------------------ |
-| T4.1 Thời khoá biểu, lịch thi, học phí       | Xong         | PR riêng (sau #17) |
-| Điểm danh, nhật ký buổi học, theo dõi đã thu | Chưa bắt đầu |                    |
-| Nhiều giáo viên, phân quyền theo trung tâm   | Chưa bắt đầu |                    |
+| Task                                         | Trạng thái   | PR                                                               |
+| -------------------------------------------- | ------------ | ---------------------------------------------------------------- |
+| T4.1 Thời khoá biểu, lịch thi, học phí       | Xong         | [#18](https://github.com/MichelDevWeb/cts-english-tutor/pull/18) |
+| Điểm danh, nhật ký buổi học, theo dõi đã thu | Chưa bắt đầu |                                                                  |
+| Nhiều giáo viên, phân quyền theo trung tâm   | Chưa bắt đầu |                                                                  |
 
 ## T4.1 Thời khoá biểu, lịch thi, học phí (29/12/2026)
 

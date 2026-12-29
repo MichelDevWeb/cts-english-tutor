@@ -5,7 +5,7 @@ Chủ dự án yêu cầu làm sớm thời khoá biểu và học phí ngày 29
 | Task                                       | Trạng thái   | PR                                                               |
 | ------------------------------------------ | ------------ | ---------------------------------------------------------------- |
 | T4.1 Thời khoá biểu, lịch thi, học phí     | Xong         | [#18](https://github.com/MichelDevWeb/cts-english-tutor/pull/18) |
-| T4.2 Thu học phí, phiếu báo                | Xong         |                                                                  |
+| T4.2 Thu học phí, phiếu báo                | Xong         | [#19](https://github.com/MichelDevWeb/cts-english-tutor/pull/19) |
 | Điểm danh, nhật ký buổi học                | Chưa bắt đầu |                                                                  |
 | Nhiều giáo viên, phân quyền theo trung tâm | Chưa bắt đầu |                                                                  |
 

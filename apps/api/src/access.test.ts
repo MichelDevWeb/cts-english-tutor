@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "./auth/password";
 import { fileMeta, pdfBytes, putFile, uploadDocument } from "./test/documents";
 import { createHarness, PASSWORD } from "./test/harness";
+import { setupQuestionBank } from "./test/question-bank";
+import { questions as sampleQuestions } from "@cts/shared/fixtures";
+import type { QuestionSetView } from "@cts/shared";
 
 async function setup() {
   const h = await createHarness();
@@ -391,5 +394,87 @@ describe("documents", () => {
     const s = await setup();
     expect((await putFile(s, "/api/uploads/not-a-token", pdfBytes("x"))).status).toBe(403);
     expect(s.files.objects.size).toBe(0);
+  });
+});
+
+const json = async <T>(res: Response) => (await res.json()) as T;
+
+describe("question bank access", () => {
+  it("another teacher gets 404 for questions, sets and students; admin sees them", async () => {
+    const s = await setupQuestionBank();
+    const a = s.teacherA.cookie;
+    const b = s.teacherB.cookie;
+    const q = await s.question(a, 0);
+    const { set } = await json<{ set: QuestionSetView }>(await s.set(a, [q.id]));
+    const studentA = await s.student(a, "an.6a");
+    const studentB = await s.student(b, "binh.6b");
+
+    expect((await s.call("GET", `/questions/${q.id}`, { cookie: b })).status).toBe(404);
+    expect(
+      (await s.call("PATCH", `/questions/${q.id}`, { cookie: b, body: { status: "archived" } }))
+        .status,
+    ).toBe(404);
+    expect(
+      (await json<{ questions: unknown[] }>(await s.call("GET", "/questions", { cookie: b })))
+        .questions,
+    ).toEqual([]);
+    expect((await s.set(b, [q.id])).status).toBe(404);
+    expect((await s.call("GET", `/question-sets/${set.id}`, { cookie: b })).status).toBe(404);
+    expect(
+      (await json<{ sets: unknown[] }>(await s.call("GET", "/question-sets", { cookie: b }))).sets,
+    ).toEqual([]);
+    expect(
+      (
+        await s.call("POST", `/question-sets/${set.id}/assignments`, {
+          cookie: b,
+          body: { studentIds: [studentB.id], dueAt: null },
+        })
+      ).status,
+    ).toBe(404);
+    // Teacher A cannot give work to teacher B's student.
+    expect(
+      (
+        await s.call("POST", `/question-sets/${set.id}/assignments`, {
+          cookie: a,
+          body: { studentIds: [studentA.id, studentB.id], dueAt: null },
+        })
+      ).status,
+    ).toBe(404);
+    const mineB = await json<{ assignments: unknown[] }>(
+      await s.call("GET", "/me/assignments", { cookie: studentB.cookie }),
+    );
+    expect(mineB.assignments).toEqual([]);
+
+    expect((await s.call("GET", `/questions/${q.id}`, { cookie: s.admin.cookie })).status).toBe(
+      200,
+    );
+    expect(
+      (await s.call("GET", `/question-sets/${set.id}`, { cookie: s.admin.cookie })).status,
+    ).toBe(200);
+  });
+
+  it("students cannot use the bank; staff cannot use /me/assignments; anonymous gets 401", async () => {
+    const s = await setupQuestionBank();
+    const q = await s.question(s.teacherA.cookie, 0);
+    const st = await s.student(s.teacherA.cookie, "an.6a");
+    const c = st.cookie;
+    expect((await s.call("GET", "/questions", { cookie: c })).status).toBe(403);
+    expect(
+      (await s.call("POST", "/questions", { cookie: c, body: { question: sampleQuestions[0] } }))
+        .status,
+    ).toBe(403);
+    expect((await s.call("GET", `/questions/${q.id}`, { cookie: c })).status).toBe(403);
+    expect((await s.call("POST", "/question-sets", { cookie: c, body: {} })).status).toBe(403);
+    expect((await s.call("GET", "/question-sets", { cookie: c })).status).toBe(403);
+    expect((await s.call("GET", "/me/assignments", { cookie: s.teacherA.cookie })).status).toBe(
+      403,
+    );
+    for (const [m, p] of [
+      ["GET", "/questions"],
+      ["POST", "/question-sets"],
+      ["GET", "/me/assignments"],
+    ] as const) {
+      expect((await s.call(m, p, m === "POST" ? { body: {} } : {})).status, p).toBe(401);
+    }
   });
 });

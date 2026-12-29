@@ -59,6 +59,8 @@ export const assignments = sqliteTable(
   },
   (t) => [
     index("assignments_student_status_idx").on(t.studentId, t.status),
+    // A set is given to a student once; giving it again is a no-op.
+    uniqueIndex("assignments_set_student_uq").on(t.setId, t.studentId),
     check("assignments_mode_ck", inList(t.mode, ASSIGNMENT_MODES)),
     check("assignments_status_ck", inList(t.status, ASSIGNMENT_STATUSES)),
   ],

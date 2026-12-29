@@ -9,6 +9,17 @@ import type {
   UploadPlan,
 } from "./documents";
 import type { AiJobView, CreateSampleJobInput } from "./jobs";
+import type {
+  AssignmentView,
+  CreateAssignmentsInput,
+  CreateQuestionInput,
+  CreateQuestionSetInput,
+  ListQuestionsQuery,
+  MyAssignmentView,
+  QuestionSetView,
+  QuestionStatus,
+  QuestionView,
+} from "./question-bank";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -108,6 +119,29 @@ export function createApiClient(opts: ApiClientOptions) {
       request<{ job: AiJobView }>("POST", "/jobs/sample", input),
     listJobs: () => request<{ jobs: AiJobView[] }>("GET", "/jobs"),
     getJob: (id: string) => request<{ job: AiJobView }>("GET", `/jobs/${encodeURIComponent(id)}`),
+    listQuestions: (query: ListQuestionsQuery = {}) =>
+      request<{ questions: QuestionView[] }>("GET", `/questions${queryString(query)}`),
+    createQuestion: (input: CreateQuestionInput) =>
+      request<{ question: QuestionView }>("POST", "/questions", input),
+    setQuestionStatus: (id: string, status: QuestionStatus) =>
+      request<{ question: QuestionView }>("PATCH", `/questions/${encodeURIComponent(id)}`, {
+        status,
+      }),
+    listQuestionSets: () => request<{ sets: QuestionSetView[] }>("GET", "/question-sets"),
+    getQuestionSet: (id: string) =>
+      request<{ set: QuestionSetView; questions: QuestionView[]; assignments: AssignmentView[] }>(
+        "GET",
+        `/question-sets/${encodeURIComponent(id)}`,
+      ),
+    createQuestionSet: (input: CreateQuestionSetInput) =>
+      request<{ set: QuestionSetView }>("POST", "/question-sets", input),
+    assignQuestionSet: (id: string, input: CreateAssignmentsInput) =>
+      request<{ assignments: AssignmentView[] }>(
+        "POST",
+        `/question-sets/${encodeURIComponent(id)}/assignments`,
+        input,
+      ),
+    myAssignments: () => request<{ assignments: MyAssignmentView[] }>("GET", "/me/assignments"),
     listUnits: (gradeLevel: number) =>
       request<{ units: UnitOption[] }>("GET", `/curriculum/units?gradeLevel=${gradeLevel}`),
     listDocuments: (query: ListDocumentsQuery = {}) =>

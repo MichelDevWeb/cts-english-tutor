@@ -62,11 +62,19 @@ export const healthy = (origin: string) =>
   );
 
 async function signIn(origin: string, email: string, password: string) {
-  const res = await fetch(`${origin}/api/auth/sign-in/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin },
-    body: JSON.stringify({ email, password }),
-  });
+  const attempt = () =>
+    fetch(`${origin}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ email, password }),
+    });
+  let res = await attempt();
+  // Right after a deploy some requests still reach the previous version, which has another
+  // public address and refuses this origin.
+  for (let i = 0; res.status === 403 && i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    res = await attempt();
+  }
   if (!res.ok) throw new Error(`Không đăng nhập được ${email}: ${res.status}`);
   const cookie = res.headers
     .getSetCookie()

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AttemptSummary } from "./results";
 import { difficultySchema, gradeLevelSchema, type Difficulty } from "./curriculum";
 import { contentStatusSchema, type ContentStatus } from "./roles";
 import { skillSchema, type Skill } from "./content/common";
@@ -107,6 +108,8 @@ export interface AssignmentView {
   dueAt: string | null;
   status: AssignmentStatus;
   createdAt: string;
+  /** The latest attempt, once the student has started. */
+  attempt: AttemptSummary | null;
 }
 
 /** What a student sees in Hôm nay. */
@@ -116,6 +119,8 @@ export interface MyAssignmentView {
   questionCount: number;
   dueAt: string | null;
   status: AssignmentStatus;
+  /** 10-point score once submitted. */
+  scoreTen: number | null;
 }
 
 /** One line for lists and search: the stem, prompt or passage title, without gaps. */

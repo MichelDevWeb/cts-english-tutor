@@ -9,3 +9,4 @@ export * from "./content";
 export * from "./question-bank";
 export * from "./grading";
 export * from "./attempts";
+export * from "./results";

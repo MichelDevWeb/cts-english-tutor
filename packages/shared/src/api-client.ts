@@ -21,6 +21,13 @@ import type {
   QuestionView,
 } from "./question-bank";
 import type { AttemptView, SaveAnswersInput } from "./attempts";
+import type {
+  GradeAnswerInput,
+  QuestionStat,
+  StudentProgressRow,
+  StudentResultsView,
+  TeacherAttemptView,
+} from "./results";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -130,10 +137,26 @@ export function createApiClient(opts: ApiClientOptions) {
       }),
     listQuestionSets: () => request<{ sets: QuestionSetView[] }>("GET", "/question-sets"),
     getQuestionSet: (id: string) =>
-      request<{ set: QuestionSetView; questions: QuestionView[]; assignments: AssignmentView[] }>(
-        "GET",
-        `/question-sets/${encodeURIComponent(id)}`,
+      request<{
+        set: QuestionSetView;
+        questions: QuestionView[];
+        assignments: AssignmentView[];
+        questionStats: QuestionStat[];
+      }>("GET", `/question-sets/${encodeURIComponent(id)}`),
+    /** A student's submitted work on one of the teacher's sets. */
+    getAttemptForTeacher: (id: string) =>
+      request<{ attempt: TeacherAttemptView }>("GET", `/attempts/${encodeURIComponent(id)}`),
+    /** points: null clears the teacher's score. */
+    gradeAnswer: (attemptId: string, questionId: string, input: GradeAnswerInput) =>
+      request<{ attempt: TeacherAttemptView }>(
+        "PATCH",
+        `/attempts/${encodeURIComponent(attemptId)}/answers/${encodeURIComponent(questionId)}`,
+        input,
       ),
+    classResults: () =>
+      request<{ students: StudentProgressRow[] }>("GET", "/teacher/results/students"),
+    studentResults: (id: string) =>
+      request<StudentResultsView>("GET", `/teacher/results/students/${encodeURIComponent(id)}`),
     createQuestionSet: (input: CreateQuestionSetInput) =>
       request<{ set: QuestionSetView }>("POST", "/question-sets", input),
     assignQuestionSet: (id: string, input: CreateAssignmentsInput) =>

@@ -229,10 +229,12 @@ function round(n: number): number {
 
 /**
  * Grades one answer. A missing answer, or one of another question type, scores 0.
- * Writing and speaking return points: null (graded later).
+ * Writing and speaking return points: null (graded later), or 0 when left blank.
  */
 export function gradeQuestion(q: Question, r: QuestionResponse | null | undefined): GradeResult {
   if (q.type === "writing" || q.type === "speaking") {
+    // Nothing written: 0 at once, so a blank answer does not wait for the teacher.
+    if (!isAnswered(r)) return whole(false);
     return { points: null, maxPoints: POINTS_PER_QUESTION, isCorrect: null, parts: null };
   }
   const res = r && r.type === q.type ? r : null;
@@ -342,5 +344,45 @@ export function correctAnswerText(q: Question): string {
     case "writing":
     case "speaking":
       return q.sampleAnswer ?? "";
+  }
+}
+
+/** A student's answer as text, for the teacher's review; "" when blank. */
+export function responseText(q: Question, r: QuestionResponse | null | undefined): string {
+  if (!r || r.type !== q.type || !isAnswered(r)) return "";
+  switch (r.type) {
+    case "mcq":
+    case "error_id":
+    case "pronunciation":
+    case "stress": {
+      const c = r.choice ?? -1;
+      if (q.type === "mcq" || q.type === "error_id") return q.options[c] ?? "";
+      if (q.type === "pronunciation" || q.type === "stress") return q.words[c]?.word ?? "";
+      return "";
+    }
+    case "fill_blank":
+    case "verb_form":
+      return r.blanks.join(" / ");
+    case "reorder":
+      return q.type === "reorder" ? r.order.map((i) => q.fragments[i] ?? "?").join(" ") : "";
+    case "reading":
+      return r.items
+        .map((a, n) => {
+          const item = q.type === "reading" ? q.items[n] : undefined;
+          const shown =
+            item?.kind === "mcq" && typeof a === "number"
+              ? (item.options[a] ?? "")
+              : typeof a === "boolean"
+                ? a
+                  ? "True"
+                  : "False"
+                : (a ?? "");
+          return `${n + 1}. ${shown}`;
+        })
+        .join("; ");
+    case "rewrite":
+    case "writing":
+    case "speaking":
+      return r.text;
   }
 }

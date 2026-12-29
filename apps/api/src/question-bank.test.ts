@@ -100,6 +100,7 @@ describe("sets and assignments", () => {
           questionCount: 3,
           dueAt,
           status: "assigned",
+          scoreTen: null,
         },
       ]);
     }

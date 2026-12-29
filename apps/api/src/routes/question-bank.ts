@@ -13,18 +13,22 @@ import {
   type MyAssignmentView,
   type Question,
   type QuestionSetView,
+  type QuestionStat,
   type QuestionView,
 } from "@cts/shared";
-import { and, asc, count, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
+import { latestAttempts } from "../lib/attempt-summary";
 import { chunkRows } from "../lib/d1";
 import { requireRole } from "../middleware";
 
 const {
+  answers,
   assignments,
+  attempts,
   contentItems,
   contentVersions,
   grades,
@@ -138,6 +142,7 @@ async function assignmentViews(deps: Deps, setId: string): Promise<AssignmentVie
     .innerJoin(users, eq(assignments.studentId, users.id))
     .where(eq(assignments.setId, setId))
     .orderBy(asc(users.name));
+  const latest = await latestAttempts(deps, eq(attempts.setId, setId));
   return rows.map(({ a, studentName }) => ({
     id: a.id,
     setId: a.setId,
@@ -146,6 +151,7 @@ async function assignmentViews(deps: Deps, setId: string): Promise<AssignmentVie
     dueAt: a.dueAt?.toISOString() ?? null,
     status: a.status,
     createdAt: a.createdAt.toISOString(),
+    attempt: latest.get(a.id) ?? null,
   }));
 }
 
@@ -314,10 +320,34 @@ export const questionBankRoutes = new Hono<AppEnv>()
       .leftJoin(grades, eq(textbooks.gradeId, grades.id))
       .where(eq(questionSetItems.setId, set.id))
       .orderBy(asc(questionSetItems.order));
+    const stats = await deps.db
+      .select({
+        questionId: answers.questionId,
+        answered: count(),
+        correct: sql<number>`sum(case when ${answers.isCorrect} = 1 then 1 else 0 end)`,
+        graded: sql<number>`sum(case when ${answers.isCorrect} is not null then 1 else 0 end)`,
+      })
+      .from(answers)
+      .innerJoin(attempts, eq(answers.attemptId, attempts.id))
+      .where(and(eq(attempts.setId, set.id), isNotNull(attempts.submittedAt)))
+      .groupBy(answers.questionId);
+    const byQuestion = new Map(stats.map((r) => [r.questionId, r]));
+    const questionStats: QuestionStat[] = items.map(({ q }) => {
+      const r = byQuestion.get(q.id);
+      const graded = Number(r?.graded ?? 0);
+      const correct = Number(r?.correct ?? 0);
+      return {
+        questionId: q.id,
+        answered: r?.answered ?? 0,
+        correct,
+        correctRate: graded ? Math.round((correct / graded) * 100) / 100 : null,
+      };
+    });
     return c.json({
       set: view,
       questions: items.map(questionView),
       assignments: await assignmentViews(deps, set.id),
+      questionStats,
     });
   })
 
@@ -374,12 +404,14 @@ export const myAssignmentRoutes = new Hono<AppEnv>().get(
           .groupBy(questionSetItems.setId)
       : [];
     const n = new Map(counts.map((r) => [r.setId, r.n]));
+    const latest = await latestAttempts(deps, eq(attempts.studentId, c.var.user.id));
     const out: MyAssignmentView[] = rows.map(({ a, title }) => ({
       id: a.id,
       title,
       questionCount: n.get(a.setId) ?? 0,
       dueAt: a.dueAt?.toISOString() ?? null,
       status: a.status,
+      scoreTen: latest.get(a.id)?.scoreTen ?? null,
     }));
     return c.json({ assignments: out });
   },

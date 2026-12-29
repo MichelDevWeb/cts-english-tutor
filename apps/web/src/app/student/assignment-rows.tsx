@@ -24,6 +24,9 @@ export function AssignmentRows({ assignments }: { assignments: MyAssignmentView[
                   {a.dueAt && ` · ${t.learn.due} ${formatDateTime(a.dueAt)}`}
                 </span>
               </span>
+              {a.scoreTen !== null && (
+                <span className="text-2xl font-extrabold text-primary-dark">{a.scoreTen}</span>
+              )}
               {!finished && isOverdue(a.dueAt) ? (
                 <Badge tone="danger">{t.learn.overdue}</Badge>
               ) : (

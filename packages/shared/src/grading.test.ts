@@ -4,6 +4,7 @@ import type { Question, QuestionType } from "./content/questions";
 import {
   answeredCount,
   correctAnswerText,
+  responseText,
   splitBlanks,
   emptyResponse,
   gradeQuestion,
@@ -198,6 +199,10 @@ describe("gradeQuestion", () => {
     for (const t of ["writing", "speaking"] as const) {
       const r = gradeQuestion(q(t), { type: t, text: "My school is big." });
       expect(r).toEqual({ points: null, maxPoints: 1, isCorrect: null, parts: null });
+      expect(gradeQuestion(q(t), { type: t, text: "  " })).toMatchObject({
+        points: 0,
+        isCorrect: false,
+      });
     }
   });
 
@@ -272,5 +277,20 @@ describe("player helpers", () => {
         b: { type: "fill_blank", blanks: ["x", ""] },
       }),
     ).toBe(1);
+  });
+});
+
+describe("responseText", () => {
+  it("shows the student's answer as text", () => {
+    expect(responseText(q("mcq"), { type: "mcq", choice: 1 })).toBe("goes");
+    expect(responseText(q("reorder"), { type: "reorder", order: [1, 2, 3, 0] })).toBe(
+      "I go to school",
+    );
+    expect(responseText(q("reading"), { type: "reading", items: [false, 1, "library"] })).toBe(
+      "1. False; 2. 20; 3. library",
+    );
+    expect(responseText(q("stress"), { type: "stress", choice: 2 })).toBe("return");
+    expect(responseText(q("mcq"), { type: "mcq", choice: null })).toBe("");
+    expect(responseText(q("mcq"), null)).toBe("");
   });
 });

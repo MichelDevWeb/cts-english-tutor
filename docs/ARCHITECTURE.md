@@ -1,6 +1,6 @@
 # Kiến trúc hiện tại
 
-Những gì đã xây và đang chạy, tính đến T1.13 (23/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
+Những gì đã xây và đang chạy, tính đến T1.14 (24/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
 
 ## Thành phần
 
@@ -30,29 +30,31 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 
 ## API
 
-| Route                                                                  | Ai được gọi      | Ghi chú                                                                                                                                  |
-| ---------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`, `GET /api/meta/roles`                               | Mọi người        |                                                                                                                                          |
-| `GET, POST /api/auth/*`                                                | Mọi người        | Better Auth: đăng nhập email (giáo viên, admin) hoặc username (học sinh), đăng xuất, phiên. Đăng ký công khai bị tắt.                    |
-| `GET /api/me`                                                          | Đã đăng nhập     |                                                                                                                                          |
-| `POST /api/admin/teachers`                                             | Admin            | Tạo giáo viên                                                                                                                            |
-| `GET, POST /api/teacher/students`, `GET /api/teacher/students/:id`     | Giáo viên        | Chỉ học sinh của mình; của người khác trả 404                                                                                            |
-| `POST /api/teacher/invites`                                            | Giáo viên        | Mã mời cho học sinh tự tạo tài khoản                                                                                                     |
-| `POST /api/invites/redeem`                                             | Mọi người        | Đổi mã mời lấy tài khoản học sinh                                                                                                        |
-| `GET /api/content/:id`                                                 | Đã đăng nhập     | Học sinh chỉ thấy nội dung `approved` của giáo viên mình                                                                                 |
-| `POST /api/jobs/sample`, `GET /api/jobs`, `GET /api/jobs/:id`          | Giáo viên, admin | Job AI; giáo viên chỉ thấy job của mình                                                                                                  |
-| `GET /api/curriculum/units?gradeLevel=`                                | Giáo viên, admin | Danh sách Unit của một lớp (chọn Unit khi tải tài liệu)                                                                                  |
-| `POST /api/documents/uploads`                                          | Giáo viên, admin | Khai tệp (SHA-256, kích thước, loại); trả 409 `duplicate` nếu đã có, nếu không trả URL tải lên cho từng tệp                              |
-| `PUT /api/uploads/:token`                                              | Ai giữ URL       | Không cần phiên: token ký HMAC (chủ, tài liệu, số thứ tự, SHA-256, kích thước, hạn 1 giờ); byte đi thẳng vào R2                          |
-| `POST /api/documents`                                                  | Giáo viên, admin | Kiểm tra mọi tệp đã nằm trong R2 đúng băm rồi ghi `source_documents`                                                                     |
-| `GET /api/documents`, `GET /api/documents/:id`                         | Giáo viên, admin | Thư viện: tìm theo tên, lọc lớp/Unit/trạng thái; giáo viên chỉ thấy tài liệu của mình                                                    |
-| `GET /api/documents/:id/files/:index`                                  | Giáo viên, admin | Tải tệp gốc từ R2                                                                                                                        |
-| `POST, GET /api/questions`, `GET, PATCH /api/questions/:id`            | Giáo viên, admin | Ngân hàng câu hỏi: thêm (kiểm bằng `questionSchema`), lọc lớp/Unit/dạng/mức độ/kỹ năng/trạng thái, duyệt hoặc lưu trữ                    |
-| `POST, GET /api/question-sets`, `GET /api/question-sets/:id`           | Giáo viên, admin | Bộ bài tập từ câu đã duyệt (tạo `content_items` loại `exercise_set`, `approved`)                                                         |
-| `POST /api/question-sets/:id/assignments`                              | Giáo viên, admin | Giao cho học sinh của chính giáo viên sở hữu bộ, kèm hạn nộp; giao lại thì bỏ qua                                                        |
-| `GET /api/me/assignments`                                              | Học sinh         | Bài được giao, chỉ bộ có nội dung `approved`                                                                                             |
-| `POST /api/me/assignments/:id/attempt`, `GET /api/me/attempts/:id`     | Học sinh         | Bắt đầu hoặc làm tiếp (một lượt mỗi bài giao); câu hỏi không kèm đáp án; kết quả sau khi nộp                                             |
-| `PUT /api/me/attempts/:id/answers`, `POST /api/me/attempts/:id/submit` | Học sinh         | Lưu nháp; nộp thì chấm trên server bằng `packages/shared/src/grading.ts`, bài có câu viết/nói ở trạng thái `submitted`, còn lại `graded` |
+| Route                                                                        | Ai được gọi               | Ghi chú                                                                                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`, `GET /api/meta/roles`                                     | Mọi người                 |                                                                                                                                          |
+| `GET, POST /api/auth/*`                                                      | Mọi người                 | Better Auth: đăng nhập email (giáo viên, admin) hoặc username (học sinh), đăng xuất, phiên. Đăng ký công khai bị tắt.                    |
+| `GET /api/me`                                                                | Đã đăng nhập              |                                                                                                                                          |
+| `POST /api/admin/teachers`                                                   | Admin                     | Tạo giáo viên                                                                                                                            |
+| `GET, POST /api/teacher/students`, `GET /api/teacher/students/:id`           | Giáo viên                 | Chỉ học sinh của mình; của người khác trả 404                                                                                            |
+| `POST /api/teacher/invites`                                                  | Giáo viên                 | Mã mời cho học sinh tự tạo tài khoản                                                                                                     |
+| `POST /api/invites/redeem`                                                   | Mọi người                 | Đổi mã mời lấy tài khoản học sinh                                                                                                        |
+| `GET /api/content/:id`                                                       | Đã đăng nhập              | Học sinh chỉ thấy nội dung `approved` của giáo viên mình                                                                                 |
+| `POST /api/jobs/sample`, `GET /api/jobs`, `GET /api/jobs/:id`                | Giáo viên, admin          | Job AI; giáo viên chỉ thấy job của mình                                                                                                  |
+| `GET /api/curriculum/units?gradeLevel=`                                      | Giáo viên, admin          | Danh sách Unit của một lớp (chọn Unit khi tải tài liệu)                                                                                  |
+| `POST /api/documents/uploads`                                                | Giáo viên, admin          | Khai tệp (SHA-256, kích thước, loại); trả 409 `duplicate` nếu đã có, nếu không trả URL tải lên cho từng tệp                              |
+| `PUT /api/uploads/:token`                                                    | Ai giữ URL                | Không cần phiên: token ký HMAC (chủ, tài liệu, số thứ tự, SHA-256, kích thước, hạn 1 giờ); byte đi thẳng vào R2                          |
+| `POST /api/documents`                                                        | Giáo viên, admin          | Kiểm tra mọi tệp đã nằm trong R2 đúng băm rồi ghi `source_documents`                                                                     |
+| `GET /api/documents`, `GET /api/documents/:id`                               | Giáo viên, admin          | Thư viện: tìm theo tên, lọc lớp/Unit/trạng thái; giáo viên chỉ thấy tài liệu của mình                                                    |
+| `GET /api/documents/:id/files/:index`                                        | Giáo viên, admin          | Tải tệp gốc từ R2                                                                                                                        |
+| `POST, GET /api/questions`, `GET, PATCH /api/questions/:id`                  | Giáo viên, admin          | Ngân hàng câu hỏi: thêm (kiểm bằng `questionSchema`), lọc lớp/Unit/dạng/mức độ/kỹ năng/trạng thái, duyệt hoặc lưu trữ                    |
+| `POST, GET /api/question-sets`, `GET /api/question-sets/:id`                 | Giáo viên, admin          | Bộ bài tập từ câu đã duyệt (tạo `content_items` loại `exercise_set`, `approved`)                                                         |
+| `POST /api/question-sets/:id/assignments`                                    | Giáo viên, admin          | Giao cho học sinh của chính giáo viên sở hữu bộ, kèm hạn nộp; giao lại thì bỏ qua                                                        |
+| `GET /api/me/assignments`                                                    | Học sinh                  | Bài được giao, chỉ bộ có nội dung `approved`                                                                                             |
+| `POST /api/me/assignments/:id/attempt`, `GET /api/me/attempts/:id`           | Học sinh                  | Bắt đầu hoặc làm tiếp (một lượt mỗi bài giao); câu hỏi không kèm đáp án; kết quả sau khi nộp                                             |
+| `PUT /api/me/attempts/:id/answers`, `POST /api/me/attempts/:id/submit`       | Học sinh                  | Lưu nháp; nộp thì chấm trên server bằng `packages/shared/src/grading.ts`, bài có câu viết/nói ở trạng thái `submitted`, còn lại `graded` |
+| `GET /api/attempts/:id`, `PATCH /api/attempts/:id/answers/:questionId`       | Giáo viên (chủ bộ), admin | Xem bài làm của học sinh; chấm câu viết/nói hoặc sửa điểm (`answers.teacher_override`), cập nhật tổng điểm                               |
+| `GET /api/teacher/results/students`, `GET /api/teacher/results/students/:id` | Giáo viên, admin          | Tổng quan lớp (số bài giao, đã nộp, điểm TB thang 10) và kết quả từng học sinh                                                           |
 
 Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test quyền truy cập trong `apps/api/src/access.test.ts`.
 

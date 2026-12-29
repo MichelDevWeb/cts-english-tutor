@@ -2,6 +2,7 @@
 
 import {
   correctAnswerText,
+  formatScore,
   questionSummary,
   responseText,
   type TeacherAttemptItem,
@@ -31,7 +32,9 @@ export function AttemptReview({ initial }: { initial: TeacherAttemptView }) {
         aside={
           <Card className="flex min-w-40 flex-col items-center justify-center text-center">
             <span className="text-sm font-bold text-muted">{t.results.score}</span>
-            <span className="text-4xl font-extrabold text-primary-dark">{attempt.scoreTen}</span>
+            <span className="text-4xl font-extrabold text-primary-dark">
+              {formatScore(attempt.scoreTen)}
+            </span>
             <span className="text-sm text-muted">
               {attempt.score}/{attempt.maxScore}
               {attempt.pending > 0 && ` · ${attempt.pending} ${t.results.pending}`}

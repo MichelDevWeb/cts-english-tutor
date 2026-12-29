@@ -38,6 +38,8 @@ Cập nhật lần cuối: 2026-12-29, sau T4.2.
 - [ ] **Giới hạn CPU 10 ms của gói Free với job lớn.** Job mẫu nhỏ nên không sao. Giáo án/đề (giai đoạn 1) trả về nhiều token; phân tích luồng stream có thể vượt 10 ms CPU mỗi bước Workflow. Đo khi làm T1.7; nếu vượt, chia nhỏ bước hoặc lên Workers Paid (5 USD/tháng).
 - [ ] **Hàng đợi lỗi (dead-letter queue)** cho `cts-ai-jobs`: hiện thông điệp lỗi quá 5 lần bị bỏ (job vẫn ở `queued`). Thêm DLQ hoặc cron quét job `queued` quá lâu.
 - [ ] **Nút tạo job mẫu trên web:** trang `/teacher/jobs` đã liệt kê job (T1.2), chưa có nút tạo job mẫu; không cần cho người dùng, chỉ tiện khi thử.
+- [ ] **Tìm kiếm chung và thông báo:** có trong bản thiết kế 29/12/2026 nhưng cần API riêng, chờ chủ dự án chọn thời điểm.
+- [ ] **Bài "nghe rồi chọn hình" cho lớp 1 đến 5:** cần dạng câu hỏi mới, hình và âm thanh; có trong bản thiết kế 29/12/2026.
 - [ ] **Giao diện mobile theo bộ mới:** đưa font, logo, icon app và linh vật Capy (`docs/DESIGN.md`) sang `apps/mobile`. SVG của Capy cần `react-native-svg`.
 - [ ] **Xoá tài liệu** (T1.2 chưa làm): route `DELETE /api/documents/:id` xoá dòng `source_documents` (trang, đoạn xoá theo cascade) và các tệp trong R2 dưới `storageKey`. Cần trước khi giáo viên dùng thật, vì tài liệu trùng chặn tải lại.
 - [ ] **Dọn tệp tải lên dở:** tệp đã `PUT` mà không gọi `POST /api/documents` nằm lại trong R2 dưới `documents/<chủ>/<id>/` mà không có dòng trong D1. Thêm cron (Worker Cron Trigger) liệt kê tiền tố, xoá thư mục cũ hơn 1 ngày không có tài liệu.

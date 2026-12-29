@@ -68,6 +68,10 @@ export interface StudentProgressRow {
   submitted: number;
   /** Mean of the 10-point scores of submitted assignments; null when none. */
   averageTen: number | null;
+  /** Assignments past their due date and not submitted. */
+  overdue: number;
+  /** Submitted work with answers that wait for the teacher. */
+  toGrade: { attemptId: string; title: string; submittedAt: string; answers: number }[];
 }
 
 export interface StudentResultRow {
@@ -89,4 +93,18 @@ export interface StudentResultsView {
 export function averageTen(scores: readonly number[]): number | null {
   if (scores.length === 0) return null;
   return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100;
+}
+
+/** 8.25 → "8,25": decimals the Vietnamese way. */
+export function formatScore(score: number): string {
+  return String(score).replace(".", ",");
+}
+
+/** How the result screen greets the student. */
+export type ResultMood = "handedIn" | "great" | "good" | "keepTrying";
+
+/** "handedIn" while no answer is graded yet: a 0 there would not be a real score. */
+export function resultMood(r: { scoreTen: number; pending: number; items: unknown[] }): ResultMood {
+  if (r.pending === r.items.length) return "handedIn";
+  return r.scoreTen >= 8 ? "great" : r.scoreTen >= 5 ? "good" : "keepTrying";
 }

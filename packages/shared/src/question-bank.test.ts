@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { questions } from "./content/fixtures";
-import { answerKey, createAssignmentsSchema, isOverdue, questionSummary } from "./question-bank";
+import {
+  answerKey,
+  createAssignmentsSchema,
+  isOverdue,
+  mainSkill,
+  questionSummary,
+} from "./question-bank";
 
 describe("question bank helpers", () => {
+  it("mainSkill picks the skill with the most questions", () => {
+    expect(mainSkill([])).toBeNull();
+    expect(
+      mainSkill([
+        { skill: "reading", n: 1 },
+        { skill: "grammar", n: 3 },
+        { skill: "writing", n: 3 },
+      ]),
+    ).toBe("grammar");
+  });
+
   it("every type has a one-line summary and an answer key", () => {
     for (const q of questions) {
       const s = questionSummary(q);

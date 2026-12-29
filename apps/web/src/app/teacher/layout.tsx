@@ -6,7 +6,9 @@ import {
   LayoutDashboard,
   Library,
   NotebookPen,
+  PenLine,
   Sparkles,
+  Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -38,6 +40,7 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
               tab: t.nav.tabSchedule,
               icon: <CalendarDays size={20} />,
             },
+            { label: t.nav.students, href: "/teacher/students", icon: <Users size={20} /> },
             { label: t.nav.tuition, href: "/teacher/tuition", icon: <Banknote size={20} /> },
           ],
         },
@@ -50,7 +53,7 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
           ],
         },
         {
-          title: t.nav.groupManage,
+          title: t.nav.groupAssign,
           items: [
             {
               label: t.nav.questionBank,
@@ -61,8 +64,13 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
             {
               label: t.nav.questionSets,
               href: "/teacher/sets",
-              tab: t.nav.questionSets,
               icon: <ClipboardList size={20} />,
+            },
+            {
+              label: t.nav.grading,
+              href: "/teacher/grading",
+              tab: t.nav.tabGrading,
+              icon: <PenLine size={20} />,
             },
           ],
         },

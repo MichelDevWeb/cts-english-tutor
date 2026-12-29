@@ -1,7 +1,8 @@
 import { addDays, daysBetween, formatDay, isoWeekday, timeRange, vietnamToday } from "@cts/shared";
 import { PageHeader } from "@/components/page-header";
 import { PeriodNav } from "@/components/period-nav";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, Card, CountTile, EmptyState } from "@/components/ui";
+import { WeekStrip } from "@/components/week-strip";
 import { t } from "@/lib/i18n";
 import { serverApi } from "@/lib/session";
 import { weekFromParam } from "@/lib/week";
@@ -31,19 +32,23 @@ export default async function StudentSchedule({
             {upcoming.map((e) => {
               const days = daysBetween(today, e.date);
               return (
-                <li key={e.id} className="rounded-card bg-accent-soft p-5 text-accent-dark">
-                  <p className="font-extrabold wrap-break-word">{e.title}</p>
-                  <p>
-                    {formatDay(e.date)} ·{" "}
-                    {days === 0
-                      ? t.schedule.examToday
-                      : t.schedule.daysLeft.replace("{n}", String(days))}
-                  </p>
-                  {e.focus && (
-                    <p className="whitespace-pre-line wrap-break-word text-ink">
-                      {t.schedule.examFocus}: {e.focus}
+                <li
+                  key={e.id}
+                  className="flex gap-4 rounded-card border border-b-4 border-accent-edge bg-accent-soft p-4 [&>span]:bg-white"
+                >
+                  <CountTile value={days} unit={t.teacher.days} />
+                  <div className="min-w-0">
+                    <p className="font-extrabold wrap-break-word">{e.title}</p>
+                    <p className="text-accent-dark">
+                      {formatDay(e.date)}
+                      {days === 0 && ` · ${t.schedule.examToday}`}
                     </p>
-                  )}
+                    {e.focus && (
+                      <p className="whitespace-pre-line wrap-break-word">
+                        {t.schedule.examFocus}: {e.focus}
+                      </p>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -57,10 +62,15 @@ export default async function StudentSchedule({
           next={{ href: href(addDays(monday, 7)), label: t.schedule.nextWeek }}
         />
         <Card play>
+          <WeekStrip
+            monday={monday}
+            today={today}
+            marked={new Set(sessions.filter((s) => !s.cancelled).map((s) => s.date))}
+          />
           {sessions.length === 0 ? (
             <EmptyState text={t.schedule.myEmpty} />
           ) : (
-            <ul className="divide-y divide-line text-lg">
+            <ul className="mt-3 divide-y divide-line border-t border-line text-lg">
               {sessions.map((s, i) => (
                 <li key={`${s.date}:${i}`} className="space-y-1 py-4">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-extrabold">

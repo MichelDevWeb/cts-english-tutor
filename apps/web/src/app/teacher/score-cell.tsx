@@ -1,4 +1,4 @@
-import type { AttemptSummary } from "@cts/shared";
+import { formatScore, type AttemptSummary } from "@cts/shared";
 import { Badge } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
@@ -9,7 +9,7 @@ export function ScoreCell({ attempt }: { attempt: AttemptSummary | null }) {
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className="font-extrabold">{attempt.scoreTen}</span>
+      <span className="font-extrabold">{formatScore(attempt.scoreTen)}</span>
       {attempt.pending > 0 && (
         <Badge tone="accent">
           {attempt.pending} {t.results.pending}

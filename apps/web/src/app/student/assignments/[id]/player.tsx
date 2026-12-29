@@ -7,7 +7,7 @@ import {
   type AttemptView,
   type QuestionResponse,
 } from "@cts/shared";
-import { ArrowLeft, ArrowRight, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Send, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClass, Card, EmptyState, ProgressBar } from "@/components/ui";
@@ -149,7 +149,16 @@ export function Player({ assignmentId }: { assignmentId: string }) {
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-extrabold">{attempt.title}</h1>
+          <Link
+            href="/student"
+            aria-label={t.play.exit}
+            title={t.play.exit}
+            onClick={() => void flush()}
+            className="-ml-2 grid size-12 shrink-0 place-items-center rounded-xl text-muted hover:bg-white"
+          >
+            <X size={26} aria-hidden />
+          </Link>
+          <h1 className="min-w-0 flex-1 text-xl font-extrabold wrap-break-word">{attempt.title}</h1>
           <span className="text-sm text-muted" aria-live="polite">
             {save === "saving"
               ? t.play.saving

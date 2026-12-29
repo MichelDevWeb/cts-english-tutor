@@ -15,6 +15,7 @@ import {
   vietnamToday,
   type SessionView,
   type SlotView,
+  nextSession,
 } from "./schedule";
 
 const slot = (over: Partial<SlotView> = {}): SlotView => ({
@@ -135,4 +136,22 @@ it("sums fees per student without cancelled lessons", () => {
       taughtTotal: 150_000,
     },
   ]);
+});
+
+describe("nextSession", () => {
+  it("skips lessons that ended or were cancelled, using Vietnam time", () => {
+    const lesson = (date: string, startMinute: number, cancelled = false) => ({
+      date,
+      startMinute,
+      durationMinutes: 90,
+      cancelled,
+    });
+    // 19:00 in Vietnam on 5 January.
+    const now = new Date("2027-01-05T12:00:00Z");
+    const running = lesson("2027-01-05", 1080);
+    const later = lesson("2027-01-08", 1080);
+    expect(nextSession([later, running], now)).toBe(running);
+    expect(nextSession([later, lesson("2027-01-05", 1000)], now)).toBe(later);
+    expect(nextSession([lesson("2027-01-05", 1200, true)], now)).toBeUndefined();
+  });
 });

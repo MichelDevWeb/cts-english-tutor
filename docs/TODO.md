@@ -8,12 +8,10 @@ Cập nhật lần cuối: 2026-12-29, sau T4.2.
 ## Cần chính bạn làm (cần tài khoản, thiết bị hoặc quyết định của bạn)
 
 - [ ] **Đối chiếu tên Unit với sách in.** `packages/db/seed/series/global-success.json` đang `verified: false`: tên Unit lớp 1-12 được soạn từ trí nhớ, chưa kiểm tra. Sửa file, đổi `verified: true`, rồi chạy lại seed (local: `pnpm db:seed`; D1 thật: `pnpm --filter @cts/api db:seed:remote`, seed dùng `INSERT OR IGNORE` nên tên đã có sẽ không bị ghi đè: cần thêm bước UPDATE hoặc migration dữ liệu nếu sửa tên Unit đã nạp).
-- [ ] **Đặt secret cho API trước lần deploy đầu.** `cd apps/api && npx wrangler secret put BETTER_AUTH_SECRET` (tạo bằng `openssl rand -base64 32`). Sửa `BETTER_AUTH_URL` và `TRUSTED_ORIGINS` trong `apps/api/wrangler.jsonc` theo domain thật.
+- [ ] **Đưa API lên Cloudflare:** chạy `pnpm deploy:cloud` trên máy có trình duyệt (`apps/api/scripts/deploy-cloud.ts`). Lệnh tự đăng nhập Cloudflare, tạo bucket R2 và queue, áp migration còn thiếu lên D1 thật, đặt `BETTER_AUTH_SECRET`, deploy lên `https://cts-api.<tên>.workers.dev` và tạo tài khoản thử lần đầu. Chạy lại lệnh này mỗi khi cần cập nhật. Khi có web và domain: sửa hai giá trị `--var` trong script (`BETTER_AUTH_URL`, `TRUSTED_ORIGINS`) và đặt `UPLOAD_BASE_URL`.
 - [ ] **Tạo tài khoản admin trên D1 thật.** `pnpm --filter @cts/api create-admin -- --email <email> --name "<tên>" --remote` (cần `npx wrangler login` trước). Mật khẩu chỉ được băm trên máy bạn.
 - [ ] **Đăng nhập Google** (kế hoạch có, chưa làm): tạo OAuth client trên Google Cloud Console, rồi thêm `socialProviders.google` vào `apps/api/src/auth/auth.ts` với `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` qua `wrangler secret put`.
 - [ ] **Nghiệm thu T0.5 trên thiết bị thật:** đăng nhập cùng một tài khoản trên web và Expo Go (Android thật, iOS thật hoặc giả lập). Môi trường cloud của Claude không có thiết bị; đã kiểm tra bản web của app ở khung 360x640 và đóng gói Android thành công. Cách chạy: `cd apps/api && npx wrangler dev --ip 0.0.0.0`, tạo `apps/mobile/.env` với `EXPO_PUBLIC_API_URL=http://<IP-máy-tính>:8787`, rồi `pnpm --filter @cts/mobile start` và quét QR bằng Expo Go. Nếu đăng nhập trên điện thoại bị từ chối vì origin, thêm origin mà Expo Go gửi (ví dụ `exp://<IP>:8081`) vào `TRUSTED_ORIGINS` trong `apps/api/wrangler.jsonc`.
-- [ ] **Tạo queue trước lần deploy đầu của worker:** `npx wrangler queues create cts-ai-jobs` (cần `wrangler login`). Workflow `cts-ai-job` được tạo khi `pnpm --filter @cts/worker deploy`.
-- [ ] **Tạo bucket R2 và áp migration 0004 trước lần deploy API tiếp theo** (T1.2): `npx wrangler r2 bucket create cts-english-tutor-files` và `pnpm --filter @cts/api db:migrate:remote` (cần `wrangler login`). Khi deploy: đặt `UPLOAD_BASE_URL` trong `apps/api/wrangler.jsonc` là địa chỉ công khai của API và thêm domain web vào `TRUSTED_ORIGINS`, để tệp lớn đi thẳng tới API.
 - [ ] **Giáo án CV 5512 mẫu của bạn** (nghiệm thu T1.7, và làm mẫu chuẩn cho T1.8): gửi một giáo án bạn tự soạn; thêm vào `packages/shared/src/content/fixtures.ts` và test round-trip. Hiện test dùng một giáo án mẫu do Claude viết theo đúng khung.
 - [ ] **Thông báo đẩy khi giao bài** (nghiệm thu T1.12 còn thiếu): cần Expo development build có `projectId` của EAS (`eas init`) và điện thoại thật. Cách làm: `npx expo install expo-notifications`, app gửi Expo push token lên API (bảng mới `push_tokens`), API gọi `https://exp.host/--/api/v2/push/send` sau khi giao bài.
 - [ ] **Đo nghiệm thu T1.3 bằng khóa Claude thật** (sau T1.1): CER, dấu tiếng Việt, bảng, thời gian 10 trang. `pnpm eval:ocr` chưa viết (thuộc T1.1) và tốn tiền: hỏi trước khi chạy. Nếu Claude đếm sai trang trong PDF hoặc chi phí tài liệu dài quá cao, chuyển sang tách PDF trên server (cần gói Workers Paid để tăng `limits.cpu_ms`, hoặc Containers).
@@ -25,7 +23,9 @@ Cập nhật lần cuối: 2026-12-29, sau T4.2.
 - [ ] **PDF rất lớn khi tải lên Files API (T1.3):** Worker đọc cả tệp vào bộ nhớ (giới hạn 128 MB) trước khi gửi; PDF gần 100 MB có thể vượt. Cách làm: gửi multipart dạng stream, hoặc hạ `MAX_PDF_BYTES`.
 - [ ] **`has_text_layer` và ảnh trang (T1.3, bước 2):** chưa kiểm tra PDF có lớp chữ (Claude tự đọc lớp chữ khi nhận PDF) và chưa lưu ảnh từng trang để hiện cạnh chữ ở màn hình soát T1.5; T1.5 có thể hiện trang PDF bằng trình xem PDF của trình duyệt.
 
-- [ ] **Deploy API và web lên Cloudflare** (`pnpm --filter @cts/api deploy`, `pnpm --filter @cts/web deploy`). Chưa deploy vì chưa có secret và chưa chọn domain.
+- [ ] **Deploy web lên Cloudflare** (`pnpm --filter @cts/web deploy`), sau khi API đã chạy ở đó; đặt `API_URL` và thêm địa chỉ web vào `TRUSTED_ORIGINS` của API.
+- [ ] **Đo CPU khi đăng nhập trên gói Free** (giới hạn 10 ms mỗi request): PBKDF2 mới chỉ chạy trên máy, xem log Worker sau lần deploy đầu.
+- [ ] **Xoá tài khoản thử `...@cts.test` và `hocsinh.*` trên D1 thật** trước khi có học sinh thật.
 - [ ] **Xoá các nhánh đã merge trên GitHub** (`t0.2-database`, `cloudflare-target`, `t0.3-curriculum-seed`, `d1-remote-db`, `t0.4-auth`, ...). Phiên cloud không có quyền xoá nhánh.
 - [ ] **Rate limit đăng nhập dùng chung giữa các isolate.** Better Auth đang giới hạn tần suất trong bộ nhớ, mỗi isolate Workers một bộ đếm riêng. Khi có người dùng thật: chuyển sang lưu ở D1 (`rateLimit.storage: "database"`) hoặc Cloudflare Rate Limiting.
 - [ ] **Đổi mật khẩu học sinh / đặt lại mật khẩu.** Giáo viên chưa có route đặt lại mật khẩu cho học sinh của mình; học sinh không có email nên không dùng được "quên mật khẩu".
@@ -51,7 +51,6 @@ Cập nhật lần cuối: 2026-12-29, sau T4.2.
 - [ ] **Làm lại bài:** chưa có, mỗi bài giao một lượt (giáo viên chấm câu viết và nói đã có ở T1.14).
 - [ ] **Soạn câu hỏi bằng tay trên web:** API `POST /api/questions` đã có, chưa có form cho 11 dạng. Câu hỏi sẽ đến chủ yếu từ T1.9 và trình duyệt T1.10; lúc này dùng `pnpm --filter @cts/api seed-sample-questions -- --email <giáo viên>`.
 - [ ] **Lưu thông tin chuyển khoản vào tài khoản giáo viên** (T4.2 chỉ lưu trên trình duyệt): cần khi gia sư dùng nhiều máy. Có thể thêm mã VietQR lên phiếu báo.
-- [ ] **Áp migration 0005 đến 0008 lên D1 thật** trước lần deploy API tiếp theo: `pnpm --filter @cts/api db:migrate:remote`.
 
 ## Để sau (bạn đã chọn hoãn)
 

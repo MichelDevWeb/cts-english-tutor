@@ -42,6 +42,7 @@ Workspace packages export TypeScript source directly (no build step); Next.js li
 - pnpm --filter @cts/web preview / deploy OpenNext build for Cloudflare Workers
 - pnpm --filter @cts/mobile start (set EXPO_PUBLIC_API_URL in apps/mobile/.env to your LAN IP for a real phone)
 - Test APK for a real phone: GitHub Actions workflow "Android test APK" (EXPO_PUBLIC_TEST_BUILD=1: the API address is typed on the sign-in screen, plain http allowed). `pnpm phone-test` prepares the local database, test accounts and exercises, runs the API on the Wi-Fi network and prints what to type on the phone
+- `pnpm deploy:cloud` puts the API on Cloudflare (sign-in, R2, queue, remote migrations, secret, deploy, first test accounts); run it on the owner's machine, only when the owner asks. Do not use a plain `wrangler deploy` for the API: its vars are the local ones
 - Web proxies /api/* to the API (next.config.ts rewrites, API_URL), so cookies are first-party; mobile calls the API directly with the Better Auth Expo client
 - API client and UI text shared by web and mobile: packages/shared/src/api-client.ts, packages/shared/src/i18n
 - pnpm test Vitest, all packages

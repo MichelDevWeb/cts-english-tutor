@@ -123,7 +123,7 @@ Thêm loại job mới: thêm vào `AI_JOB_TYPES` (cần migration), viết prom
 | Tài nguyên        | Tên                                                                      | Trạng thái                                                              |
 | ----------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | D1                | `cts-english-tutor-db` (id `96c60864-3360-4203-8e75-ba753b2888f6`, APAC) | Đã tạo; migration 0000 đến 0003 và seed đã áp dụng; 0004 (T1.2) chưa áp |
-| Worker            | `cts-api`                                                                | Chưa deploy                                                             |
+| Worker            | `cts-api`                                                                | Chưa deploy; lệnh `pnpm deploy:cloud` đã sẵn                            |
 | Worker + Workflow | `cts-worker`, workflow `cts-ai-job`                                      | Chưa deploy                                                             |
 | Queue             | `cts-ai-jobs`                                                            | Chưa tạo                                                                |
 | R2                | `cts-english-tutor-files` (binding `FILES` của API)                      | Chưa tạo (local dùng R2 giả lập của `wrangler dev`)                     |

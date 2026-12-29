@@ -9,6 +9,7 @@ import { contentRoutes } from "./routes/content";
 import { curriculumRoutes } from "./routes/curriculum";
 import { documentRoutes, uploadRoutes } from "./routes/documents";
 import { jobRoutes } from "./routes/jobs";
+import { attemptRoutes } from "./routes/attempts";
 import { myAssignmentRoutes, questionBankRoutes } from "./routes/question-bank";
 
 /**
@@ -69,6 +70,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.route("/", uploadRoutes);
   app.route("/", questionBankRoutes);
   app.route("/", myAssignmentRoutes);
+  app.route("/", attemptRoutes);
 
   return app;
 }

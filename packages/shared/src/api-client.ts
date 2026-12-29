@@ -20,6 +20,7 @@ import type {
   QuestionStatus,
   QuestionView,
 } from "./question-bank";
+import type { AttemptView, SaveAnswersInput } from "./attempts";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -142,6 +143,24 @@ export function createApiClient(opts: ApiClientOptions) {
         input,
       ),
     myAssignments: () => request<{ assignments: MyAssignmentView[] }>("GET", "/me/assignments"),
+    /** Starts the assignment, or resumes its draft, or returns the result once submitted. */
+    startAttempt: (assignmentId: string) =>
+      request<{ attempt: AttemptView }>(
+        "POST",
+        `/me/assignments/${encodeURIComponent(assignmentId)}/attempt`,
+        {},
+      ),
+    getAttempt: (id: string) =>
+      request<{ attempt: AttemptView }>("GET", `/me/attempts/${encodeURIComponent(id)}`),
+    /** Saves a draft; 409 `already_submitted` after submitting. */
+    saveAnswers: (id: string, input: SaveAnswersInput) =>
+      request<{ saved: number }>("PUT", `/me/attempts/${encodeURIComponent(id)}/answers`, input),
+    submitAttempt: (id: string, input: SaveAnswersInput) =>
+      request<{ attempt: AttemptView }>(
+        "POST",
+        `/me/attempts/${encodeURIComponent(id)}/submit`,
+        input,
+      ),
     listUnits: (gradeLevel: number) =>
       request<{ units: UnitOption[] }>("GET", `/curriculum/units?gradeLevel=${gradeLevel}`),
     listDocuments: (query: ListDocumentsQuery = {}) =>

@@ -13,7 +13,8 @@ Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài t
 | T1.7 Schema nội dung              | Xong                       |                                                                                   | [#11](https://github.com/MichelDevWeb/cts-english-tutor/pull/11) |
 | T1.8 đến T1.11                    | Chưa bắt đầu               | T1.6; khóa Claude API                                                             |                                                                  |
 | T1.12 Ngân hàng câu hỏi, giao bài | Xong (thiếu thông báo đẩy) | Câu hỏi thật đến từ T1.9, T1.10; tạm dùng câu mẫu                                 | [#13](https://github.com/MichelDevWeb/cts-english-tutor/pull/13) |
-| T1.13 trở đi                      | Chưa bắt đầu               | Xem `PLAN.md`                                                                     |                                                                  |
+| T1.13 Trình làm bài               | Xong                       |                                                                                   | PR riêng (sau #13)                                               |
+| T1.14 trở đi                      | Chưa bắt đầu               | Xem `PLAN.md`                                                                     |                                                                  |
 
 Có thể làm trước T1.1 mà không cần dữ liệu của bạn: không còn task nào trong 1A/1B; T1.8 cần T1.6 và khóa Claude API.
 
@@ -47,3 +48,13 @@ Nghiệm thu:
 - Giao một bộ 5 câu cho 3 học sinh: chạy `pnpm dev`, nạp 11 câu mẫu (`seed-sample-questions`), giáo viên chọn câu ở `/teacher/questions`, tạo bộ, giao cho 3 em kèm hạn nộp ở `/teacher/sets/:id`. Cả 3 em thấy bài trong Hôm nay trên web (khung 360x640, không tràn ngang) và trong app (bản web của Expo, 360x640). Không có lỗi console. Test API cùng kịch bản.
 - Lọc theo lớp, Unit, dạng, mức độ, kỹ năng, trạng thái. Chỉ câu đã duyệt vào được bộ; học sinh chỉ thấy bộ có nội dung `approved`.
 - Chưa có: **thông báo đẩy** (cần Expo development build có `projectId` của EAS và điện thoại thật; ghi trong `TODO.md`).
+
+## T1.13 Trình làm bài (23/12/2026, PR #14)
+
+Nghiệm thu:
+
+- Chấm tự động đúng trên bộ test từng dạng: `packages/shared/src/grading.test.ts` (26 ca cho 9 dạng tự chấm, gồm nhiều đáp án đúng, khoảng trắng thừa, hoa thường, dấu nháy cong, dấu chấm cuối câu, điểm từng phần cho điền từ và đọc hiểu). Viết và nói chờ giáo viên chấm (T2.5, T3.2).
+- Chữ và nút cho lớp 1: đáp án cao ít nhất 64px (web) / 64dp (app), chữ 20 đến 24, mỗi màn một câu, thanh tiến độ.
+- Lưu nháp: web lưu sau 1 giây và khi ẩn tab; app lưu sau 1 giây, khi app xuống nền và khi rời màn. Vào lại thì làm tiếp đúng chỗ (chạy thử: tải lại trang, quay ra rồi vào lại trên app).
+- Chạy thật với `pnpm dev`: học sinh làm bộ đủ 11 dạng ở khung 360x640 trên web và app (bản web của Expo), nộp bài, thấy điểm 8.25 (9/11, 2 câu chờ chấm) cùng đáp án và giải thích. Không lỗi console, không tràn ngang.
+- Học sinh không nhận đáp án trước khi nộp (`toStudentQuestion`, có test). Mỗi bài giao một lượt làm; làm lại để sau.

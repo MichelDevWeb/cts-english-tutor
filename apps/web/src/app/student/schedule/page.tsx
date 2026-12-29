@@ -23,7 +23,7 @@ export default async function StudentSchedule({
 
   return (
     <>
-      <PageHeader title={t.nav.mySchedule} intro={t.schedule.myIntro} pose="wave" />
+      <PageHeader title={t.nav.mySchedule} intro={t.schedule.myIntro} />
       {upcoming.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-2xl font-extrabold">{t.schedule.examsTitle}</h2>
@@ -56,7 +56,7 @@ export default async function StudentSchedule({
           previous={{ href: href(addDays(monday, -7)), label: t.schedule.previousWeek }}
           next={{ href: href(addDays(monday, 7)), label: t.schedule.nextWeek }}
         />
-        <Card>
+        <Card play>
           {sessions.length === 0 ? (
             <EmptyState text={t.schedule.myEmpty} />
           ) : (

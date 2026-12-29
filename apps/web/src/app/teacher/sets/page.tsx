@@ -10,7 +10,7 @@ export default async function SetsPage() {
   const { sets } = await (await serverApi()).listQuestionSets();
   return (
     <>
-      <PageHeader title={t.sets.title} intro={t.sets.intro} pose="wink">
+      <PageHeader title={t.sets.title} intro={t.sets.intro}>
         <Link href="/teacher/questions" className={buttonClass()}>
           {t.nav.questionBank}
         </Link>

@@ -13,14 +13,24 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {
           title: t.nav.groupManage,
           items: [
-            { label: t.nav.adminHome, href: "/admin", icon: <ShieldCheck size={20} /> },
+            {
+              label: t.nav.adminHome,
+              href: "/admin",
+              tab: t.nav.adminHome,
+              icon: <ShieldCheck size={20} />,
+            },
             { label: t.nav.teachers, icon: <GraduationCap size={20} /> },
           ],
         },
         {
           title: t.nav.groupPrepare,
           items: [
-            { label: t.nav.teacherHome, href: "/teacher", icon: <LayoutDashboard size={20} /> },
+            {
+              label: t.nav.teacherHome,
+              href: "/teacher",
+              tab: t.nav.teacherHome,
+              icon: <LayoutDashboard size={20} />,
+            },
           ],
         },
       ]}

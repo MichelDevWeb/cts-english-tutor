@@ -11,7 +11,7 @@ export function Result({ attempt }: { attempt: AttemptView }) {
   const r = attempt.result!;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <Card className="flex flex-wrap items-center gap-5">
+      <Card play className="flex flex-wrap items-center gap-5">
         <Mascot pose={r.scoreTen >= 5 ? "cheer" : "wave"} className="size-28" />
         <div className="space-y-1">
           <p className="text-lg font-bold text-muted">
@@ -41,7 +41,7 @@ export function Result({ attempt }: { attempt: AttemptView }) {
                   : { icon: <XCircle className="text-danger" />, text: t.play.wrong };
           return (
             <li key={item.questionId}>
-              <Card className="space-y-2">
+              <Card play className="space-y-2">
                 <p className="flex items-center gap-2 text-lg font-extrabold">
                   {state.icon} {t.play.question} {i + 1}: {state.text}
                   <span className="ml-auto text-sm font-bold text-muted">

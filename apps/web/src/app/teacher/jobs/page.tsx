@@ -18,7 +18,7 @@ export default async function JobsPage() {
   const { jobs } = await (await serverApi()).listJobs();
   return (
     <>
-      <PageHeader title={t.jobs.title} intro={t.jobs.intro} pose="think">
+      <PageHeader title={t.jobs.title} intro={t.jobs.intro}>
         <a href="/teacher/jobs" className={buttonClass("secondary")}>
           <RefreshCw size={18} />
           {t.jobs.refresh}

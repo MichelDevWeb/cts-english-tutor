@@ -13,3 +13,4 @@ export * from "./results";
 export * from "./extraction";
 export * from "./schedule";
 export * from "./tuition";
+export * from "./theme";

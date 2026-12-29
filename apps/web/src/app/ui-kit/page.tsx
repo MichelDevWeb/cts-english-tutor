@@ -1,3 +1,5 @@
+import { SKILLS } from "@cts/shared";
+import { Target } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { DataTable } from "@/components/data-table";
@@ -8,15 +10,24 @@ import { ContentReview } from "@/components/templates/content-review";
 import { ExamList } from "@/components/templates/exam-list";
 import { StudentToday } from "@/components/templates/student-today";
 import { UnitPath } from "@/components/templates/unit-path";
+import { SkillBadge, SkillTile } from "@/components/skill";
+import { WeekStrip } from "@/components/week-strip";
 import {
+  Avatar,
   Badge,
   buttonClass,
   Card,
+  choiceClass,
+  ChoiceContent,
+  CountTile,
   EmptyState,
   Field,
   inputClass,
+  MoreLink,
   ProgressBar,
   ProgressRing,
+  SectionTitle,
+  StatTile,
 } from "@/components/ui";
 import { exams, review, studentToday, unitPath } from "./sample-data";
 
@@ -59,7 +70,6 @@ export default function UiKitPage() {
         <PageHeader
           title="Bài học Unit 2"
           intro="Từ vựng, ngữ pháp và luyện nghe."
-          pose="wink"
           aside={
             <Card className="flex items-center gap-4">
               <ProgressRing value={0.43} label="Tiến độ" />
@@ -88,7 +98,15 @@ export default function UiKitPage() {
               disabled
             </button>
           </div>
-          <div className="flex gap-2">
+          <div className="inline-flex gap-3 rounded-card bg-primary-dark p-4">
+            <button type="button" className={buttonClass("accent")}>
+              accent
+            </button>
+          </div>
+          <button type="button" className={buttonClass("ghost")}>
+            ghost
+          </button>
+          <div className="flex flex-wrap gap-2">
             <Badge>neutral</Badge>
             <Badge tone="primary">primary</Badge>
             <Badge tone="accent">accent</Badge>
@@ -110,6 +128,46 @@ export default function UiKitPage() {
         <Card>
           <EmptyState text="Không tải được dữ liệu." pose="sad" />
         </Card>
+      </Section>
+      <Section title="SkillTile, SkillBadge">
+        <Card className="flex flex-wrap gap-6">
+          {SKILLS.map((skill) => (
+            <div key={skill} className="flex items-center gap-3">
+              <SkillTile skill={skill} />
+              <SkillBadge skill={skill} />
+            </div>
+          ))}
+        </Card>
+      </Section>
+      <Section title="Choice">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["idle", "picked", "correct", "wrong"] as const).map((state, i) => (
+            <button key={state} type="button" className={choiceClass(state)}>
+              <ChoiceContent letter={"ABCD"[i]!} state={state}>
+                {state}
+              </ChoiceContent>
+            </button>
+          ))}
+        </div>
+      </Section>
+      <Section title="SectionTitle, StatTile, CountTile, Avatar, WeekStrip">
+        <SectionTitle title="Bài cần làm">
+          <MoreLink href="/ui-kit">Tất cả bài tập</MoreLink>
+        </SectionTitle>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatTile icon={<Target size={26} />} value="8.2" label="điểm trung bình" />
+          <Card className="flex items-center gap-3">
+            <CountTile value={9} unit="ngày" />
+            <Avatar name="Nguyễn Minh An" />
+          </Card>
+          <Card play>
+            <WeekStrip
+              monday="2027-01-04"
+              today="2027-01-05"
+              marked={new Set(["2027-01-05", "2027-01-08"])}
+            />
+          </Card>
+        </div>
       </Section>
       <Section title="StudentToday">
         <StudentToday {...studentToday} />

@@ -7,7 +7,7 @@ import {
   type StudentQuestion,
 } from "@cts/shared";
 import { RotateCcw } from "lucide-react";
-import { inputClass } from "@/components/ui";
+import { choiceClass, ChoiceContent, inputClass } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
 const LETTERS = "ABCDEF";
@@ -35,20 +35,11 @@ function Choices({
             role="radio"
             aria-checked={on}
             onClick={() => onPick(i)}
-            className={`flex min-h-16 items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3 text-left text-xl font-bold transition active:translate-y-0.5 ${
-              on
-                ? "border-primary-dark bg-primary text-white"
-                : "border-line bg-white hover:bg-primary-soft"
-            }`}
+            className={`${choiceClass(on ? "picked" : "idle")} transition active:translate-y-0.5`}
           >
-            <span
-              className={`grid size-9 shrink-0 place-items-center rounded-full text-base ${
-                on ? "bg-white text-primary-dark" : "bg-slate-100 text-muted"
-              }`}
-            >
-              {LETTERS[i]}
-            </span>
-            <span>{render ? render(o, i) : o}</span>
+            <ChoiceContent letter={LETTERS[i]!} state={on ? "picked" : "idle"}>
+              {render ? render(o, i) : o}
+            </ChoiceContent>
           </button>
         );
       })}

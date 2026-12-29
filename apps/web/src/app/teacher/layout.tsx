@@ -21,13 +21,23 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
       nav={[
         {
           items: [
-            { label: t.nav.teacherHome, href: "/teacher", icon: <LayoutDashboard size={20} /> },
+            {
+              label: t.nav.teacherHome,
+              href: "/teacher",
+              tab: t.nav.teacherHome,
+              icon: <LayoutDashboard size={20} />,
+            },
           ],
         },
         {
           title: t.nav.groupTeaching,
           items: [
-            { label: t.nav.schedule, href: "/teacher/schedule", icon: <CalendarDays size={20} /> },
+            {
+              label: t.nav.schedule,
+              href: "/teacher/schedule",
+              tab: t.nav.tabSchedule,
+              icon: <CalendarDays size={20} />,
+            },
             { label: t.nav.tuition, href: "/teacher/tuition", icon: <Banknote size={20} /> },
           ],
         },
@@ -42,8 +52,18 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
         {
           title: t.nav.groupManage,
           items: [
-            { label: t.nav.questionBank, href: "/teacher/questions", icon: <Library size={20} /> },
-            { label: t.nav.questionSets, href: "/teacher/sets", icon: <ClipboardList size={20} /> },
+            {
+              label: t.nav.questionBank,
+              href: "/teacher/questions",
+              tab: t.nav.tabQuestions,
+              icon: <Library size={20} />,
+            },
+            {
+              label: t.nav.questionSets,
+              href: "/teacher/sets",
+              tab: t.nav.questionSets,
+              icon: <ClipboardList size={20} />,
+            },
           ],
         },
       ]}

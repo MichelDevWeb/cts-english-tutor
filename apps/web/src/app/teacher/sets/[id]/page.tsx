@@ -32,7 +32,7 @@ export default async function SetPage({ params }: { params: Promise<{ id: string
   const stat = new Map(questionStats.map((q) => [q.questionId, q]));
   return (
     <>
-      <PageHeader title={set.title} intro={`${set.questionCount} ${t.sets.questions}`} pose="read">
+      <PageHeader title={set.title} intro={`${set.questionCount} ${t.sets.questions}`}>
         <ExportButtons
           setId={set.id}
           title={set.title}

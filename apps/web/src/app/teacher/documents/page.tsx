@@ -50,7 +50,7 @@ export default async function DocumentsPage({
 
   return (
     <>
-      <PageHeader title={t.documents.title} intro={t.documents.intro} pose="read" />
+      <PageHeader title={t.documents.title} intro={t.documents.intro} />
 
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold">{t.documents.uploadTitle}</h2>

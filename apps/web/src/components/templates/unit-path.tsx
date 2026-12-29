@@ -34,7 +34,7 @@ export function UnitPath({ grades, units, lessons }: UnitPathProps) {
         ))}
       </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[20rem_1fr]">
-        <Card>
+        <Card play>
           <h2 className="mb-3 text-lg font-extrabold">{t.learn.units}</h2>
           <ul className="space-y-1">
             {units.map((u) => (
@@ -59,7 +59,7 @@ export function UnitPath({ grades, units, lessons }: UnitPathProps) {
           </ul>
         </Card>
         {unit && (
-          <Card>
+          <Card play>
             <h2 className="text-lg font-extrabold">
               Unit {unit.number}: {unit.title}
             </h2>

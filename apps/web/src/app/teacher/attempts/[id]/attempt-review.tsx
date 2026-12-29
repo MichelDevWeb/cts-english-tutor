@@ -28,7 +28,6 @@ export function AttemptReview({ initial }: { initial: TeacherAttemptView }) {
             ? `${t.results.submittedAt} ${formatDateTime(attempt.submittedAt)}`
             : t.results.notSubmitted
         }
-        pose="read"
         aside={
           <Card className="flex min-w-40 flex-col items-center justify-center text-center">
             <span className="text-sm font-bold text-muted">{t.results.score}</span>

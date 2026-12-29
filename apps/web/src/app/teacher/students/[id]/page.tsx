@@ -21,7 +21,6 @@ export default async function StudentResultsPage({ params }: { params: Promise<{
       <PageHeader
         title={`${t.results.studentTitle} ${view.student.name}`}
         intro={`${t.results.average}: ${view.averageTen ?? t.results.noScore}`}
-        pose="read"
       />
       {view.assignments.length === 0 ? (
         <Card>

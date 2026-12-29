@@ -12,15 +12,22 @@ export default async function StudentLayout({ children }: { children: ReactNode 
       nav={[
         {
           items: [
-            { label: t.nav.studentHome, href: "/student", icon: <Sun size={20} /> },
+            {
+              label: t.nav.studentHome,
+              href: "/student",
+              tab: t.nav.studentHome,
+              icon: <Sun size={20} />,
+            },
             {
               label: t.nav.mySchedule,
               href: "/student/schedule",
+              tab: t.nav.mySchedule,
               icon: <CalendarDays size={20} />,
             },
             {
               label: t.nav.assignments,
               href: "/student/assignments",
+              tab: t.nav.assignments,
               icon: <ClipboardList size={20} />,
             },
             { label: t.nav.review, icon: <Layers size={20} /> },

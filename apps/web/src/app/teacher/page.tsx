@@ -15,7 +15,7 @@ export default async function TeacherHome() {
   const progress = new Map(results.students.map((r) => [r.studentId, r]));
   return (
     <>
-      <PageHeader title={`${t.teacher.welcome}, ${me?.name}`} intro={t.teacher.intro} pose="wave">
+      <PageHeader title={`${t.teacher.welcome}, ${me?.name}`} intro={t.teacher.intro}>
         <Link href="/teacher/documents" className={buttonClass()}>
           {t.teacher.openDocuments}
         </Link>

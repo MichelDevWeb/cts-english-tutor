@@ -21,7 +21,7 @@ export function ExamList({ exams }: ExamListProps) {
     <ul className="space-y-3">
       {exams.map((e) => (
         <li key={e.id}>
-          <Card className="flex flex-wrap items-center gap-4">
+          <Card play className="flex flex-wrap items-center gap-4">
             <div className="min-w-48 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-lg font-extrabold">{e.title}</h3>

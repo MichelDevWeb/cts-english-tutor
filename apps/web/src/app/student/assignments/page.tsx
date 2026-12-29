@@ -9,8 +9,8 @@ export default async function StudentAssignments() {
   const { assignments } = await (await serverApi()).myAssignments();
   return (
     <>
-      <PageHeader title={t.nav.assignments} intro={t.student.intro} pose="read" />
-      <Card>
+      <PageHeader title={t.nav.assignments} intro={t.student.intro} />
+      <Card play>
         {assignments.length === 0 ? (
           <EmptyState text={t.student.assignments} />
         ) : (

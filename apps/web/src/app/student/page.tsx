@@ -13,8 +13,8 @@ export default async function StudentHome() {
   const todo = assignments.filter((a) => a.status === "assigned" || a.status === "in_progress");
   return (
     <>
-      <PageHeader title={`${t.student.hello} ${me?.name}!`} intro={t.student.intro} pose="wave" />
-      <Card>
+      <PageHeader title={`${t.student.hello} ${me?.name}!`} intro={t.student.intro} />
+      <Card play>
         {todo.length === 0 ? (
           <EmptyState text={t.student.today} />
         ) : (

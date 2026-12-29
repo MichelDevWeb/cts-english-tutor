@@ -89,7 +89,7 @@ export function Player({ assignmentId }: { assignmentId: string }) {
 
   if (error)
     return (
-      <Card>
+      <Card play>
         <EmptyState text={error === "not_found" ? t.play.notFound : t.play.loadFailed} />
         <div className="flex justify-center gap-3">
           {error === "load" && (
@@ -163,7 +163,7 @@ export function Player({ assignmentId }: { assignmentId: string }) {
         <ProgressBar value={done / qs.length} label={`${done}/${qs.length}`} />
       </div>
 
-      <Card className="space-y-5">
+      <Card play className="space-y-5">
         <p className="text-lg font-bold text-primary-dark">
           {t.play.question} {index + 1}/{qs.length} · {instructionFor(current.question)}
         </p>

@@ -1,23 +1,24 @@
-# Hệ thống thiết kế web
+# Hệ thống thiết kế web và app
 
-Áp dụng cho `apps/web`. Xem mọi component và mẫu trang tại `http://localhost:3000/ui-kit` khi chạy `pnpm dev` (production trả 404).
+Áp dụng cho `apps/web`; app mobile dùng chung màu và nguyên tắc. Bản thiết kế chủ dự án duyệt ngày 29/12/2026: https://claude.ai/artifact/7cUwqsp9QQxjhhKk5MkuoL. Xem mọi component và mẫu trang tại `http://localhost:3000/ui-kit` khi chạy `pnpm dev` (production trả 404).
 
 ## Nguyên tắc
 
 1. Mỗi màn hình có một việc chính, một nút `primary`.
-2. Khu học sinh: ít chữ, chữ lớn, nút `lg`. Khu giáo viên: gọn, ưu tiên bảng và bộ lọc.
+2. Khu học sinh: ít chữ, chữ lớn, nút `lg`, thẻ viền đáy dày (`play`). Khu giáo viên: gọn, thẻ phẳng, ưu tiên bảng và bộ lọc.
 3. Nút, ô nhập và mục menu cao tối thiểu 48px. Chữ đạt tương phản 4.5:1.
 4. Dùng được ở 360px: trang không cuộn ngang, chỉ bảng và thanh menu được cuộn riêng.
 5. Không dùng chữ in hoa toàn bộ. Không truyền nghĩa chỉ bằng màu hay bằng hình Capy: luôn có chữ.
 
 ## Token
 
-Khai báo trong `apps/web/src/app/globals.css` (`@theme`), dùng qua class Tailwind.
+Giá trị gốc ở `packages/shared/src/theme.ts`, dùng chung với app. Web khai báo lại trong `apps/web/src/app/globals.css` (`@theme`) để dùng qua class Tailwind; `theme.test.ts` báo lỗi khi hai nơi lệch nhau.
 
 | Token                                     | Dùng cho                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------ |
 | `primary`, `primary-dark`, `primary-soft` | Nút chính, mục đang chọn, link. `primary` trùng màu của app mobile |
 | `accent`                                  | Chỉ tô mảng, icon, viền focus: quá sáng để làm chữ trên nền trắng  |
+| `accent-edge`                             | Viền của nút `accent`                                              |
 | `accent-dark` trên `accent-soft`          | Nhãn cần chú ý, đang xử lý                                         |
 | `danger` trên `danger-soft`               | Lỗi                                                                |
 | `ink`, `muted`                            | Chữ chính, chữ phụ                                                 |
@@ -30,18 +31,23 @@ Font: Nunito (`next/font`, có tiếng Việt). Icon: `lucide-react`, cỡ 16 đ
 
 Trong `apps/web/src/components/`. Dùng lại trước khi viết class mới.
 
-| Component                         | Khi dùng                                                                         |
-| --------------------------------- | -------------------------------------------------------------------------------- |
-| `AppShell`                        | Khung có header và menu; nhận `nav` theo nhóm. Mục không có `href` hiện "Sắp có" |
-| `PageHeader`                      | Đầu mỗi trang: tiêu đề, một câu giới thiệu, một hành động, Capy                  |
-| `Card`, `DataTable`, `EmptyState` | Khối nội dung, bảng, danh sách trống                                             |
-| `Badge`                           | Trạng thái; mỗi trang giữ bảng `TONE` từ trạng thái sang màu                     |
-| `Field`, `inputClass`             | Nhãn và ô nhập                                                                   |
-| `buttonClass(variant, size)`      | Class cho cả `<button>` lẫn `<Link>`                                             |
-| `ProgressBar`, `ProgressRing`     | Tiến độ, `value` từ 0 đến 1, bắt buộc có `label`                                 |
+| Component                                            | Khi dùng                                                                                                                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`                                           | Khung có menu theo nhóm. Từ `lg`: menu bên trái, thu gọn được (nhớ bằng cookie). Nhỏ hơn: thanh menu dưới gồm các mục có `tab`, còn lại nằm trong "Thêm". Mục không có `href` hiện "Sắp có" |
+| `PageHeader`                                         | Đầu mỗi trang: tiêu đề, một câu giới thiệu, hành động chính bên phải                                                                                                                        |
+| `SectionTitle`, `MoreLink`                           | Tiêu đề khối và link "xem tất cả"                                                                                                                                                           |
+| `Card`, `cardClass(play)`, `DataTable`, `EmptyState` | Khối nội dung, bảng, danh sách trống. `play`: viền đáy dày, chỉ dùng trong khu học sinh                                                                                                     |
+| `Badge`                                              | Trạng thái; mỗi trang giữ bảng `TONE` từ trạng thái sang màu                                                                                                                                |
+| `SkillTile`, `SkillBadge`                            | Icon và màu của kỹ năng (`skillColors`). Luôn có chữ đi kèm                                                                                                                                 |
+| `Field`, `inputClass`                                | Nhãn và ô nhập                                                                                                                                                                              |
+| `buttonClass(variant, size)`                         | Class cho cả `<button>` lẫn `<Link>`. `accent` chỉ dùng trên nền teal                                                                                                                       |
+| `choiceClass`, `ChoiceContent`                       | Ô trả lời: chưa chọn, đang chọn, đúng, sai (đúng và sai luôn có dấu)                                                                                                                        |
+| `StatTile`, `CountTile`, `Avatar`                    | Một con số, số ngày còn lại, chữ viết tắt tên                                                                                                                                               |
+| `WeekStrip`                                          | Bảy ngày trong tuần, chấm dưới ngày có buổi học                                                                                                                                             |
+| `ProgressBar`, `ProgressRing`                        | Tiến độ, `value` từ 0 đến 1, bắt buộc có `label`                                                                                                                                            |
 
 ```tsx
-<PageHeader title={t.documents.title} intro={t.documents.intro} pose="read">
+<PageHeader title={t.documents.title} intro={t.documents.intro}>
   <Link href="/teacher/documents" className={buttonClass()}>
     {t.teacher.openDocuments}
   </Link>

@@ -17,7 +17,7 @@ export function StudentToday({ tasks, streak, leaderboard }: StudentTodayProps) 
   const weekdays = t.learn.weekdays.split(" ");
   return (
     <div className="grid items-start gap-5 text-lg lg:grid-cols-[1fr_20rem]">
-      <Card>
+      <Card play>
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-2xl font-extrabold">{t.learn.tasks}</h2>
           <ProgressRing value={tasks.length ? done / tasks.length : 0} label={t.learn.tasks} />
@@ -49,7 +49,7 @@ export function StudentToday({ tasks, streak, leaderboard }: StudentTodayProps) 
         )}
       </Card>
       <div className="space-y-5">
-        <Card>
+        <Card play>
           <div className="flex items-center gap-3">
             <Flame size={44} className="fill-accent text-accent" aria-hidden />
             <p>
@@ -71,7 +71,7 @@ export function StudentToday({ tasks, streak, leaderboard }: StudentTodayProps) 
             ))}
           </ol>
         </Card>
-        <Card>
+        <Card play>
           <h2 className="text-xl font-extrabold">{t.learn.leaderboard}</h2>
           <ol className="mt-2">
             {leaderboard.map((p, i) => (

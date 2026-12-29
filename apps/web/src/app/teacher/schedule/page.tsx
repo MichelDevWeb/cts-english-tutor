@@ -21,7 +21,7 @@ export default async function SchedulePage({
   ]);
   return (
     <>
-      <PageHeader title={t.schedule.title} intro={t.schedule.intro} pose="read" />
+      <PageHeader title={t.schedule.title} intro={t.schedule.intro} />
       {students.length === 0 ? (
         <Card>
           <EmptyState text={t.schedule.noStudents} />

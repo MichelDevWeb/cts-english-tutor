@@ -118,10 +118,7 @@ export function UploadForm({ defaultGrade }: { defaultGrade: number }) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="space-y-5 rounded-card border border-b-4 border-line bg-white p-5"
-    >
+    <form onSubmit={onSubmit} className="space-y-5 rounded-card border border-line bg-white p-5">
       <Field label={t.documents.files}>
         <input
           key={inputKey}

@@ -25,7 +25,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     .join(" · ");
   return (
     <>
-      <PageHeader title={document.title} intro={meta} pose="read">
+      <PageHeader title={document.title} intro={meta}>
         <a
           href={`/api/documents/${document.id}/files/0`}
           target="_blank"

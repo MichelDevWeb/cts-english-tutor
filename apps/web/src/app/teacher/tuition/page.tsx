@@ -55,7 +55,7 @@ export default async function TuitionPage({
 
   return (
     <>
-      <PageHeader title={t.tuition.title} intro={t.tuition.intro} pose="wink" />
+      <PageHeader title={t.tuition.title} intro={t.tuition.intro} />
       <section className="space-y-4">
         <PeriodNav
           label={`${t.tuition.month} ${formatMonth(month)}`}

@@ -29,7 +29,7 @@ export default async function QuestionsPage({
 
   return (
     <>
-      <PageHeader title={t.bank.title} intro={t.bank.intro} pose="think" />
+      <PageHeader title={t.bank.title} intro={t.bank.intro} />
       <form method="get" className="flex flex-wrap items-center gap-3">
         <select
           name="gradeLevel"

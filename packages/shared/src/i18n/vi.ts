@@ -354,6 +354,8 @@ export const vi = {
     good: "Khá lắm!",
     keepTrying: "Cố lên, xem lại phần sai nhé!",
     correctCount: "câu đúng",
+    reviewWrong: "Xem lại {n} câu chưa đúng",
+    allSolutions: "Lời giải cả bài",
     exit: "Thoát, bài được lưu lại",
     correct: "Đúng rồi!",
     wrong: "Chưa đúng",

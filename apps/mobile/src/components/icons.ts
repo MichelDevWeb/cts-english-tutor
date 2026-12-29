@@ -1,0 +1,26 @@
+/** One import per icon: the package index would put all of its icons into the app. */
+export { default as ArrowLeft } from "lucide-react-native/icons/arrow-left";
+export { default as ArrowRight } from "lucide-react-native/icons/arrow-right";
+export { default as AudioLines } from "lucide-react-native/icons/audio-lines";
+export { default as BookOpen } from "lucide-react-native/icons/book-open";
+export { default as CalendarDays } from "lucide-react-native/icons/calendar-days";
+export { default as ChevronRight } from "lucide-react-native/icons/chevron-right";
+export { default as CircleCheck } from "lucide-react-native/icons/circle-check";
+export { default as CircleX } from "lucide-react-native/icons/circle-x";
+export { default as ClipboardList } from "lucide-react-native/icons/clipboard-list";
+export { default as Clock } from "lucide-react-native/icons/clock";
+export { default as FileText } from "lucide-react-native/icons/file-text";
+export { default as GraduationCap } from "lucide-react-native/icons/graduation-cap";
+export { default as Headphones } from "lucide-react-native/icons/headphones";
+export { default as Layers } from "lucide-react-native/icons/layers";
+export { default as LogOut } from "lucide-react-native/icons/log-out";
+export { default as Mic } from "lucide-react-native/icons/mic";
+export { default as PenLine } from "lucide-react-native/icons/pen-line";
+export { default as Play } from "lucide-react-native/icons/play";
+export { default as RotateCcw } from "lucide-react-native/icons/rotate-ccw";
+export { default as Send } from "lucide-react-native/icons/send";
+export { default as SpellCheck } from "lucide-react-native/icons/spell-check";
+export { default as Sun } from "lucide-react-native/icons/sun";
+export { default as UserRound } from "lucide-react-native/icons/user-round";
+export { default as X } from "lucide-react-native/icons/x";
+export type { LucideIcon } from "lucide-react-native";

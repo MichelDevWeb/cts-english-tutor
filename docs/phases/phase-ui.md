@@ -12,7 +12,7 @@ Việc xen giữa giai đoạn 1 theo yêu cầu của chủ dự án: bộ giao
 | UI-4  | 4 mẫu trang với dữ liệu giả, trang `/ui-kit`                                                                      | Xong             |
 | UI-5  | Bộ element theo bản thiết kế duyệt 29/12/2026: màu dùng chung web và app, icon kỹ năng, ô trả lời, khung menu mới | Xong             |
 | UI-6  | Áp vào web: Tổng quan, ngân hàng câu hỏi, khu học sinh                                                            | Xong             |
-| UI-7  | Áp vào app: font Nunito, icon, Capy, các màn hình                                                                 | Chưa bắt đầu     |
+| UI-7  | Áp vào app: font Nunito, icon, Capy, các màn hình                                                                 | Xong             |
 
 ## Nghiệm thu (16/12/2026)
 
@@ -22,8 +22,6 @@ Việc xen giữa giai đoạn 1 theo yêu cầu của chủ dự án: bộ giao
 - Focus bàn phím thấy rõ. Các cặp màu chữ và nền chính đạt từ 5.3:1.
 - Bản build production: `/ui-kit` trả 404.
 - Test mới: chọn mục menu đang mở (`nav-active.test.ts`).
-
-Còn thiếu (ghi trong `TODO.md`): giao diện, logo và icon của app mobile.
 
 ## UI-5 (29/12/2026)
 
@@ -35,3 +33,11 @@ Còn thiếu (ghi trong `TODO.md`): giao diện, logo và icon của app mobile.
 - Học sinh: Hôm nay mở đầu bằng bài đang làm dở (hoặc bài gần hạn nhất); Bài tập chia "Cần làm" và "Đã nộp"; bài còn câu chờ thầy cô chấm thì chưa hiện điểm trong danh sách và chưa tính vào điểm trung bình của em.
 - Ô tìm kiếm chung và chuông thông báo trong bản thiết kế chưa làm vì chưa có tính năng phía sau (ghi trong `TODO.md`).
 - Đã kiểm tra bằng Chrome với dữ liệu mẫu ở 1360 px và 360 px: không tràn ngang, không lỗi console.
+
+## UI-7 (29/12/2026)
+
+- App dùng chung màu, icon kỹ năng và Capy với web; font Nunito; hết emoji. Logo, icon app và favicon mới.
+- Hôm nay có bài đang làm dở, bài cần làm, buổi học và kỳ thi sắp tới; Bài tập chia "Cần làm" và "Đã nộp"; Làm bài có nút thoát (bài được lưu nháp); Kết quả hiện các câu chưa đúng trước, lời giải cả bài mở khi bấm; Lịch học có dải tuần.
+- Mất mạng ở Hôm nay hay Bài tập: hiện thông báo và nút thử lại, trước đây hiện như không có bài.
+- Đã kiểm tra trên Expo web ở 360 x 640 (đăng nhập, làm, nộp, xem kết quả, mất mạng) và đóng gói được bundle Android. Chưa chạy trên điện thoại thật.
+- "Nghe rồi chọn hình" cho lớp 1 đến 5 trong bản thiết kế cần dạng câu hỏi mới, chưa làm (ghi trong `TODO.md`).

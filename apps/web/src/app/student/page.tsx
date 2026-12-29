@@ -7,6 +7,7 @@ import {
   isoWeekday,
   mondayOf,
   nextSession,
+  splitAssignments,
   timeRange,
   vietnamToday,
 } from "@cts/shared";
@@ -33,12 +34,7 @@ export default async function StudentHome() {
     // Two weeks, so the next lesson shows on a Sunday too.
     serverApi().then((api) => api.mySchedule({ from: monday, to: addDays(monday, 13) })),
   ]);
-  const todo = assignments.filter((a) => a.status === "assigned" || a.status === "in_progress");
-  // The draft first, else the one due soonest.
-  const first =
-    todo.find((a) => a.status === "in_progress") ??
-    [...todo].sort((a, b) => (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999"))[0];
-  const rest = todo.filter((a) => a !== first);
+  const { first, rest, done } = splitAssignments(assignments);
   // Work that waits for the teacher has no final score yet.
   const average = averageTen(
     assignments.flatMap((a) => (a.status === "graded" ? (a.scoreTen ?? []) : [])),
@@ -105,7 +101,7 @@ export default async function StudentHome() {
             <div className="grid grid-cols-2 gap-3">
               <StatTile
                 icon={<ClipboardCheck size={26} />}
-                value={`${assignments.length - todo.length}/${assignments.length}`}
+                value={`${done.length}/${assignments.length}`}
                 label={t.student.submittedStat}
               />
               <StatTile

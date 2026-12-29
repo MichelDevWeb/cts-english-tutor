@@ -40,7 +40,7 @@ Cập nhật lần cuối: 2026-12-29, sau T4.2.
 - [ ] **Nút tạo job mẫu trên web:** trang `/teacher/jobs` đã liệt kê job (T1.2), chưa có nút tạo job mẫu; không cần cho người dùng, chỉ tiện khi thử.
 - [ ] **Tìm kiếm chung và thông báo:** có trong bản thiết kế 29/12/2026 nhưng cần API riêng, chờ chủ dự án chọn thời điểm.
 - [ ] **Bài "nghe rồi chọn hình" cho lớp 1 đến 5:** cần dạng câu hỏi mới, hình và âm thanh; có trong bản thiết kế 29/12/2026.
-- [ ] **Giao diện mobile theo bộ mới:** đưa font, logo, icon app và linh vật Capy (`docs/DESIGN.md`) sang `apps/mobile`. SVG của Capy cần `react-native-svg`.
+- [ ] **Xem app trên điện thoại thật:** giao diện mới (UI-7) mới kiểm tra trên Expo web; cần xem font, icon app, bàn phím và vùng an toàn trên một máy Android nhỏ.
 - [ ] **Xoá tài liệu** (T1.2 chưa làm): route `DELETE /api/documents/:id` xoá dòng `source_documents` (trang, đoạn xoá theo cascade) và các tệp trong R2 dưới `storageKey`. Cần trước khi giáo viên dùng thật, vì tài liệu trùng chặn tải lại.
 - [ ] **Dọn tệp tải lên dở:** tệp đã `PUT` mà không gọi `POST /api/documents` nằm lại trong R2 dưới `documents/<chủ>/<id>/` mà không có dòng trong D1. Thêm cron (Worker Cron Trigger) liệt kê tiền tố, xoá thư mục cũ hơn 1 ngày không có tài liệu.
 - [ ] **Tìm tài liệu không phân biệt hoa thường có dấu:** `lower()` của SQLite chỉ gộp chữ ASCII ("Đề" và "đề" khác nhau). Khi cần: thêm cột `title_search` (chữ thường, bỏ dấu) ghi lúc tạo tài liệu.

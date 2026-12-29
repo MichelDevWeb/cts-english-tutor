@@ -326,6 +326,8 @@ export const en: Messages = {
     good: "Well done!",
     keepTrying: "Keep going, look at the mistakes again!",
     correctCount: "correct",
+    reviewWrong: "Look at {n} mistakes again",
+    allSolutions: "All solutions",
     exit: "Leave, your answers are saved",
     start: "Start",
     resume: "Continue",

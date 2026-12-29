@@ -54,6 +54,16 @@ Trong `apps/web/src/components/`. Dùng lại trước khi viết class mới.
 </PageHeader>
 ```
 
+## App mobile
+
+Trong `apps/mobile/src/components/`, cùng tên và cùng hình với web khi có thể.
+
+- Chữ: dùng `Text`, `TextInput` từ `text.tsx`, không lấy từ `react-native`. Android cần mỗi độ đậm một font, hai component này tự đổi `fontWeight` thành font Nunito tương ứng.
+- Icon: thêm vào `icons.ts` rồi import từ đó, để app chỉ chứa các icon đang dùng.
+- Capy: `<Mascot pose size />`. Hình lấy từ web: sửa `mascot.tsx` của web rồi chạy `pnpm --filter @cts/mobile build-mascot`.
+- Màn hình tab: `<Screen title onRefresh>` và `useLoad` (tải lại khi mở, kéo để tải lại, `LoadState` khi lỗi mạng).
+- Nút chính cao 60dp, ô trả lời cao từ 64dp.
+
 ## Mẫu trang
 
 Trong `apps/web/src/components/templates/`. Chưa nối dữ liệu thật: nhận mọi thứ qua props, dữ liệu giả chỉ nằm ở `app/ui-kit/sample-data.ts`.

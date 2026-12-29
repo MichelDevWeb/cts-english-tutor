@@ -200,3 +200,18 @@ export function answerKey(q: Question): unknown {
       return { sampleAnswer: q.sampleAnswer };
   }
 }
+
+/**
+ * A student's assignments: the one to do now (the draft, else the one due soonest), the others
+ * left to do in the same order, and the submitted ones.
+ */
+export function splitAssignments<T extends { status: AssignmentStatus; dueAt: string | null }>(
+  assignments: readonly T[],
+): { first: T | undefined; rest: T[]; done: T[] } {
+  const isDone = (a: T) => a.status === "submitted" || a.status === "graded";
+  const rank = (a: T) => (a.status === "in_progress" ? "0" : `1${a.dueAt ?? "9999"}`);
+  const [first, ...rest] = assignments
+    .filter((a) => !isDone(a))
+    .sort((a, b) => rank(a).localeCompare(rank(b)));
+  return { first, rest, done: assignments.filter(isDone) };
+}

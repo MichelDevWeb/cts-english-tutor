@@ -6,23 +6,26 @@ import {
   type QuestionResponse,
 } from "@cts/shared";
 import { router } from "expo-router";
+import { ArrowLeft, ArrowRight, Send, X } from "../icons";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   AppState,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { api } from "../../lib/api";
 import { t } from "../../lib/i18n";
-import { BigButton, colors, EmptyState } from "../ui";
+import { Text } from "../text";
+import { BigButton, colors, EmptyState, IconButton, ProgressBar } from "../ui";
 import { instructionFor, QuestionInput } from "./question-input";
 import { Result } from "./result";
+
+/** Back to where the exercise was opened; a link opened directly has nothing to go back to. */
+const exit = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
 type SaveState = "idle" | "saving" | "saved" | "failed";
 
@@ -98,15 +101,15 @@ export function Player({ assignmentId }: { assignmentId: string }) {
   if (error) {
     return (
       <View style={{ flex: 1, gap: 12 }}>
-        <EmptyState emoji="🙈" text={error === "not_found" ? t.play.notFound : t.play.loadFailed} />
+        <EmptyState pose="sad" text={error === "not_found" ? t.play.notFound : t.play.loadFailed} />
         {error === "load" && <BigButton label={t.play.retry} onPress={() => void load()} />}
-        <BigButton label={t.play.home} variant="secondary" onPress={() => router.back()} />
+        <BigButton label={t.play.home} variant="secondary" onPress={exit} />
       </View>
     );
   }
   if (!attempt)
     return <ActivityIndicator size="large" color={colors.primary} style={{ flex: 1 }} />;
-  if (attempt.result) return <Result attempt={attempt} />;
+  if (attempt.result) return <Result attempt={attempt} onExit={exit} />;
 
   const qs = attempt.questions;
   const current = qs[index]!;
@@ -154,7 +157,7 @@ export function Player({ assignmentId }: { assignmentId: string }) {
         ? t.play.saved
         : save === "failed"
           ? t.play.saveFailed
-          : " ";
+          : "";
 
   return (
     <KeyboardAvoidingView
@@ -162,26 +165,25 @@ export function Player({ assignmentId }: { assignmentId: string }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={s.top}>
-        <View style={s.topRow}>
-          <Text style={s.count}>
-            {t.play.question} {index + 1}/{qs.length}
-          </Text>
-          <Text style={s.save}>{saveText}</Text>
+        <IconButton label={t.play.exit} icon={X} onPress={exit} />
+        <View style={{ flex: 1 }}>
+          <ProgressBar value={done / qs.length} />
         </View>
-        <View
-          style={s.bar}
-          accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: qs.length, now: done }}
-        >
-          <View style={[s.barFill, { width: `${(done / qs.length) * 100}%` }]} />
-        </View>
+        <Text style={s.count} accessibilityLabel={`${t.play.question} ${index + 1}/${qs.length}`}>
+          {index + 1}/{qs.length}
+        </Text>
+      </View>
+      <View style={s.info}>
+        <Text style={s.instruction}>{instructionFor(current.question)}</Text>
+        <Text style={s.save} accessibilityLiveRegion="polite">
+          {saveText}
+        </Text>
       </View>
       <ScrollView
         ref={scroll}
         contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={s.instruction}>{instructionFor(current.question)}</Text>
         <QuestionInput key={current.id} q={current.question} value={value} onChange={change} />
         {confirming && (
           <Text accessibilityRole="alert" style={s.warn}>
@@ -190,24 +192,23 @@ export function Player({ assignmentId }: { assignmentId: string }) {
         )}
       </ScrollView>
       <View style={s.bottom}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.play.back}
+        <IconButton
+          label={t.play.back}
+          icon={ArrowLeft}
+          size={60}
           disabled={index === 0}
           onPress={() => go(index - 1)}
-          style={[s.arrow, index === 0 && { opacity: 0.4 }]}
-        >
-          <Text style={s.arrowText}>←</Text>
-        </Pressable>
+        />
         <View style={{ flex: 1 }}>
           {last || confirming ? (
             <BigButton
               label={confirming ? t.play.submitAnyway : t.play.submit}
+              icon={Send}
               loading={submitting}
               onPress={() => void submit()}
             />
           ) : (
-            <BigButton label={`${t.play.next} →`} onPress={() => go(index + 1)} />
+            <BigButton label={t.play.next} icon={ArrowRight} onPress={() => go(index + 1)} />
           )}
         </View>
       </View>
@@ -216,32 +217,19 @@ export function Player({ assignmentId }: { assignmentId: string }) {
 }
 
 const s = StyleSheet.create({
-  top: { gap: 8, paddingBottom: 12 },
-  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  count: { fontSize: 18, fontWeight: "800", color: colors.primaryDark },
-  save: { fontSize: 14, color: colors.muted },
-  bar: { height: 12, borderRadius: 6, backgroundColor: "#E2E8F0", overflow: "hidden" },
-  barFill: { height: 12, borderRadius: 6, backgroundColor: colors.primary },
-  instruction: { fontSize: 18, fontWeight: "700", color: colors.muted },
+  top: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12 },
+  count: { fontSize: 18, fontWeight: "800", color: colors.ink },
+  info: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingBottom: 12 },
+  instruction: { flex: 1, fontSize: 17, fontWeight: "700", color: colors.muted },
+  save: { flexShrink: 1, fontSize: 15, color: colors.muted, textAlign: "right" },
   warn: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#92400E",
-    backgroundColor: "#FEF3C7",
+    color: colors["accent-dark"],
+    backgroundColor: colors["accent-soft"],
     borderRadius: 14,
     padding: 14,
     overflow: "hidden",
   },
   bottom: { flexDirection: "row", gap: 12, paddingTop: 12 },
-  arrow: {
-    width: 64,
-    minHeight: 56,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  arrowText: { fontSize: 28, fontWeight: "800", color: colors.primary },
 });

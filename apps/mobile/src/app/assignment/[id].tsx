@@ -7,8 +7,8 @@ export default function AssignmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <SafeAreaView
-      edges={["bottom", "left", "right"]}
-      style={{ flex: 1, backgroundColor: colors.bg, padding: 16 }}
+      edges={["top", "bottom", "left", "right"]}
+      style={{ flex: 1, backgroundColor: colors.canvas, padding: 16 }}
     >
       <Player assignmentId={id} />
     </SafeAreaView>

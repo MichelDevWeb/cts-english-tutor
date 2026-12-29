@@ -197,6 +197,15 @@ export const en: Messages = {
     saveFailed: "Could not save the score, try again.",
     submittedAt: "Submitted",
   },
+  export: {
+    word: "Download Word",
+    print: "Print / save PDF",
+    preparing: "Preparing...",
+    failed: "Could not create the file. Try again.",
+    printNow: "Print",
+    back: "Back",
+    printHint: 'Choose A4. For a PDF, pick "Save as PDF" in the print dialog.',
+  },
   learn: {
     due: "Due",
     questionsCount: "questions",

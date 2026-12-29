@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { serverApi } from "@/lib/session";
 import { ScoreCell } from "../../score-cell";
 import { AssignForm } from "./assign-form";
+import { ExportButtons } from "./export-buttons";
 
 const TONE: Record<AssignmentStatus, Tone> = {
   assigned: "neutral",
@@ -31,11 +32,13 @@ export default async function SetPage({ params }: { params: Promise<{ id: string
   const stat = new Map(questionStats.map((q) => [q.questionId, q]));
   return (
     <>
-      <PageHeader
-        title={set.title}
-        intro={`${set.questionCount} ${t.sets.questions}`}
-        pose="read"
-      />
+      <PageHeader title={set.title} intro={`${set.questionCount} ${t.sets.questions}`} pose="read">
+        <ExportButtons
+          setId={set.id}
+          title={set.title}
+          questions={questions.map((q) => q.question)}
+        />
+      </PageHeader>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold">{t.sets.assign}</h2>
         <AssignForm

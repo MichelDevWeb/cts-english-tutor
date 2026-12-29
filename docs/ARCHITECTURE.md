@@ -1,6 +1,6 @@
 # Kiến trúc hiện tại
 
-Những gì đã xây và đang chạy, tính đến T1.14 (24/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
+Những gì đã xây và đang chạy, tính đến T1.11 (24/12/2026). Kiến trúc dự kiến cho các giai đoạn sau nằm trong `PLAN.md`.
 
 ## Thành phần
 
@@ -117,3 +117,8 @@ Secret: `BETTER_AUTH_SECRET` (api), `ANTHROPIC_API_KEY` (worker). Biến: `BETTE
 ## Chạy local
 
 `pnpm dev` chạy web (cổng 3000) và một `wrangler dev` chứa cả API lẫn worker (cổng 8787), để queue và D1 local dùng chung. Không có khóa Claude thật thì chạy `node apps/worker/scripts/mock-claude.mjs` và đặt `ANTHROPIC_BASE_URL=http://localhost:9999` trong `apps/worker/.dev.vars`.
+
+## Xuất Word và PDF (T1.11)
+
+- `apps/web/src/lib/export`: dùng thư viện `docx`, chạy trong trình duyệt (`import()` khi bấm nút) để không tốn CPU của Worker (gói miễn phí giới hạn 10 ms mỗi request). `common.ts` chứa thiết lập trang, `worksheet.ts` là phiếu bài tập, `lesson-plan.ts` là giáo án CV 5512 và gia sư, `worksheet-text.ts` chứa phần chữ dùng chung với trang in.
+- `/print/sets/:id` (ngoài khung app): bản in A4 với `@page`, để lưu PDF bằng hộp thoại in.

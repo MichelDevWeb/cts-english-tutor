@@ -11,7 +11,8 @@ Mục tiêu: giáo viên tải tài liệu, soát OCR, sinh giáo án và bài t
 | T1.5 Màn hình soát OCR            | Chưa bắt đầu               | T1.3                                                                              |                                                                  |
 | T1.6 Phân tích và chia đoạn       | Chưa bắt đầu               | T1.5; Vectorize                                                                   |                                                                  |
 | T1.7 Schema nội dung              | Xong                       |                                                                                   | [#11](https://github.com/MichelDevWeb/cts-english-tutor/pull/11) |
-| T1.8 đến T1.11                    | Chưa bắt đầu               | T1.6; khóa Claude API                                                             |                                                                  |
+| T1.8 đến T1.10                    | Chưa bắt đầu               | T1.6; khóa Claude API                                                             |                                                                  |
+| T1.11 Xuất Word và PDF            | Xong một phần              | Nút xuất giáo án cần trình soạn T1.10                                             | PR riêng (sau #15)                                               |
 | T1.12 Ngân hàng câu hỏi, giao bài | Xong (thiếu thông báo đẩy) | Câu hỏi thật đến từ T1.9, T1.10; tạm dùng câu mẫu                                 | [#13](https://github.com/MichelDevWeb/cts-english-tutor/pull/13) |
 | T1.13 Trình làm bài               | Xong                       |                                                                                   | PR riêng (sau #13)                                               |
 | T1.14 Kết quả và tiến độ          | Xong                       |                                                                                   | PR riêng (sau #14)                                               |
@@ -68,3 +69,12 @@ Nghiệm thu:
 - Học sinh xem điểm và giải thích ngay sau khi nộp (T1.13); điểm hiện trong danh sách bài trên web và app.
 - Giáo viên xem bảng điểm theo bài (`/teacher/sets/:id`: điểm từng em, tỉ lệ đúng từng câu) và theo học sinh (Tổng quan: số bài giao, đã nộp, điểm trung bình; `/teacher/students/:id`).
 - Giáo viên mở bài làm (`/teacher/attempts/:id`), chấm câu viết và nói, sửa hoặc bỏ điểm tự chấm; tổng điểm và trạng thái bài (`submitted` hoặc `graded`) cập nhật theo. Câu viết hoặc nói để trống được 0 ngay, không chờ chấm.
+
+## T1.11 Xuất Word và PDF (24/12/2026, PR #16)
+
+Nghiệm thu:
+
+- Phiếu bài tập ra .docx: nút "Tải Word" ở `/teacher/sets/:id`. File được tạo ngay trong trình duyệt nên không tốn CPU của Worker. Khổ A4, Times New Roman 13, lề trái 3 cm, các lề còn lại 2 cm. Câu hỏi chia nhóm "Exercise n" theo dạng. Đáp án và giải thích nằm ở trang riêng.
+- Giáo án CV 5512 và giáo án gia sư ra .docx (`apps/web/src/lib/export/lesson-plan.ts`). Có đủ mục I, II, III, mỗi hoạt động có a), b), c), d). Phần d) là bảng 2 cột "Hoạt động của giáo viên và học sinh" / "Sản phẩm dự kiến", và dòng của bảng không bị cắt qua trang. Chưa có nút xuất vì chưa có giáo án trong DB; nút sẽ đặt ở trình soạn T1.10.
+- PDF: trang in `/print/sets/:id` dùng khổ A4, giáo viên chọn "Lưu dưới dạng PDF" trong hộp thoại in.
+- Kiểm tra: `apps/web/src/lib/export/export.test.ts` có 6 test (khổ giấy, font, thứ tự mục CV 5512, số bảng, đáp án không lộ trước trang đáp án). Đã mở các file .docx bằng LibreOffice và chuyển sang PDF: khổ A4, bảng không vỡ (phiếu 3 trang, giáo án mẫu 4 trang). Tải file từ trang web chạy `pnpm dev` cũng ra 3 trang A4. Chưa thử mở bằng Microsoft Word và Google Docs.

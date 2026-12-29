@@ -4,10 +4,13 @@ import {
   createAssignmentsSchema,
   createQuestionSchema,
   createQuestionSetSchema,
+  isAnswered,
   isVisibleToStudents,
   listQuestionsQuerySchema,
+  mainSkill,
   questionSchema,
   questionSummary,
+  responseSchema,
   updateQuestionStatusSchema,
   type AssignmentView,
   type MyAssignmentView,
@@ -16,7 +19,7 @@ import {
   type QuestionStat,
   type QuestionView,
 } from "@cts/shared";
-import { and, asc, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
@@ -396,23 +399,40 @@ export const myAssignmentRoutes = new Hono<AppEnv>().get(
       .where(and(eq(assignments.studentId, c.var.user.id), eq(contentItems.status, "approved")))
       .orderBy(desc(assignments.createdAt))
       .limit(60);
-    const counts = rows.length
-      ? await deps.db
-          .select({ setId: questionSetItems.setId, n: count() })
-          .from(questionSetItems)
-          .where(inArray(questionSetItems.setId, [...new Set(rows.map((r) => r.a.setId))]))
-          .groupBy(questionSetItems.setId)
-      : [];
-    const n = new Map(counts.map((r) => [r.setId, r.n]));
-    const latest = await latestAttempts(deps, eq(attempts.studentId, c.var.user.id));
-    const out: MyAssignmentView[] = rows.map(({ a, title }) => ({
-      id: a.id,
-      title,
-      questionCount: n.get(a.setId) ?? 0,
-      dueAt: a.dueAt?.toISOString() ?? null,
-      status: a.status,
-      scoreTen: latest.get(a.id)?.scoreTen ?? null,
-    }));
+    const [counts, latest, drafts] = await Promise.all([
+      rows.length
+        ? deps.db
+            .select({ setId: questionSetItems.setId, skill: questions.skill, n: count() })
+            .from(questionSetItems)
+            .innerJoin(questions, eq(questionSetItems.questionId, questions.id))
+            .where(inArray(questionSetItems.setId, [...new Set(rows.map((r) => r.a.setId))]))
+            .groupBy(questionSetItems.setId, questions.skill)
+        : [],
+      latestAttempts(deps, eq(attempts.studentId, c.var.user.id)),
+      deps.db
+        .select({ attemptId: answers.attemptId, response: answers.response })
+        .from(answers)
+        .innerJoin(attempts, eq(answers.attemptId, attempts.id))
+        .where(and(eq(attempts.studentId, c.var.user.id), isNull(attempts.submittedAt))),
+    ]);
+    const out: MyAssignmentView[] = rows.map(({ a, title }) => {
+      const skills = counts.filter((r) => r.setId === a.setId);
+      const attempt = latest.get(a.id);
+      return {
+        id: a.id,
+        title,
+        questionCount: skills.reduce((n, r) => n + r.n, 0),
+        dueAt: a.dueAt?.toISOString() ?? null,
+        status: a.status,
+        skill: mainSkill(skills) ?? "grammar",
+        answered: drafts.filter((d) => {
+          if (d.attemptId !== attempt?.id) return false;
+          const parsed = responseSchema.safeParse(d.response);
+          return parsed.success && isAnswered(parsed.data);
+        }).length,
+        scoreTen: attempt?.scoreTen ?? null,
+      };
+    });
     return c.json({ assignments: out });
   },
 );

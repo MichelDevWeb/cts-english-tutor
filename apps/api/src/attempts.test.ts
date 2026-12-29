@@ -56,6 +56,10 @@ describe("exercise player", () => {
       .from(schema.assignments)
       .where(eq(schema.assignments.id, assignmentId));
     expect(assignment!.status).toBe("in_progress");
+    const listed = await json<{ assignments: MyAssignmentView[] }>(
+      await s.call("GET", "/me/assignments", { cookie: st.cookie }),
+    );
+    expect(listed.assignments[0]).toMatchObject({ answered: 1, questionCount: 4 });
 
     // Leaving and coming back resumes the same attempt with the draft.
     const again = (await json<{ attempt: AttemptView }>(await start())).attempt;

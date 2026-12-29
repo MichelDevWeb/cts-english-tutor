@@ -1,10 +1,11 @@
 "use client";
 
-import type { QuestionView } from "@cts/shared";
+import { correctAnswerText, type QuestionView } from "@cts/shared";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { DataTable } from "@/components/data-table";
-import { Badge, buttonClass, Field, inputClass } from "@/components/ui";
+import { SkillBadge } from "@/components/skill";
+import { Badge, buttonClass, inputClass } from "@/components/ui";
 import { browserApi } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
@@ -45,37 +46,18 @@ export function QuestionPicker({ questions }: { questions: QuestionView[] }) {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={createSet} className="flex flex-wrap items-end gap-3">
-        <Field label={t.bank.setTitle}>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            maxLength={200}
-            className={`${inputClass} w-72`}
-          />
-        </Field>
-        <button
-          type="submit"
-          disabled={busy || picked.length === 0 || !title.trim()}
-          className={buttonClass()}
-        >
-          {busy ? t.bank.creating : t.bank.createSet}
-        </button>
-        <span className="pb-3 text-sm text-muted">
-          {picked.length} {t.bank.selected}
-        </span>
-        {error && (
-          <span role="alert" className="pb-3 text-sm font-bold text-danger">
-            {error}
-          </span>
-        )}
-      </form>
       <DataTable
-        head={[t.bank.select, t.bank.question, t.bank.type, t.bank.difficulty, t.bank.status]}
+        head={[
+          t.bank.select,
+          t.bank.question,
+          t.bank.skill,
+          t.bank.type,
+          t.bank.difficulty,
+          t.bank.status,
+        ]}
       >
         {questions.map((q) => (
-          <tr key={q.id}>
+          <tr key={q.id} className={picked.includes(q.id) ? "bg-primary-soft/50" : ""}>
             <td>
               {q.status === "approved" ? (
                 <input
@@ -83,7 +65,7 @@ export function QuestionPicker({ questions }: { questions: QuestionView[] }) {
                   aria-label={`${t.bank.select}: ${q.summary}`}
                   checked={picked.includes(q.id)}
                   onChange={() => toggle(q.id)}
-                  className="size-5 accent-primary"
+                  className="block size-6 accent-primary"
                 />
               ) : q.status === "draft" ? (
                 <button
@@ -97,11 +79,19 @@ export function QuestionPicker({ questions }: { questions: QuestionView[] }) {
             </td>
             <td className="max-w-md whitespace-normal">
               {q.summary}
+              {correctAnswerText(q.question) && (
+                <span className="line-clamp-2 text-xs text-muted">
+                  {t.play.answerIs}: {correctAnswerText(q.question)}
+                </span>
+              )}
               {q.unitNumber !== null && (
                 <span className="block text-xs text-muted">
                   {t.documents.grade} {q.gradeLevel} · Unit {q.unitNumber}
                 </span>
               )}
+            </td>
+            <td>
+              <SkillBadge skill={q.skill} />
             </td>
             <td>{t.bank.types[q.type]}</td>
             <td>{t.bank.difficulties[q.difficulty]}</td>
@@ -113,6 +103,41 @@ export function QuestionPicker({ questions }: { questions: QuestionView[] }) {
           </tr>
         ))}
       </DataTable>
+      {error && (
+        <p role="alert" className="font-bold text-danger">
+          {error}
+        </p>
+      )}
+      {picked.length > 0 && (
+        // Above the tab bar on a phone, at the bottom of the window from `lg` up.
+        <form
+          onSubmit={createSet}
+          className="sticky bottom-24 z-[5] flex flex-wrap items-center gap-3 rounded-card bg-primary-dark p-4 text-white lg:bottom-4"
+        >
+          <p className="mr-auto text-lg font-extrabold" aria-live="polite">
+            {picked.length} {t.bank.selected}
+          </p>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            maxLength={200}
+            aria-label={t.bank.setTitle}
+            placeholder={t.bank.setTitle}
+            className={`${inputClass} w-full sm:w-72`}
+          />
+          <button
+            type="button"
+            onClick={() => setPicked([])}
+            className="min-h-12 rounded-full border border-white/50 px-5 text-sm font-bold hover:bg-white/10"
+          >
+            {t.bank.clear}
+          </button>
+          <button type="submit" disabled={busy || !title.trim()} className={buttonClass("accent")}>
+            {busy ? t.bank.creating : t.bank.createSet}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

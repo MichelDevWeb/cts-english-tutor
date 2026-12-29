@@ -1,6 +1,6 @@
-import { DIFFICULTIES, listQuestionsQuerySchema, QUESTION_TYPES } from "@cts/shared";
+import { DIFFICULTIES, listQuestionsQuerySchema, QUESTION_TYPES, SKILLS } from "@cts/shared";
 import { PageHeader } from "@/components/page-header";
-import { buttonClass, Card, EmptyState, inputClass } from "@/components/ui";
+import { buttonClass, Card, EmptyState, Field, inputClass } from "@/components/ui";
 import { t } from "@/lib/i18n";
 import { serverApi } from "@/lib/session";
 import { QuestionPicker } from "./question-picker";
@@ -20,6 +20,7 @@ export default async function QuestionsPage({
   const raw = await searchParams;
   const parsed = listQuestionsQuerySchema.safeParse({
     gradeLevel: param(raw.gradeLevel),
+    skill: param(raw.skill),
     type: param(raw.type),
     difficulty: param(raw.difficulty),
     status: param(raw.status),
@@ -30,72 +31,79 @@ export default async function QuestionsPage({
   return (
     <>
       <PageHeader title={t.bank.title} intro={t.bank.intro} />
-      <form method="get" className="flex flex-wrap items-center gap-3">
-        <select
-          name="gradeLevel"
-          defaultValue={query.gradeLevel ?? ""}
-          aria-label={t.documents.grade}
-          className={inputClass}
-        >
-          <option value="">{t.documents.allGrades}</option>
-          {GRADES.map((g) => (
-            <option key={g} value={g}>
-              {t.documents.grade} {g}
-            </option>
-          ))}
-        </select>
-        <select
-          name="type"
-          defaultValue={query.type ?? ""}
-          aria-label={t.bank.type}
-          className={inputClass}
-        >
-          <option value="">
-            {t.bank.type}: {t.bank.all}
-          </option>
-          {QUESTION_TYPES.map((x) => (
-            <option key={x} value={x}>
-              {t.bank.types[x]}
-            </option>
-          ))}
-        </select>
-        <select
-          name="difficulty"
-          defaultValue={query.difficulty ?? ""}
-          aria-label={t.bank.difficulty}
-          className={inputClass}
-        >
-          <option value="">
-            {t.bank.difficulty}: {t.bank.all}
-          </option>
-          {DIFFICULTIES.map((x) => (
-            <option key={x} value={x}>
-              {t.bank.difficulties[x]}
-            </option>
-          ))}
-        </select>
-        <select
-          name="status"
-          defaultValue={query.status ?? ""}
-          aria-label={t.bank.status}
-          className={inputClass}
-        >
-          <option value="">
-            {t.bank.status}: {t.bank.all}
-          </option>
-          {STATUSES.map((x) => (
-            <option key={x} value={x}>
-              {t.bank.statuses[x]}
-            </option>
-          ))}
-        </select>
+      <form
+        method="get"
+        className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 xl:grid-cols-[repeat(5,1fr)_auto]"
+      >
+        <Field label={t.documents.grade}>
+          <select
+            name="gradeLevel"
+            defaultValue={query.gradeLevel ?? ""}
+            className={`${inputClass} w-full`}
+          >
+            <option value="">{t.bank.all}</option>
+            {GRADES.map((x) => (
+              <option key={x} value={x}>
+                {t.documents.grade} {x}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t.bank.skill}>
+          <select name="skill" defaultValue={query.skill ?? ""} className={`${inputClass} w-full`}>
+            <option value="">{t.bank.all}</option>
+            {SKILLS.map((x) => (
+              <option key={x} value={x}>
+                {t.skills[x]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t.bank.type}>
+          <select name="type" defaultValue={query.type ?? ""} className={`${inputClass} w-full`}>
+            <option value="">{t.bank.all}</option>
+            {QUESTION_TYPES.map((x) => (
+              <option key={x} value={x}>
+                {t.bank.types[x]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t.bank.difficulty}>
+          <select
+            name="difficulty"
+            defaultValue={query.difficulty ?? ""}
+            className={`${inputClass} w-full`}
+          >
+            <option value="">{t.bank.all}</option>
+            {DIFFICULTIES.map((x) => (
+              <option key={x} value={x}>
+                {t.bank.difficulties[x]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t.bank.status}>
+          <select
+            name="status"
+            defaultValue={query.status ?? ""}
+            className={`${inputClass} w-full`}
+          >
+            <option value="">{t.bank.all}</option>
+            {STATUSES.map((x) => (
+              <option key={x} value={x}>
+                {t.bank.statuses[x]}
+              </option>
+            ))}
+          </select>
+        </Field>
         <button type="submit" className={buttonClass("secondary")}>
           {t.bank.filter}
         </button>
       </form>
       {questions.length === 0 ? (
         <Card>
-          <EmptyState text={t.bank.empty} />
+          <EmptyState text={Object.values(query).some(Boolean) ? t.bank.noneMatch : t.bank.empty} />
         </Card>
       ) : (
         <QuestionPicker questions={questions} />

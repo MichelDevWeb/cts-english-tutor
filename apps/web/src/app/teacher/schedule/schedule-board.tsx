@@ -296,13 +296,15 @@ function SessionCard({
       <span className={`line-clamp-3 wrap-break-word ${s.plan ? "" : "text-muted"}`}>
         {s.plan || t.schedule.noPlan}
       </span>
-      {s.cancelled && <Badge>{t.schedule.cancelled}</Badge>}
-      {overlaps && <Badge tone="danger">{t.schedule.overlap}</Badge>}
-      {!s.cancelled && days !== null && days <= EXAM_SOON_DAYS && (
-        <Badge tone="accent">
-          {days === 0 ? t.schedule.examToday : t.schedule.examSoon.replace("{n}", String(days))}
-        </Badge>
-      )}
+      <span className="flex flex-wrap gap-1">
+        {s.cancelled && <Badge>{t.schedule.cancelled}</Badge>}
+        {overlaps && <Badge tone="danger">{t.schedule.overlap}</Badge>}
+        {!s.cancelled && days !== null && days <= EXAM_SOON_DAYS && (
+          <Badge tone="accent">
+            {days === 0 ? t.schedule.examToday : t.schedule.examSoon.replace("{n}", String(days))}
+          </Badge>
+        )}
+      </span>
     </button>
   );
 }

@@ -11,7 +11,7 @@ Việc xen giữa giai đoạn 1 theo yêu cầu của chủ dự án: bộ giao
 | UI-3  | Áp vào đăng nhập, giáo viên, admin, học sinh                                                                      | Xong             |
 | UI-4  | 4 mẫu trang với dữ liệu giả, trang `/ui-kit`                                                                      | Xong             |
 | UI-5  | Bộ element theo bản thiết kế duyệt 29/12/2026: màu dùng chung web và app, icon kỹ năng, ô trả lời, khung menu mới | Xong             |
-| UI-6  | Áp vào web: Tổng quan, ngân hàng câu hỏi, khu học sinh                                                            | Đang làm         |
+| UI-6  | Áp vào web: Tổng quan, ngân hàng câu hỏi, khu học sinh                                                            | Xong             |
 | UI-7  | Áp vào app: font Nunito, icon, Capy, các màn hình                                                                 | Chưa bắt đầu     |
 
 ## Nghiệm thu (16/12/2026)
@@ -28,3 +28,10 @@ Còn thiếu (ghi trong `TODO.md`): giao diện, logo và icon của app mobile.
 ## UI-5 (29/12/2026)
 
 Đã kiểm tra bằng Chrome với dữ liệu mẫu ở 1360 px và 360 px: không tràn ngang, không lỗi console. Test mới: màu web trùng màu dùng chung (`theme.test.ts`), chọn mục cho thanh menu dưới (`nav-items.test.ts`).
+
+## UI-6 (29/12/2026)
+
+- Giáo viên: Tổng quan có "Việc cần làm" (câu chờ chấm, tài liệu chờ soát, buổi trùng giờ trong 7 ngày, học phí chưa thu đến hết tháng trước), lịch hôm nay, kỳ thi, bảng học sinh. Trang mới `/teacher/students` và `/teacher/grading`. Ngân hàng câu hỏi có lọc theo kỹ năng, hiện đáp án, thanh "câu đã chọn" ghim ở cuối màn hình.
+- Học sinh: Hôm nay mở đầu bằng bài đang làm dở (hoặc bài gần hạn nhất); Bài tập chia "Cần làm" và "Đã nộp"; bài còn câu chờ thầy cô chấm thì chưa hiện điểm trong danh sách và chưa tính vào điểm trung bình của em.
+- Ô tìm kiếm chung và chuông thông báo trong bản thiết kế chưa làm vì chưa có tính năng phía sau (ghi trong `TODO.md`).
+- Đã kiểm tra bằng Chrome với dữ liệu mẫu ở 1360 px và 360 px: không tràn ngang, không lỗi console.

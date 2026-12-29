@@ -123,6 +123,15 @@ describe("results and progress", () => {
         assigned: 1,
         submitted: 1,
         averageTen: 6.75,
+        overdue: 0,
+        toGrade: [
+          {
+            attemptId: rawByStudent.get(students[0]!.id)!.id,
+            title: set.title,
+            submittedAt: rawByStudent.get(students[0]!.id)!.submittedAt!.toISOString(),
+            answers: 1,
+          },
+        ],
       },
       {
         studentId: students[1]!.id,
@@ -131,6 +140,8 @@ describe("results and progress", () => {
         assigned: 1,
         submitted: 1,
         averageTen: 1.75,
+        overdue: 0,
+        toGrade: [],
       },
       {
         studentId: students[2]!.id,
@@ -139,6 +150,8 @@ describe("results and progress", () => {
         assigned: 1,
         submitted: 0,
         averageTen: null,
+        overdue: 0,
+        toGrade: [],
       },
     ]);
 
@@ -156,6 +169,22 @@ describe("results and progress", () => {
       await s.call("GET", "/me/assignments", { cookie: students[1]!.cookie }),
     );
     expect(mine.assignments[0]!.scoreTen).toBe(1.75);
+  });
+
+  it("the class overview counts work that is past its due date and not submitted", async () => {
+    const { s, c, set, students } = await classWithResults();
+    await s.db
+      .update(schema.assignments)
+      .set({ dueAt: new Date("2026-01-01T00:00:00Z") })
+      .where(eq(schema.assignments.setId, set.id));
+    const { students: rows } = await json<{ students: StudentProgressRow[] }>(
+      await s.call("GET", "/teacher/results/students", { cookie: c }),
+    );
+    expect(rows.map((r) => [r.studentId, r.overdue])).toEqual([
+      [students[0]!.id, 0],
+      [students[1]!.id, 0],
+      [students[2]!.id, 1],
+    ]);
   });
 
   it("the teacher grades the writing answer; totals and status follow", async () => {

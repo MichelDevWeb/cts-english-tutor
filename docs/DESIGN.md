@@ -58,12 +58,12 @@ Trong `apps/web/src/components/`. Dùng lại trước khi viết class mới.
 
 Trong `apps/web/src/components/templates/`. Chưa nối dữ liệu thật: nhận mọi thứ qua props, dữ liệu giả chỉ nằm ở `app/ui-kit/sample-data.ts`.
 
-| Mẫu             | Dùng khi làm task                                                  |
-| --------------- | ------------------------------------------------------------------ |
-| `ContentReview` | T1.10 trình soạn và duyệt                                          |
-| `StudentToday`  | T1.12 giao bài (chuỗi ngày học và bảng xếp hạng: khi có tính năng) |
-| `UnitPath`      | T1.12, T1.14                                                       |
-| `ExamList`      | T2.3, T2.4                                                         |
+| Mẫu             | Dùng khi làm task                                                          |
+| --------------- | -------------------------------------------------------------------------- |
+| `ContentReview` | T1.10 trình soạn và duyệt                                                  |
+| `StudentToday`  | Chuỗi ngày học, bảng xếp hạng (trang Hôm nay thật: `app/student/page.tsx`) |
+| `UnitPath`      | T1.12, T1.14                                                               |
+| `ExamList`      | T2.3, T2.4                                                                 |
 
 ## Logo và linh vật
 

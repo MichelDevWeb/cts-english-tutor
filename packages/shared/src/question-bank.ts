@@ -119,8 +119,22 @@ export interface MyAssignmentView {
   questionCount: number;
   dueAt: string | null;
   status: AssignmentStatus;
+  /** The skill most of its questions practise. */
+  skill: Skill;
+  /** Questions already answered in the saved draft; 0 unless in progress. */
+  answered: number;
   /** 10-point score once submitted. */
   scoreTen: number | null;
+}
+
+/** The skill with the most questions; the first one listed wins a tie. */
+export function mainSkill(counts: readonly { skill: Skill; n: number }[]): Skill | null {
+  return (
+    counts.reduce<{ skill: Skill; n: number } | null>(
+      (best, c) => (best && best.n >= c.n ? best : c),
+      null,
+    )?.skill ?? null
+  );
 }
 
 /** One line for lists and search: the stem, prompt or passage title, without gaps. */

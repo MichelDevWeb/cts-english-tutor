@@ -144,7 +144,7 @@ export function StatTile({
 /** Days left, as a number tile. */
 export function CountTile({ value, unit }: { value: ReactNode; unit: string }) {
   return (
-    <span className="grid w-14 shrink-0 rounded-2xl bg-accent-soft py-1.5 text-center text-accent-dark">
+    <span className="grid w-14 shrink-0 self-center rounded-2xl bg-accent-soft py-1.5 text-center text-accent-dark">
       <span className="text-xl leading-tight font-extrabold">{value}</span>
       <span className="text-xs font-bold">{unit}</span>
     </span>

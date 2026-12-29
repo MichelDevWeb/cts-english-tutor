@@ -201,6 +201,27 @@ export function vietnamToday(now = new Date()): string {
   return new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** Minutes since midnight in Vietnam. */
+export function vietnamMinute(now = new Date()): number {
+  const vn = new Date(now.getTime() + 7 * 3_600_000);
+  return vn.getUTCHours() * 60 + vn.getUTCMinutes();
+}
+
+/** The first lesson that has not ended yet; cancelled ones do not count. */
+export function nextSession<
+  T extends Pick<SessionView, "date" | "startMinute" | "durationMinutes" | "cancelled">,
+>(sessions: readonly T[], now = new Date()): T | undefined {
+  const today = vietnamToday(now);
+  const minute = vietnamMinute(now);
+  return sessions
+    .filter(
+      (s) =>
+        !s.cancelled &&
+        (s.date > today || (s.date === today && s.startMinute + s.durationMinutes > minute)),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute)[0];
+}
+
 /** "2027-01-05" → "05/01/2027" */
 export function formatDay(date: string): string {
   return date.split("-").reverse().join("/");

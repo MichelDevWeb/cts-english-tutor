@@ -3,6 +3,7 @@ import {
   averageTen,
   gradeAnswerSchema,
   gradeQuestion,
+  isOverdue,
   responseSchema,
   toTenPointScale,
   totalScore,
@@ -11,7 +12,7 @@ import {
   type StudentResultsView,
   type TeacherAttemptView,
 } from "@cts/shared";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
@@ -148,11 +149,12 @@ export const resultRoutes = new Hono<AppEnv>()
     return c.json({ attempt: view });
   })
 
-  /** One row per student: assignments given, submitted, and the average 10-point score. */
+  /** One row per student: assignments given, submitted, overdue, to grade, and the average. */
   .get("/teacher/results/students", async (c) => {
     const deps = c.var.deps;
     const where = myStudents(c.var.user);
-    const [students, given, done] = await Promise.all([
+    const mine = deps.db.select({ id: studentProfiles.userId }).from(studentProfiles).where(where);
+    const [students, given, latest] = await Promise.all([
       deps.db
         .select({ id: users.id, name: users.name, username: users.username })
         .from(studentProfiles)
@@ -160,35 +162,45 @@ export const resultRoutes = new Hono<AppEnv>()
         .where(where)
         .orderBy(asc(users.name)),
       deps.db
-        .select({ studentId: assignments.studentId, id: assignments.id })
+        .select({
+          id: assignments.id,
+          studentId: assignments.studentId,
+          dueAt: assignments.dueAt,
+          title: questionSets.title,
+        })
         .from(assignments)
-        .innerJoin(studentProfiles, eq(assignments.studentId, studentProfiles.userId))
-        .where(where),
-      deps.db
-        .select({ a: attempts })
-        .from(attempts)
-        .innerJoin(studentProfiles, eq(attempts.studentId, studentProfiles.userId))
-        .where(where)
-        .orderBy(asc(attempts.startedAt)),
+        .innerJoin(questionSets, eq(assignments.setId, questionSets.id))
+        .where(inArray(assignments.studentId, mine)),
+      latestAttempts(deps, inArray(attempts.studentId, mine)),
     ]);
-    // Latest submitted attempt per assignment.
-    const latest = new Map<string, { studentId: string; ten: number }>();
-    for (const { a } of done) {
-      if (!a.assignmentId || !a.submittedAt) continue;
-      latest.set(a.assignmentId, {
-        studentId: a.studentId,
-        ten: toTenPointScale(a.score ?? 0, a.maxScore ?? 0),
-      });
-    }
+    const now = new Date();
     const rows: StudentProgressRow[] = students.map((s) => {
-      const scores = [...latest.values()].filter((l) => l.studentId === s.id).map((l) => l.ten);
+      const own = given
+        .filter((g) => g.studentId === s.id)
+        .map((g) => ({ ...g, attempt: latest.get(g.id) }));
+      const scores = own.flatMap(({ attempt }) => attempt?.scoreTen ?? []);
       return {
         studentId: s.id,
         name: s.name,
         username: s.username,
-        assigned: given.filter((g) => g.studentId === s.id).length,
+        assigned: own.length,
         submitted: scores.length,
         averageTen: averageTen(scores),
+        overdue: own.filter(
+          (g) => !g.attempt?.submittedAt && isOverdue(g.dueAt?.toISOString() ?? null, now),
+        ).length,
+        toGrade: own
+          .flatMap(({ title, attempt }) =>
+            attempt?.submittedAt && attempt.pending > 0
+              ? {
+                  attemptId: attempt.id,
+                  title,
+                  submittedAt: attempt.submittedAt,
+                  answers: attempt.pending,
+                }
+              : [],
+          )
+          .sort((x, y) => x.submittedAt.localeCompare(y.submittedAt)),
       };
     });
     return c.json({ students: rows });

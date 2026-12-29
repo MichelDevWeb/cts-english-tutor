@@ -29,6 +29,19 @@ import type {
   StudentResultsView,
   TeacherAttemptView,
 } from "./results";
+import type {
+  CreateExamInput,
+  CreateSessionInput,
+  CreateSlotInput,
+  MyScheduleView,
+  SaveExamInput,
+  SaveSessionInput,
+  ScheduleQuery,
+  SessionView,
+  TeacherScheduleView,
+  TuitionView,
+  UpdateSlotInput,
+} from "./schedule";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -158,6 +171,46 @@ export function createApiClient(opts: ApiClientOptions) {
       request<{ students: StudentProgressRow[] }>("GET", "/teacher/results/students"),
     studentResults: (id: string) =>
       request<StudentResultsView>("GET", `/teacher/results/students/${encodeURIComponent(id)}`),
+    teacherSchedule: (query: ScheduleQuery) =>
+      request<TeacherScheduleView>("GET", `/teacher/schedule${queryString(query)}`),
+    tuition: (month: string) =>
+      request<TuitionView>("GET", `/teacher/tuition${queryString({ month })}`),
+    createSlot: (input: CreateSlotInput) =>
+      request<{ id: string }>("POST", "/teacher/slots", input),
+    /** Changes the weekly lesson from `input.from` on; 409 `slot_ended` after its last day. */
+    updateSlot: (id: string, input: UpdateSlotInput) =>
+      request<{ id: string }>("PATCH", `/teacher/slots/${encodeURIComponent(id)}`, input),
+    /** No more weekly lessons from `from` on. */
+    stopSlot: (id: string, from: string) =>
+      request<{ ok: true }>(
+        "DELETE",
+        `/teacher/slots/${encodeURIComponent(id)}${queryString({ from })}`,
+      ),
+    createSession: (input: CreateSessionInput) =>
+      request<{ id: string }>("POST", "/teacher/sessions", input),
+    /** Saves one lesson, stored already or still computed from its weekly slot. */
+    saveSession: (
+      session: Pick<SessionView, "id" | "slotId" | "slotDate">,
+      input: SaveSessionInput,
+    ) =>
+      request<{ id: string }>(
+        "PUT",
+        session.id !== null
+          ? `/teacher/sessions/${encodeURIComponent(session.id)}`
+          : `/teacher/slots/${encodeURIComponent(session.slotId ?? "")}/sessions/${session.slotDate}`,
+        input,
+      ),
+    /** One-off lessons only; 409 `weekly_session` for a lesson of a weekly slot. */
+    deleteSession: (id: string) =>
+      request<{ ok: true }>("DELETE", `/teacher/sessions/${encodeURIComponent(id)}`),
+    createExam: (input: CreateExamInput) =>
+      request<{ id: string }>("POST", "/teacher/exams", input),
+    saveExam: (id: string, input: SaveExamInput) =>
+      request<{ id: string }>("PUT", `/teacher/exams/${encodeURIComponent(id)}`, input),
+    deleteExam: (id: string) =>
+      request<{ ok: true }>("DELETE", `/teacher/exams/${encodeURIComponent(id)}`),
+    mySchedule: (query: ScheduleQuery) =>
+      request<MyScheduleView>("GET", `/me/schedule${queryString(query)}`),
     createQuestionSet: (input: CreateQuestionSetInput) =>
       request<{ set: QuestionSetView }>("POST", "/question-sets", input),
     assignQuestionSet: (id: string, input: CreateAssignmentsInput) =>

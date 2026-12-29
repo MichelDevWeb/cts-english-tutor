@@ -21,6 +21,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t.nav.studentHome, tabBarIcon: icon("☀️") }} />
+      <Tabs.Screen name="schedule" options={{ title: t.nav.mySchedule, tabBarIcon: icon("📅") }} />
       <Tabs.Screen
         name="assignments"
         options={{ title: t.nav.assignments, tabBarIcon: icon("📝") }}

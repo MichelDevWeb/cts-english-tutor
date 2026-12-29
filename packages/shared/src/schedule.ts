@@ -164,12 +164,6 @@ export interface TuitionRow {
   taughtSessions: number;
   taughtTotal: number;
 }
-export interface TuitionView {
-  month: string;
-  students: TuitionRow[];
-  /** Every lesson of the month, cancelled ones included, by date. */
-  sessions: SessionView[];
-}
 
 // Dates. UTC is only a calendar here: no time zone is involved in day arithmetic.
 

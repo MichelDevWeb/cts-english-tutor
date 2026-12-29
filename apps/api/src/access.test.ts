@@ -606,6 +606,9 @@ describe("schedule and tuition access", () => {
     const slot = await create("/teacher/slots", slotBody);
     const oneOff = await create("/teacher/sessions", { studentId: st.id, ...lesson });
     const exam = await create("/teacher/exams", { studentId: st.id, ...examBody });
+    const payment = `/teacher/tuition/${st.id}/2027-01`;
+    const paymentBody = { amount: 500_000, paidOn: "2027-01-20", note: "" };
+    expect((await s.call("PUT", payment, { cookie: a, body: paymentBody })).status).toBe(200);
 
     const range = "from=2027-01-04&to=2027-01-10";
     const routes = [
@@ -619,6 +622,8 @@ describe("schedule and tuition access", () => {
       ["DELETE", `/teacher/sessions/${oneOff}`, undefined],
       ["DELETE", `/teacher/slots/${slot}?from=2027-01-01`, undefined],
       ["DELETE", `/teacher/exams/${exam}`, undefined],
+      ["PUT", payment, { ...paymentBody, amount: 1 }],
+      ["DELETE", payment, undefined],
     ] as const;
     for (const [method, path, body] of routes) {
       const as = async (cookie?: string) => (await s.call(method, path, { cookie, body })).status;
@@ -638,6 +643,10 @@ describe("schedule and tuition access", () => {
       expect((await s.call("GET", path, { cookie: st.cookie })).status).toBe(403);
       expect((await s.call("GET", path)).status).toBe(401);
     }
+
+    const tuition = await s.call("GET", "/teacher/tuition?month=2027-01", { cookie: a });
+    const { students } = await json<{ students: unknown[] }>(tuition);
+    expect(students).toEqual([expect.objectContaining({ payment: paymentBody })]);
 
     const mine = `/me/schedule?${range}`;
     expect(await json(await s.call("GET", mine, { cookie: other.cookie }))).toEqual({

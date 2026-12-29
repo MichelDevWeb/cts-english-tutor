@@ -5,15 +5,18 @@ import {
   createSessionSchema,
   createSlotSchema,
   dateSchema,
+  debtMonths,
   expandSessions,
   monthRange,
+  monthSchema,
   saveExamSchema,
+  savePaymentSchema,
   saveSessionSchema,
   scheduleQuerySchema,
   slotOccursOn,
   stopSlotQuerySchema,
   tuitionQuerySchema,
-  tuitionRows,
+  tuitionStudents,
   updateSlotSchema,
   vietnamToday,
   type ExamView,
@@ -32,7 +35,8 @@ import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
 import { requireRole } from "../middleware";
 
-const { classSessions, scheduleSlots, studentExams, studentProfiles, users } = schema;
+const { classSessions, scheduleSlots, studentExams, studentProfiles, tuitionPayments, users } =
+  schema;
 
 /** Admins see everything; teachers only their own rows. */
 function own(table: { teacherId: SQLiteColumn }, user: SessionUser): SQL | undefined {
@@ -41,6 +45,12 @@ function own(table: { teacherId: SQLiteColumn }, user: SessionUser): SQL | undef
 
 function readQuery<S extends z.ZodType>(c: Context, querySchema: S): z.infer<S> {
   const parsed = querySchema.safeParse(c.req.query());
+  if (!parsed.success) throw new HttpError(400, "invalid_input");
+  return parsed.data;
+}
+
+function monthParam(c: Context): string {
+  const parsed = monthSchema.safeParse(c.req.param("month"));
   if (!parsed.success) throw new HttpError(400, "invalid_input");
   return parsed.data;
 }
@@ -167,9 +177,62 @@ export const scheduleRoutes = new Hono<AppEnv>()
     const { month } = readQuery(c, tuitionQuerySchema);
     const { deps, user } = c.var;
     const { from, to } = monthRange(month);
-    const { sessions } = await loadSessions(deps, (t) => own(t, user), from, to);
-    const students = tuitionRows(sessions, vietnamToday());
+    const today = vietnamToday();
+    const debt = debtMonths(month, today);
+    const p = tuitionPayments;
+    const [{ sessions }, earlier, payments] = await Promise.all([
+      loadSessions(deps, (t) => own(t, user), from, to),
+      loadSessions(
+        deps,
+        (t) => own(t, user),
+        monthRange(debt.first).from,
+        monthRange(debt.last).to,
+      ),
+      deps.db
+        .select({
+          studentId: p.studentId,
+          studentName: users.name,
+          month: p.month,
+          amount: p.amount,
+          paidOn: p.paidOn,
+          note: p.note,
+        })
+        .from(p)
+        .innerJoin(users, eq(p.studentId, users.id))
+        .where(and(own(p, user), or(eq(p.month, month), between(p.month, debt.first, debt.last)))),
+    ]);
+    const students = tuitionStudents(month, today, sessions, earlier.sessions, payments);
     return c.json({ month, students, sessions } satisfies TuitionView);
+  })
+
+  // Marks a month as paid, or corrects the amount: one row per student and month.
+  .put("/teacher/tuition/:studentId/:month", staff, async (c) => {
+    const input = await readJson(c, savePaymentSchema);
+    const month = monthParam(c);
+    const { deps, user } = c.var;
+    const studentId = c.req.param("studentId");
+    const teacherId = await teacherOf(deps, user, studentId);
+    const [row] = await deps.db
+      .insert(tuitionPayments)
+      .values({ ...input, teacherId, studentId, month })
+      .onConflictDoUpdate({
+        target: [tuitionPayments.studentId, tuitionPayments.month],
+        set: { ...input, updatedAt: new Date() },
+      })
+      .returning({ id: tuitionPayments.id });
+    return c.json({ id: row!.id });
+  })
+
+  .delete("/teacher/tuition/:studentId/:month", staff, async (c) => {
+    const month = monthParam(c);
+    const { deps, user } = c.var;
+    const p = tuitionPayments;
+    const [row] = await deps.db
+      .delete(p)
+      .where(and(eq(p.studentId, c.req.param("studentId")), eq(p.month, month), own(p, user)))
+      .returning({ id: p.id });
+    if (!row) throw new HttpError(404, "not_found");
+    return c.json({ ok: true });
   })
 
   .post("/teacher/slots", staff, async (c) => {

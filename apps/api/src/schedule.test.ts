@@ -171,6 +171,51 @@ it("shows the student their lessons and exams without fees", async () => {
   expect((await s.send<TeacherScheduleView>("GET", `/teacher/schedule?${week}`)).exams).toEqual([]);
 });
 
+it("records, corrects and removes a month's payment", async () => {
+  const s = await setup();
+  const path = `/teacher/tuition/${s.an.id}/2027-01`;
+  const pay = (amount: number) => ({ amount, paidOn: "2027-01-20", note: " Chuyển khoản " });
+  const payment = async () => (await s.month("2027-01")).students[0]!.payment;
+  expect(await payment()).toBeNull();
+  const first = await s.send("PUT", path, pay(300_000));
+  const again = await s.send("PUT", path, pay(800_000));
+  expect(again.id).toBe(first.id);
+  expect(await payment()).toEqual({ amount: 800_000, paidOn: "2027-01-20", note: "Chuyển khoản" });
+  await s.send("DELETE", path);
+  expect(await payment()).toBeNull();
+  await s.send("DELETE", path, undefined, 404);
+  await s.send("PUT", path, pay(0), 400);
+  await s.send("PUT", `/teacher/tuition/${s.an.id}/2027-13`, pay(1), 400);
+});
+
+it("shows what earlier months still owe, also after the lessons stopped", async () => {
+  const s = await setup();
+  // Months in the past of any test run; both have one lesson.
+  for (const date of ["2026-05-05", "2026-06-02"]) {
+    await s.send("POST", "/teacher/sessions", { ...LESSON, date, studentId: s.an.id }, 201);
+  }
+  const pay = (month: string, amount: number) =>
+    s.send("PUT", `/teacher/tuition/${s.an.id}/${month}`, {
+      amount,
+      paidOn: "2026-07-01",
+      note: "",
+    });
+  await pay("2026-05", 200_000);
+  await pay("2026-06", 50_000);
+  const july = await s.month("2026-07");
+  expect(july.sessions).toEqual([]);
+  expect(july.students).toEqual([
+    expect.objectContaining({
+      studentId: s.an.id,
+      total: 0,
+      payment: null,
+      earlier: [{ month: "2026-06", remaining: 150_000 }],
+    }),
+  ]);
+  await pay("2026-06", 200_000);
+  expect((await s.month("2026-07")).students).toEqual([]);
+});
+
 it("validates input", async () => {
   const s = await setup();
   await s.send("GET", "/teacher/schedule?from=2027-01-01&to=2027-12-31", undefined, 400);

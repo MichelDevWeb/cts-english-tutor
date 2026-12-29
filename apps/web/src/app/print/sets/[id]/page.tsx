@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { dottedGaps, keyFor, LETTERS, WORKSHEET_INSTRUCTIONS } from "@/lib/export/worksheet-text";
 import { requireRole, serverApi } from "@/lib/session";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/print-button";
 
 /** Printable worksheet (A4, Times New Roman); the browser's print dialog saves it as PDF. */
 export default async function PrintSetPage({ params }: { params: Promise<{ id: string }> }) {

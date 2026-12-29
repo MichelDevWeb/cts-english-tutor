@@ -81,3 +81,24 @@ export const studentExams = sqliteTable(
     index("student_exams_student_date_idx").on(t.studentId, t.date),
   ],
 );
+
+/** Tuition received from a student's parents: one row per month, `amount` is the total so far. */
+export const tuitionPayments = sqliteTable(
+  "tuition_payments",
+  {
+    ...baseColumns,
+    teacherId: teacherId(),
+    studentId: studentId(),
+    /** 'YYYY-MM', the month of the lessons, not of the payment. */
+    month: text().notNull(),
+    /** VND. */
+    amount: integer().notNull(),
+    paidOn: text().notNull(),
+    note: text().notNull().default(""),
+  },
+  (t) => [
+    uniqueIndex("tuition_payments_student_month_uq").on(t.studentId, t.month),
+    index("tuition_payments_teacher_month_idx").on(t.teacherId, t.month),
+    check("tuition_payments_amount_ck", sql`${t.amount} > 0`),
+  ],
+);

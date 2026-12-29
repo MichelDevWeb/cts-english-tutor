@@ -25,7 +25,7 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `apps/api`        | Mọi route dưới `/api`. Xác thực, phân quyền, ghi dữ liệu, tạo job AI.                                                                        | Worker `cts-api`    |
 | `apps/worker`     | Nhận hàng đợi, chạy mỗi job thành một instance Workflow. Logic các bước ở `src/runner.ts`.                                                   | Worker `cts-worker` |
 | `packages/shared` | Zod schema, kiểu, API client có kiểu, chuỗi giao diện vi/en.                                                                                 | Dùng chung          |
-| `packages/db`     | Drizzle schema (36 bảng), migration, seed chương trình học.                                                                                  | Dùng chung          |
+| `packages/db`     | Drizzle schema (37 bảng), migration, seed chương trình học.                                                                                  | Dùng chung          |
 | `packages/ai`     | `callClaude`, cấu hình model và giá, hạn mức ngày, prompt có phiên bản, pipeline.                                                            | Dùng chung (worker) |
 
 ## API
@@ -57,6 +57,7 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `GET /api/attempts/:id`, `PATCH /api/attempts/:id/answers/:questionId`                                             | Giáo viên (chủ bộ), admin | Xem bài làm của học sinh; chấm câu viết/nói hoặc sửa điểm (`answers.teacher_override`), cập nhật tổng điểm                               |
 | `GET /api/teacher/results/students`, `GET /api/teacher/results/students/:id`                                       | Giáo viên, admin          | Tổng quan lớp (số bài giao, đã nộp, điểm TB thang 10) và kết quả từng học sinh                                                           |
 | `GET /api/teacher/schedule?from=&to=`, `GET /api/teacher/tuition?month=`                                           | Giáo viên, admin          | Buổi học, lịch cố định, kỳ thi trong khoảng ngày (tối đa 62 ngày); tiền từng tháng theo học sinh                                         |
+| `PUT, DELETE /api/teacher/tuition/:studentId/:month`                                                               | Giáo viên, admin          | Ghi, sửa hoặc xoá khoản học phí đã thu của một tháng                                                                                     |
 | `POST /api/teacher/slots`, `PATCH, DELETE /api/teacher/slots/:id`                                                  | Giáo viên, admin          | Lịch cố định hằng tuần; sửa hoặc dừng từ một ngày, các buổi trước đó giữ nguyên                                                          |
 | `PUT /api/teacher/slots/:id/sessions/:date`, `POST /api/teacher/sessions`, `PUT, DELETE /api/teacher/sessions/:id` | Giáo viên, admin          | Sửa, dời, huỷ một buổi; thêm buổi lẻ; chỉ xoá được buổi lẻ                                                                               |
 | `POST /api/teacher/exams`, `PUT, DELETE /api/teacher/exams/:id`                                                    | Giáo viên, admin          | Lịch thi và phần cần ôn của học sinh                                                                                                     |
@@ -67,6 +68,10 @@ Mỗi route kiểm tra đầu vào bằng Zod (`packages/shared`) và có test q
 ## Thời khoá biểu và học phí (T4.1)
 
 `schedule_slots` giữ lịch cố định hằng tuần; các buổi của nó được tính ra khi đọc (`expandSessions` trong `packages/shared/src/schedule.ts`), không ghi sẵn vào D1. `class_sessions` chỉ có dòng khi giáo viên sửa một buổi (khóa `slot_id` + `slot_date`) hoặc thêm buổi lẻ, và dòng đó thay buổi được tính ra. Đổi giờ hay học phí từ một ngày thì đóng lịch cũ, mở lịch mới (`db.batch`), nên tiền các tháng trước không đổi. Ngày là chuỗi `YYYY-MM-DD`, giờ là số phút từ 0 giờ, đều theo giờ Việt Nam. `student_exams` giữ lịch thi.
+
+## Thu học phí (T4.2)
+
+`tuition_payments` có một dòng cho mỗi học sinh và tháng, `amount` là tổng tiền đã nhận cho tháng đó (đóng nhiều lần thì sửa thành tổng). Số còn nợ không lưu: `tuitionBalance` (`packages/shared/src/tuition.ts`) lấy tiền các buổi trừ `amount`, nên sửa buổi học sau khi thu thì số nợ tự đổi. `GET /api/teacher/tuition` kèm nợ của 12 tháng trước tháng đang xem (`debtMonths`), không tính tháng chưa tới; tháng đóng dư được trừ sang tháng sau. Phiếu báo ở `/print/tuition?month=&student=` dùng lại route này; app không tự gửi cho phụ huynh. Thông tin chuyển khoản chỉ nằm trong `localStorage` của trình duyệt, khoá theo id người dùng.
 
 ## Tải tài liệu lên (T1.2)
 

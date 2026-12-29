@@ -39,9 +39,9 @@ import type {
   ScheduleQuery,
   SessionView,
   TeacherScheduleView,
-  TuitionView,
   UpdateSlotInput,
 } from "./schedule";
+import type { TuitionPayment, TuitionView } from "./tuition";
 
 /**
  * Typed client for the CTS API (apps/api), shared by web and mobile.
@@ -175,6 +175,15 @@ export function createApiClient(opts: ApiClientOptions) {
       request<TeacherScheduleView>("GET", `/teacher/schedule${queryString(query)}`),
     tuition: (month: string) =>
       request<TuitionView>("GET", `/teacher/tuition${queryString({ month })}`),
+    /** Records what the parents paid for a month; saving again replaces it. */
+    savePayment: (studentId: string, month: string, input: TuitionPayment) =>
+      request<{ id: string }>(
+        "PUT",
+        `/teacher/tuition/${encodeURIComponent(studentId)}/${month}`,
+        input,
+      ),
+    deletePayment: (studentId: string, month: string) =>
+      request<{ ok: true }>("DELETE", `/teacher/tuition/${encodeURIComponent(studentId)}/${month}`),
     createSlot: (input: CreateSlotInput) =>
       request<{ id: string }>("POST", "/teacher/slots", input),
     /** Changes the weekly lesson from `input.from` on; 409 `slot_ended` after its last day. */

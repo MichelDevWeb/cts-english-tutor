@@ -14,7 +14,7 @@ In the same PR as each task, update docs/phases/phase-N.md, docs/TODO.md, and DE
 Phase 0 (foundation) is done: T0.1 (monorepo), T0.2 (database, Cloudflare D1), T0.3 (curriculum seed data), T0.4 (auth), T0.5 (app shells), T0.6 (Queues + Workflows, Claude wrapper).
 Phase 1 is in progress (docs/phases/phase-1.md). T1.2 (upload + library), T1.7 (content schemas, packages/shared/src/content) and T1.12 (question bank, sets, assignments; push notifications still missing) and T1.13 (exercise player, shared grading in packages/shared/src/grading.ts) and T1.14 (results, teacher grading of open answers) are done; T1.11 export is done for worksheets (apps/web/src/lib/export, lesson-plan export button waits for T1.10). T1.3 extraction code is done against the mock (job `extract`, apps/worker/src/extract.ts, OcrProvider in packages/ai/src/ocr.ts); its acceptance numbers wait for T1.1 sample pages and the Claude API key. Left in phase 1: T1.1 (OCR test set, owner's sample pages), T1.4 (needs Expo dev build + phone), T1.5 onward; T1.15 needs Cloudflare/EAS accounts.
 The Claude API key is deferred by the owner: develop and test AI jobs against the mock (apps/worker/scripts/mock-claude.mjs).
-T4.1 (timetable, exams, tuition: packages/shared/src/schedule.ts, docs/phases/phase-4.md) was built early at the owner's request.
+T4.1 (timetable, exams, tuition: packages/shared/src/schedule.ts, docs/phases/phase-4.md) and T4.2 (tuition payments and notices: packages/shared/src/tuition.ts) were built early at the owner's request.
 Do not build other features from later phases unless the owner asks.
 
 ## Repo layout

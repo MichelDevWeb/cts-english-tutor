@@ -3,9 +3,11 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Mascot } from "../components/mascot";
+import { ServerField } from "../components/server-field";
 import { Text, TextInput } from "../components/text";
 import { BigButton, colors } from "../components/ui";
 import { authClient } from "../lib/auth-client";
+import { TEST_BUILD } from "../lib/config";
 import { t } from "../lib/i18n";
 
 export default function LoginScreen() {
@@ -79,6 +81,7 @@ export default function LoginScreen() {
             onPress={submit}
             loading={loading}
           />
+          {TEST_BUILD && <ServerField />}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

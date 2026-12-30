@@ -6,7 +6,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // Public settings. Secrets (BETTER_AUTH_SECRET) go in .dev.vars locally and
-  // `wrangler secret put BETTER_AUTH_SECRET` for production.
+  // `wrangler secret put BETTER_AUTH_SECRET` for production. These values are for local runs:
+  // deploy with `pnpm deploy:cloud`, which sets the public address and the secret.
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
     "TRUSTED_ORIGINS": "http://localhost:3000,http://localhost:8081,ctsenglish://",

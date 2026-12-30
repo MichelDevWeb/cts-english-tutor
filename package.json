@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "turbo run dev --filter=@cts/web --filter=@cts/api --filter=@cts/worker",
+    "deploy:cloud": "pnpm --filter @cts/api deploy:cloud",
     "phone-test": "pnpm --filter @cts/api phone-test",
     "build": "turbo run build",
     "lint": "turbo run lint",

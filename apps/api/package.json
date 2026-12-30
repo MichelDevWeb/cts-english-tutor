@@ -14,6 +14,7 @@
     "db:seed:local": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --local --file ../../packages/db/seed/.generated/seed.sql",
     "db:seed:remote": "pnpm --filter @cts/db seed:sql && wrangler d1 execute cts-english-tutor-db --remote --file ../../packages/db/seed/.generated/seed.sql",
     "phone-test": "tsx scripts/phone-test.ts",
+    "deploy:cloud": "tsx scripts/deploy-cloud.ts",
     "create-admin": "tsx scripts/create-admin.ts",
     "seed-sample-questions": "tsx scripts/seed-sample-questions.ts"
   },

@@ -21,3 +21,4 @@ packages/db/seed/.generated/
 # Wrangler local secrets
 .dev.vars
 apps/api/.phone-test.json
+apps/api/.cloud.json

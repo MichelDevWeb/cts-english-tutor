@@ -6,6 +6,9 @@
  * D1, deploys the API to workers.dev with its own secret, and the first time creates a test
  * teacher and student. The generated passwords are kept in apps/api/.cloud.json (gitignored).
  * apps/worker (AI jobs) is not deployed: it needs a Claude API key.
+ *
+ * With CLOUD_API_URL set (the "Deploy API" GitHub workflow) it only updates an API that already
+ * runs at that address: no sign-in, no new resources, no accounts.
  */
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -83,7 +86,21 @@ function deploy(url: string): string {
   }
 }
 
+/** Updates the API that already runs at `url`. Used without a person at the machine. */
+async function update(url: string) {
+  // A missing secret means a wrong account or Worker name: never create one here.
+  if (!secretNames().includes("BETTER_AUTH_SECRET"))
+    throw new Error("Không thấy Worker cts-api đã có secret trong tài khoản Cloudflare này.");
+  pnpm(["db:migrate:remote"]);
+  const deployed = deploy(url);
+  if (deployed !== url) throw new Error(`Đã deploy lên ${deployed}, không phải ${url}.`);
+  await waitForApi(url, 60);
+  console.log(`API đã cập nhật: ${url}`);
+}
+
 async function main() {
+  if (process.env.CLOUD_API_URL) return update(process.env.CLOUD_API_URL);
+
   // Without CI, so that the browser sign-in can open.
   if (!wranglerOk("whoami", "--json") && pnpmStatus(["exec", "wrangler", "login"]) !== 0)
     throw new Error("Chưa đăng nhập được Cloudflare.");

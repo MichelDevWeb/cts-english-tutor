@@ -1,6 +1,8 @@
 "use client";
 
 import { homePathForRole, type Role, signInPath } from "@cts/shared";
+import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { buttonClass, Field, inputClass } from "@/components/ui";
 import { t } from "@/lib/i18n";
@@ -8,6 +10,7 @@ import { t } from "@/lib/i18n";
 export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,13 +50,23 @@ export function LoginForm() {
         />
       </Field>
       <Field label={t.signIn.password}>
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className={`${inputClass} w-full`}
-        />
+        <div className="relative">
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            className={`${inputClass} w-full pr-12`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? t.studentV2.hidePassword : t.studentV2.showPassword}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-muted hover:text-ink"
+          >
+            {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        </div>
       </Field>
       {error && (
         <p role="alert" className="text-sm font-bold text-danger">
@@ -63,6 +76,11 @@ export function LoginForm() {
       <button type="submit" disabled={pending} className={`${buttonClass("primary", "lg")} w-full`}>
         {pending ? t.signIn.submitting : t.signIn.submit}
       </button>
+      <p className="pt-2 text-center text-sm">
+        <Link href="/register-teacher" className="font-bold text-primary-dark hover:underline">
+          {t.teacherProfile.registerCta}
+        </Link>
+      </p>
     </form>
   );
 }

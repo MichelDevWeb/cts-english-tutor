@@ -66,9 +66,9 @@ function deploy(url: string): string {
       "deploy",
       "--var",
       `BETTER_AUTH_URL:${url}`,
-      // The app only: no localhost origins on the real API.
+      // Allow native app (`ctsenglish://`) and Expo Go (`exp://**`) on physical devices.
       "--var",
-      "TRUSTED_ORIGINS:ctsenglish://",
+      "TRUSTED_ORIGINS:ctsenglish://,exp://**",
     ];
     // Set once: a new secret would sign everyone out.
     if (!secretNames().includes("BETTER_AUTH_SECRET")) {

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { baseColumns } from "./common";
+import { baseColumns, inList } from "./common";
+import { SESSION_ATTENDANCES } from "./enums";
 import { users } from "./users";
 
 // Dates are 'YYYY-MM-DD' and times are minutes from midnight, both in Vietnam time.
@@ -56,12 +57,14 @@ export const classSessions = sqliteTable(
     fee: integer().notNull(),
     plan: text().notNull().default(""),
     cancelled: integer({ mode: "boolean" }).notNull().default(false),
+    attendance: text({ enum: SESSION_ATTENDANCES }).notNull().default("scheduled"),
   },
   (t) => [
     uniqueIndex("class_sessions_slot_date_uq").on(t.slotId, t.slotDate),
     index("class_sessions_teacher_date_idx").on(t.teacherId, t.date),
     index("class_sessions_student_date_idx").on(t.studentId, t.date),
     check("class_sessions_fee_ck", sql`${t.fee} >= 0`),
+    check("class_sessions_attendance_ck", inList(t.attendance, SESSION_ATTENDANCES)),
   ],
 );
 

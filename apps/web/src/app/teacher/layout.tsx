@@ -13,10 +13,15 @@ import {
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
-import { requireRole } from "@/lib/session";
+import { requireRole, serverApi } from "@/lib/session";
+import { TeacherPendingPanel } from "./teacher-pending-panel";
 
 export default async function TeacherLayout({ children }: { children: ReactNode }) {
   const me = await requireRole("teacher", "admin");
+  if (me.role === "teacher" && me.teacherStatus && me.teacherStatus !== "approved") {
+    const profile = await (await serverApi()).getTeacherProfile();
+    return <TeacherPendingPanel initialProfile={profile} />;
+  }
   return (
     <AppShell
       me={me}

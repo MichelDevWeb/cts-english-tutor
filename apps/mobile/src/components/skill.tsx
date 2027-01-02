@@ -1,4 +1,6 @@
-import { skillColors, type Skill } from "@cts/shared";
+import type { Skill } from "@cts/shared";
+import { View } from "react-native";
+import { useTheme } from "../lib/theme";
 import {
   AudioLines,
   BookOpen,
@@ -9,7 +11,6 @@ import {
   SpellCheck,
   type LucideIcon,
 } from "./icons";
-import { View } from "react-native";
 
 const ICON: Record<Skill, LucideIcon> = {
   vocabulary: BookOpen,
@@ -21,9 +22,10 @@ const ICON: Record<Skill, LucideIcon> = {
   pronunciation: AudioLines,
 };
 
-/** Icon tile of a skill, same icons and colours as the web. */
+/** Icon tile of a skill, same icons and colours as the web (dark-mode aware). */
 export function SkillTile({ skill }: { skill: Skill }) {
   const Icon = ICON[skill];
+  const { skillColors } = useTheme();
   const { dark, soft } = skillColors[skill];
   return (
     <View

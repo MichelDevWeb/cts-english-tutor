@@ -64,6 +64,13 @@
       "when": 1798555241648,
       "tag": "0008_tuition_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798871034934,
+      "tag": "0009_profiles_and_attendance",
+      "breakpoints": true
     }
   ]
 }

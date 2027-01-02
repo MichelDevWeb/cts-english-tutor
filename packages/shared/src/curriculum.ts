@@ -28,3 +28,22 @@ export type Difficulty = z.infer<typeof difficultySchema>;
 export const unitsQuerySchema = z.object({
   gradeLevel: z.coerce.number().pipe(gradeLevelSchema),
 });
+
+export interface CurriculumTextbookSummary {
+  id: string;
+  title: string;
+  seriesName: string;
+  volume: number;
+  unitCount: number;
+}
+
+export interface CurriculumGradeSummary {
+  level: number;
+  stage: SchoolStage;
+  unitCount: number;
+  textbooks: CurriculumTextbookSummary[];
+}
+
+export interface CurriculumOverview {
+  grades: CurriculumGradeSummary[];
+}

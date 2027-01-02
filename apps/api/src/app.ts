@@ -5,12 +5,13 @@ import type { AppEnv, Bindings, Deps } from "./env";
 import { HttpError } from "./http";
 import { requireUser } from "./middleware";
 import { accountRoutes } from "./routes/accounts";
+import { adminRoutes } from "./routes/admin";
 import { contentRoutes } from "./routes/content";
 import { curriculumRoutes } from "./routes/curriculum";
 import { documentRoutes, uploadRoutes } from "./routes/documents";
 import { jobRoutes } from "./routes/jobs";
 import { attemptRoutes } from "./routes/attempts";
-import { resultRoutes } from "./routes/results";
+import { resultRoutes, myReviewRoutes } from "./routes/results";
 import { scheduleRoutes } from "./routes/schedule";
 import { myAssignmentRoutes, questionBankRoutes } from "./routes/question-bank";
 
@@ -65,6 +66,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.get("/me", requireUser, (c) => c.json(c.var.user));
 
   app.route("/", accountRoutes);
+  app.route("/", adminRoutes);
   app.route("/", contentRoutes);
   app.route("/", jobRoutes);
   app.route("/", curriculumRoutes);
@@ -74,6 +76,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.route("/", myAssignmentRoutes);
   app.route("/", attemptRoutes);
   app.route("/", resultRoutes);
+  app.route("/", myReviewRoutes);
   app.route("/", scheduleRoutes);
 
   return app;

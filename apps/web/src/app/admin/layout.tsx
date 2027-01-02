@@ -1,4 +1,4 @@
-import { GraduationCap, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { BookOpen, LayoutDashboard, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
@@ -19,7 +19,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               tab: t.nav.adminHome,
               icon: <ShieldCheck size={20} />,
             },
-            { label: t.nav.teachers, icon: <GraduationCap size={20} /> },
+            {
+              label: t.adminPanel.curriculumTab,
+              href: "/admin/curriculum",
+              tab: t.adminPanel.curriculumTab,
+              icon: <BookOpen size={20} />,
+            },
           ],
         },
         {

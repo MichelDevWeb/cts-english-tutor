@@ -8,7 +8,7 @@
 2. Khu học sinh: ít chữ, chữ lớn, nút `lg`, thẻ viền đáy dày (`play`). Khu giáo viên: gọn, thẻ phẳng, ưu tiên bảng và bộ lọc.
 3. Nút, ô nhập và mục menu cao tối thiểu 48px. Chữ đạt tương phản 4.5:1.
 4. Dùng được ở 360px: trang không cuộn ngang, chỉ bảng và thanh menu được cuộn riêng.
-5. Không dùng chữ in hoa toàn bộ. Không truyền nghĩa chỉ bằng màu hay bằng hình Capy: luôn có chữ.
+5. Không dùng chữ in hoa toàn bộ. Không truyền nghĩa chỉ bằng màu hay bằng hình linh vật: luôn có chữ.
 
 ## Token
 
@@ -54,15 +54,26 @@ Trong `apps/web/src/components/`. Dùng lại trước khi viết class mới.
 </PageHeader>
 ```
 
+## Dark Mode trên mobile
+
+`packages/shared/src/theme.ts` dùng bảng màu **Rose Berry & Soft Blush**, giữ `colors` và `skillColors` khớp tuyệt đối với `globals.css` của web (kiểm bởi `theme.test.ts`), đồng thời bổ sung `darkColors`, `darkSkillColors` và `surfaceColors` (`light`/`dark`) cho `apps/mobile`.
+
+- `apps/mobile/app.json` đặt `userInterfaceStyle: "automatic"`. Người dùng có thể chọn `Theo máy / Sáng / Tối` ở mục **Giao diện** trong tab **Tôi** của cả 3 vai trò (`ThemePicker`).
+- Chữ và nền chính trong chế độ tối đạt tương phản tối thiểu 4.5:1 (`ink: #faf5f8` trên `canvas: #120d14` / `surface: #1c1420`).
+
 ## App mobile
 
 Trong `apps/mobile/src/components/`, cùng tên và cùng hình với web khi có thể.
 
-- Chữ: dùng `Text`, `TextInput` từ `text.tsx`, không lấy từ `react-native`. Android cần mỗi độ đậm một font, hai component này tự đổi `fontWeight` thành font Nunito tương ứng.
+- Chữ: dùng `Text`, `TextInput` từ `text.tsx`, không lấy từ `react-native`. Android cần mỗi độ đậm một font, hai component này tự đổi `fontWeight` thành font Nunito tương ứng; `Text` hỗ trợ prop `tabular` (`tabular-nums`) cho điểm số, tiền và giờ.
 - Icon: thêm vào `icons.ts` rồi import từ đó, để app chỉ chứa các icon đang dùng.
-- Capy: `<Mascot pose size />`. Hình lấy từ web: sửa `mascot.tsx` của web rồi chạy `pnpm --filter @cts/mobile build-mascot`.
-- Màn hình tab: `<Screen title onRefresh>` và `useLoad` (tải lại khi mở, kéo để tải lại, `LoadState` khi lỗi mạng).
-- Nút chính cao 60dp, ô trả lời cao từ 64dp.
+- Linh vật: `<Mascot pose size />` dùng bộ 9 ảnh PNG nhân vật chibi trong `apps/mobile/assets/mascot/` (đồng bộ với `apps/web/public/mascot/`).
+- Phân tầng mật độ theo vai trò:
+  - **Học sinh** (`(student)/`, `ui.tsx`): `<Screen title onRefresh>`, nút chính cao 60dp, ô trả lời từ 64dp, thẻ viền đáy dày, linh vật chibi.
+  - **Giáo viên & Admin** (`(teacher)/`, `(admin)/`, `pro-ui.tsx`): `<ProScreen>`, thẻ `ProCard` mảnh kiểu iOS (viền 1px, đổ bóng nhẹ), nút `ProButton` 46dp, `StatCard`, `SegmentedControl` trượt mượt, `BottomSheet` neo đáy ngay từ frame đầu (không nhảy vị trí), `FormField` tích hợp nút hiện/ẩn mật khẩu (`Eye`/`EyeOff`), `SwipeableRow` cho thao tác 1 tay.
+- Nhập liệu native (`input-fields.tsx`): `DateField` và `TimeField` dùng `@react-native-community/datetimepicker`, `CurrencyField` tự định dạng `1.000.000 VND` với bàn phím `number-pad`; các ô điểm/số lượng/SĐT dùng `decimal-pad`/`number-pad`/`phone-pad`.
+- Chuyển động & xúc giác (`motion.tsx`, `lib/haptics.ts`): dùng đường cong mượt `Easing.out(Easing.cubic)` (`180–220ms`, không bounce/spring quá đà), `AnimatedPressable`, `FadeInItem`, `SkeletonCard`, `ToastProvider`; mọi chuyển động tôn trọng `useReducedMotion()`. `useLoad` tải ngay khi mount + khi focus kèm dedupe và timeout 15s để không treo skeleton. Haptics tự bỏ qua an toàn trên web.
+- Tối ưu Android: edge-to-edge mặc định (Android 16+), `expo-system-ui` (nền cửa sổ theo Light/Dark), `softwareKeyboardLayoutMode: "resize"`, đồng bộ nút thanh điều hướng hệ thống (`expo-navigation-bar` `<NavigationBar />`), `includeFontPadding: false` cho Nunito, `android_ripple` (`foreground: true`, `overflow: "hidden"`), `tabBarHideOnKeyboard` + `tabBarAllowFontScaling: false`, `Modal` tràn viền (`statusBarTranslucent`, `navigationBarTranslucent`), và hỗ trợ nút Back phần cứng quay từ chế độ Giáo viên về Quản trị cho Admin. Build APK nội bộ qua `apps/mobile/eas.json` (`pnpm --filter @cts/mobile build:apk`) hoặc GitHub Actions (`Android test APK`).
 
 ## Mẫu trang
 
@@ -77,11 +88,11 @@ Trong `apps/web/src/components/templates/`. Chưa nối dữ liệu thật: nh�
 
 ## Logo và linh vật
 
-Linh vật là Capy, capybara chibi đội quả quýt, quàng khăn teal. Tự vẽ bằng SVG trong code, không dùng ảnh của bên khác.
+Linh vật là nhân vật chibi cô gái đeo kính tròn, tóc buộc đuôi ngựa, áo hồng trên nền Rose Berry & Soft Blush (`#fce7f3`).
 
-- Logo: `components/logo.tsx`. Hình gốc là `app/icon.svg`, cũng là favicon: sửa một chỗ, đổi cả hai.
+- Logo: `components/logo.tsx` (dùng `apps/web/public/brand/logo.png` và `apps/web/src/app/icon.png`); trên mobile dùng `apps/mobile/assets/{icon,splash-icon,android-icon-foreground,android-icon-background,android-icon-monochrome,favicon}.png`.
 - Logo cao tối thiểu 24px trong trang (bản 16px chỉ dành cho favicon). Chừa quanh logo khoảng trống bằng 1/4 chiều cao. Không đổi màu, không kéo méo.
-- Linh vật: `<Mascot pose="..." />`. Chỉ để trang trí (`aria-hidden`). Cử động tắt khi máy bật giảm chuyển động.
+- Linh vật: `<Mascot pose="..." />`. Chỉ để trang trí (`aria-hidden`). Dùng bộ 9 ảnh PNG (`apps/web/public/mascot/*.png` và `apps/mobile/assets/mascot/*.png`).
 
 | Biểu cảm | Dùng khi                     |
 | -------- | ---------------------------- |

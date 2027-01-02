@@ -7,6 +7,7 @@ import {
 } from "@cts/shared";
 import { AssignmentCard, NextAssignment } from "../../components/assignment-card";
 import { LoadState } from "../../components/load-state";
+import { FadeInItem } from "../../components/motion";
 import { ExamCard, LessonCard } from "../../components/schedule";
 import { EmptyState, Heading, Screen } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -26,7 +27,7 @@ async function loadToday() {
 }
 
 /** Hôm nay: one exercise to do now, then the rest, the next lesson and the next exam. */
-export default function TodayScreen() {
+export default function StudentTodayScreen() {
   const { data: session } = authClient.useSession();
   const { data, failed, refreshing, reload } = useLoad(loadToday);
   return (
@@ -46,22 +47,30 @@ function Today({ today, assignments, schedule }: Awaited<ReturnType<typeof loadT
   const exam = schedule.exams.find((e) => e.date >= today);
   return (
     <>
-      {first ? (
-        <NextAssignment assignment={first} />
-      ) : (
-        <EmptyState pose="love" text={t.student.free} />
-      )}
+      <FadeInItem index={0}>
+        {first ? (
+          <NextAssignment assignment={first} />
+        ) : (
+          <EmptyState pose="love" text={t.student.free} />
+        )}
+      </FadeInItem>
       {rest.length > 0 && <Heading>{t.student.todoTitle}</Heading>}
-      {rest.slice(0, MAX_TODO).map((a) => (
-        <AssignmentCard key={a.id} assignment={a} />
+      {rest.slice(0, MAX_TODO).map((a, idx) => (
+        <FadeInItem key={a.id} index={idx + 1}>
+          <AssignmentCard assignment={a} />
+        </FadeInItem>
       ))}
       {lesson && (
-        <>
+        <FadeInItem index={3}>
           <Heading>{t.schedule.myUpcoming}</Heading>
           <LessonCard session={lesson} today={today} />
-        </>
+        </FadeInItem>
       )}
-      {exam && <ExamCard exam={exam} today={today} />}
+      {exam && (
+        <FadeInItem index={4}>
+          <ExamCard exam={exam} today={today} />
+        </FadeInItem>
+      )}
     </>
   );
 }

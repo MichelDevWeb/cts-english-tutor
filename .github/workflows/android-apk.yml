@@ -8,6 +8,8 @@ on:
     paths:
       - .github/workflows/android-apk.yml
       - apps/mobile/app.config.ts
+      - apps/mobile/app.json
+      - apps/mobile/package.json
 
 permissions:
   contents: read

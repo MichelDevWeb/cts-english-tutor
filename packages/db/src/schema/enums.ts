@@ -7,7 +7,9 @@ import {
   QUESTION_TYPES,
   ROLES,
   SCHOOL_STAGES,
+  SESSION_ATTENDANCES,
   SKILLS,
+  TEACHER_APPROVAL_STATUSES,
 } from "@cts/shared";
 
 // Value lists for TEXT columns. Shared ones come from @cts/shared so app and DB stay in sync.
@@ -20,7 +22,9 @@ export {
   QUESTION_TYPES,
   ROLES,
   SCHOOL_STAGES,
+  SESSION_ATTENDANCES,
   SKILLS,
+  TEACHER_APPROVAL_STATUSES,
 };
 
 /** Lesson sections inside a Unit. Structure differs by school stage (see seed lessonTemplates). */

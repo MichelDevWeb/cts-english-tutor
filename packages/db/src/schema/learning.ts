@@ -35,6 +35,9 @@ export const studentProfiles = sqliteTable(
     school: text(),
     province: text(),
     goals: text(),
+    parentName: text(),
+    parentPhone: text(),
+    notes: text(),
   },
   (t) => [
     uniqueIndex("student_profiles_user_uq").on(t.userId),

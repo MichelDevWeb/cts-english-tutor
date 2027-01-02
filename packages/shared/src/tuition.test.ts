@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatVndInput, parseVndInput } from "./schedule";
 import type { SessionView } from "./schedule";
 import { debtMonths, tuitionBalance, tuitionStudents } from "./tuition";
 
@@ -14,6 +15,7 @@ const lesson = (date: string, fee = 200_000, over: Partial<SessionView> = {}): S
   fee,
   plan: "",
   cancelled: false,
+  attendance: "scheduled",
   ...over,
 });
 const paid = (month: string, amount: number, over = {}) => ({
@@ -82,4 +84,13 @@ describe("tuition balance", () => {
     ]);
     expect(tuitionBalance(rows[1]!).status).toBe("none");
   });
+});
+
+it("formats and parses VND input strings", () => {
+  expect(formatVndInput("")).toBe("");
+  expect(formatVndInput("000")).toBe("0");
+  expect(formatVndInput("1000000")).toBe("1.000.000");
+  expect(formatVndInput("250.000đ")).toBe("250.000");
+  expect(parseVndInput("1.000.000")).toBe(1_000_000);
+  expect(parseVndInput("")).toBe(0);
 });

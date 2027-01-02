@@ -1,11 +1,19 @@
-import { ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import { t } from "../lib/i18n";
-import { BigButton, colors, EmptyState } from "./ui";
+import { SkeletonCard } from "./motion";
+import { BigButton, EmptyState } from "./ui";
 
-/** Shown in place of the content while it loads, or when it could not be loaded. */
+/** Shown in place of the content while it loads (skeleton shimmer), or when it fails. */
 export function LoadState({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
-  if (!failed)
-    return <ActivityIndicator size="large" color={colors.primary} style={{ flexGrow: 1 }} />;
+  if (!failed) {
+    return (
+      <View style={{ gap: 12 }}>
+        <SkeletonCard lines={2} />
+        <SkeletonCard lines={2} />
+        <SkeletonCard lines={1} />
+      </View>
+    );
+  }
   return (
     <>
       <EmptyState pose="sad" text={t.play.loadFailed} />

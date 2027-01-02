@@ -6,7 +6,6 @@ import {
   type QuestionResponse,
 } from "@cts/shared";
 import { router } from "expo-router";
-import { ArrowLeft, ArrowRight, Send, X } from "../icons";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
@@ -17,23 +16,24 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated";
 import { api } from "../../lib/api";
+import { haptics } from "../../lib/haptics";
 import { t } from "../../lib/i18n";
+import { useTheme } from "../../lib/theme";
+import { ArrowLeft, ArrowRight, Send, X } from "../icons";
 import { Text } from "../text";
-import { BigButton, colors, EmptyState, IconButton, ProgressBar } from "../ui";
+import { BigButton, EmptyState, IconButton, ProgressBar } from "../ui";
 import { instructionFor, QuestionInput } from "./question-input";
 import { Result } from "./result";
 
-/** Back to where the exercise was opened; a link opened directly has nothing to go back to. */
 const exit = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
 type SaveState = "idle" | "saving" | "saved" | "failed";
 
-/**
- * One question per screen. The draft is saved a second after each change, when the app goes to
- * the background and when the screen is left, so the student continues where they stopped.
- */
 export function Player({ assignmentId }: { assignmentId: string }) {
+  const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const [attempt, setAttempt] = useState<AttemptView | null>(null);
   const [error, setError] = useState<"not_found" | "load" | null>(null);
   const [responses, setResponses] = useState<Record<string, QuestionResponse>>({});
@@ -87,7 +87,6 @@ export function Player({ assignmentId }: { assignmentId: string }) {
     return () => clearTimeout(timer);
   }, [responses, save, flush]);
 
-  // Leaving the app or this screen saves at once.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state !== "active") void flush();
@@ -121,6 +120,7 @@ export function Player({ assignmentId }: { assignmentId: string }) {
   const last = index === qs.length - 1;
 
   const go = (i: number) => {
+    haptics.selection();
     setIndex(i);
     setConfirming(false);
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -135,6 +135,7 @@ export function Player({ assignmentId }: { assignmentId: string }) {
 
   const submit = async () => {
     if (done < qs.length && !confirming) {
+      haptics.warning();
       setConfirming(true);
       return;
     }
@@ -142,8 +143,10 @@ export function Player({ assignmentId }: { assignmentId: string }) {
     try {
       const { attempt: graded } = await api.submitAttempt(attempt.id, { answers: pending() });
       dirty.current.clear();
+      haptics.success();
       setAttempt(graded);
     } catch {
+      haptics.error();
       setSave("failed");
     } finally {
       setSubmitting(false);
@@ -169,13 +172,19 @@ export function Player({ assignmentId }: { assignmentId: string }) {
         <View style={{ flex: 1 }}>
           <ProgressBar value={done / qs.length} />
         </View>
-        <Text style={s.count} accessibilityLabel={`${t.play.question} ${index + 1}/${qs.length}`}>
+        <Text
+          tabular
+          style={[s.count, { color: colors.ink }]}
+          accessibilityLabel={`${t.play.question} ${index + 1}/${qs.length}`}
+        >
           {index + 1}/{qs.length}
         </Text>
       </View>
       <View style={s.info}>
-        <Text style={s.instruction}>{instructionFor(current.question)}</Text>
-        <Text style={s.save} accessibilityLiveRegion="polite">
+        <Text style={[s.instruction, { color: colors.muted }]}>
+          {instructionFor(current.question)}
+        </Text>
+        <Text style={[s.save, { color: colors.muted }]} accessibilityLiveRegion="polite">
           {saveText}
         </Text>
       </View>
@@ -184,9 +193,20 @@ export function Player({ assignmentId }: { assignmentId: string }) {
         contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
-        <QuestionInput key={current.id} q={current.question} value={value} onChange={change} />
+        <Animated.View
+          key={current.id}
+          entering={reduced ? undefined : FadeInRight.duration(200)}
+        >
+          <QuestionInput q={current.question} value={value} onChange={change} />
+        </Animated.View>
         {confirming && (
-          <Text accessibilityRole="alert" style={s.warn}>
+          <Text
+            accessibilityRole="alert"
+            style={[
+              s.warn,
+              { color: colors["accent-dark"], backgroundColor: colors["accent-soft"] },
+            ]}
+          >
             {qs.length - done} {t.play.unanswered}.
           </Text>
         )}
@@ -218,15 +238,13 @@ export function Player({ assignmentId }: { assignmentId: string }) {
 
 const s = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12 },
-  count: { fontSize: 18, fontWeight: "800", color: colors.ink },
+  count: { fontSize: 18, fontWeight: "800" },
   info: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingBottom: 12 },
-  instruction: { flex: 1, fontSize: 17, fontWeight: "700", color: colors.muted },
-  save: { flexShrink: 1, fontSize: 15, color: colors.muted, textAlign: "right" },
+  instruction: { flex: 1, fontSize: 17, fontWeight: "700" },
+  save: { flexShrink: 1, fontSize: 15, textAlign: "right" },
   warn: {
     fontSize: 18,
     fontWeight: "800",
-    color: colors["accent-dark"],
-    backgroundColor: colors["accent-soft"],
     borderRadius: 14,
     padding: 14,
     overflow: "hidden",

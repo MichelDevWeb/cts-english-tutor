@@ -1,5 +1,6 @@
 import { addDays, mondayOf, vietnamToday } from "@cts/shared";
 import { LoadState } from "../../components/load-state";
+import { FadeInItem } from "../../components/motion";
 import { ExamCard, LessonCard, WeekStrip } from "../../components/schedule";
 import { EmptyState, Heading, Screen } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -9,13 +10,12 @@ import { useLoad } from "../../lib/use-load";
 async function load() {
   const today = vietnamToday();
   const monday = mondayOf(today);
-  // From Monday, so the week strip also marks the days that have passed.
   const view = await api.mySchedule({ from: monday, to: addDays(today, 13) });
   return { today, monday, ...view };
 }
 
 /** Lịch học: this week, coming exams and the lessons of the next two weeks. */
-export default function ScheduleScreen() {
+export default function StudentScheduleScreen() {
   const { data, failed, refreshing, reload } = useLoad(load);
   return (
     <Screen title={t.nav.mySchedule} refreshing={refreshing} onRefresh={() => void reload()}>
@@ -28,15 +28,19 @@ function Schedule({ today, monday, sessions, exams }: Awaited<ReturnType<typeof 
   const coming = sessions.filter((s) => s.date >= today);
   return (
     <>
-      <WeekStrip
-        monday={monday}
-        today={today}
-        marked={new Set(sessions.filter((s) => !s.cancelled).map((s) => s.date))}
-      />
+      <FadeInItem index={0}>
+        <WeekStrip
+          monday={monday}
+          today={today}
+          marked={new Set(sessions.filter((s) => !s.cancelled).map((s) => s.date))}
+        />
+      </FadeInItem>
       {exams
         .filter((e) => e.date >= today)
-        .map((e) => (
-          <ExamCard key={e.id} exam={e} today={today} />
+        .map((e, i) => (
+          <FadeInItem key={e.id} index={i + 1}>
+            <ExamCard exam={e} today={today} />
+          </FadeInItem>
         ))}
       {coming.length === 0 ? (
         <EmptyState text={t.schedule.myNoUpcoming} />
@@ -44,7 +48,9 @@ function Schedule({ today, monday, sessions, exams }: Awaited<ReturnType<typeof 
         <Heading>{t.schedule.myUpcoming}</Heading>
       )}
       {coming.map((s, i) => (
-        <LessonCard key={`${s.date}:${i}`} session={s} today={today} />
+        <FadeInItem key={`${s.date}:${i}`} index={Math.min(i + 2, 6)}>
+          <LessonCard session={s} today={today} />
+        </FadeInItem>
       ))}
     </>
   );

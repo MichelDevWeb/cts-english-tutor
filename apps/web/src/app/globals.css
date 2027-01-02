@@ -5,17 +5,17 @@
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 
   /* Same values as packages/shared/src/theme.ts, used by the app (checked by theme.test.ts). */
-  --color-primary: #0f766e;
-  --color-primary-dark: #115e59;
-  --color-primary-soft: #e6f5f2;
-  --color-accent: #f59e0b; /* fills only: too light for text on white */
-  --color-accent-edge: #b45309;
-  --color-accent-dark: #92400e;
-  --color-accent-soft: #fef3c7;
-  --color-ink: #0f172a;
-  --color-muted: #526077;
-  --color-line: #dde5ea;
-  --color-canvas: #f5f8f8;
+  --color-primary: #be185d;
+  --color-primary-dark: #9d174d;
+  --color-primary-soft: #fce7f3;
+  --color-accent: #7c3aed; /* fills only: too light for text on white */
+  --color-accent-edge: #5b21b6;
+  --color-accent-dark: #5b21b6;
+  --color-accent-soft: #ede9fe;
+  --color-ink: #1e1222;
+  --color-muted: #64536b;
+  --color-line: #f0dce5;
+  --color-canvas: #fdf8fa;
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
 
@@ -27,28 +27,6 @@
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
-}
-
-@keyframes capy-wave {
-  50% {
-    transform: rotate(14deg);
-  }
-}
-
-@keyframes capy-breathe {
-  50% {
-    transform: scaleY(1.025);
-  }
-}
-
-.capy-wave {
-  transform-origin: 138px 158px;
-  animation: capy-wave 1.2s ease-in-out infinite;
-}
-
-.capy-breathe {
-  transform-origin: 100px 188px;
-  animation: capy-breathe 3.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

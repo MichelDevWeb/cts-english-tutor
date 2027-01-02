@@ -1,5 +1,5 @@
 import type { Db } from "@cts/db";
-import type { AiJobMessage, Role } from "@cts/shared";
+import type { AiJobMessage, Role, TeacherApprovalStatus } from "@cts/shared";
 import type { Auth } from "./auth/auth";
 import type { FileStore } from "./lib/storage";
 
@@ -19,6 +19,8 @@ export interface Bindings {
    * so uploads go through the web app's /api proxy (fine locally, one extra hop in production).
    */
   UPLOAD_BASE_URL?: string;
+  /** Optional display cap for AI spend on /api/admin/overview (USD). */
+  AI_DAILY_CAP_USD?: string;
 }
 
 export interface Deps {
@@ -40,6 +42,8 @@ export interface SessionUser {
   name: string;
   username: string | null;
   email: string | null;
+  image?: string | null;
+  teacherStatus?: TeacherApprovalStatus | null;
 }
 
 export interface AppEnv {

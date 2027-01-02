@@ -1,7 +1,16 @@
 import { signInPath } from "@cts/shared";
+import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Eye, EyeOff } from "../components/icons";
 import { Mascot } from "../components/mascot";
 import { FadeInItem } from "../components/motion";
 import { ServerField } from "../components/server-field";
@@ -19,6 +28,7 @@ export default function LoginScreen() {
   const { colors, surface } = useTheme();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [hidePassword, setHidePassword] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -54,11 +64,11 @@ export default function LoginScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <FadeInItem index={0} style={{ alignItems: "center", gap: 4 }}>
-            <Mascot pose="wave" size={136} />
+          <FadeInItem index={0} style={{ alignItems: "center", gap: 6 }}>
+            <Mascot pose="wave" size={132} />
             <Text style={[styles.brand, { color: colors.primary }]}>{t.appName}</Text>
             <Text style={[styles.title, { color: colors.ink }]}>{t.signIn.title}</Text>
           </FadeInItem>
@@ -85,22 +95,45 @@ export default function LoginScreen() {
             </View>
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t.signIn.password}</Text>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoComplete="current-password"
+              <View
                 style={[
-                  styles.input,
+                  styles.passwordWrap,
                   {
                     backgroundColor: surface.inputBg,
                     borderColor: colors.line,
-                    color: colors.ink,
                   },
                 ]}
-                accessibilityLabel={t.signIn.password}
-                onSubmitEditing={submit}
-              />
+              >
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={hidePassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  style={[styles.passwordInput, { color: colors.ink }]}
+                  accessibilityLabel={t.signIn.password}
+                  onSubmitEditing={submit}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    hidePassword ? t.studentV2.showPassword : t.studentV2.hidePassword
+                  }
+                  hitSlop={10}
+                  onPress={() => {
+                    haptics.selection();
+                    setHidePassword((v) => !v);
+                  }}
+                  style={styles.eyeBtn}
+                >
+                  {hidePassword ? (
+                    <Eye size={22} color={colors.muted} />
+                  ) : (
+                    <EyeOff size={22} color={colors.primary} />
+                  )}
+                </Pressable>
+              </View>
             </View>
             {error && (
               <Text style={[styles.error, { color: colors.danger }]} accessibilityRole="alert">
@@ -112,6 +145,15 @@ export default function LoginScreen() {
               onPress={submit}
               loading={loading}
             />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/register-teacher")}
+              style={styles.registerLink}
+            >
+              <Text style={{ fontSize: 15, fontWeight: "700", color: colors["primary-dark"] }}>
+                {t.teacherProfile.registerCta}
+              </Text>
+            </Pressable>
           </FadeInItem>
           {TEST_BUILD && <ServerField />}
         </ScrollView>
@@ -139,7 +181,26 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 16,
     paddingHorizontal: 16,
-    fontSize: 19,
+    fontSize: 18,
   },
+  passwordWrap: {
+    minHeight: 56,
+    borderWidth: 2,
+    borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: 16,
+    paddingRight: 10,
+  },
+  passwordInput: {
+    flex: 1,
+    fontSize: 18,
+    paddingVertical: 12,
+  },
+  eyeBtn: { padding: 8 },
   error: { fontSize: 16, fontWeight: "700" },
+  registerLink: {
+    alignItems: "center",
+    paddingVertical: 10,
+  },
 });

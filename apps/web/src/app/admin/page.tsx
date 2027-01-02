@@ -38,6 +38,11 @@ export default async function AdminHome() {
             <span className="text-sm font-bold text-muted">{t.adminPanel.teachersCount}</span>
           </div>
           <p className="text-3xl font-extrabold tabular-nums">{overview.teacherCount}</p>
+          {overview.pendingTeacherCount > 0 && (
+            <p className="text-xs font-bold text-accent-dark tabular-nums">
+              {overview.pendingTeacherCount} {t.teacherProfile.pendingApprovals}
+            </p>
+          )}
         </Card>
         <Card className="space-y-2">
           <div className="flex items-center gap-2.5 text-primary-dark">

@@ -107,8 +107,18 @@ export function ChoiceContent({
   );
 }
 
-/** Initials in a circle: the last two words of a Vietnamese name ("Nguyễn Minh An" → MA). */
-export function Avatar({ name }: { name: string }) {
+/** Initials in a circle, or the user's avatar photo when present. */
+export function Avatar({ name, image }: { name: string; image?: string | null }) {
+  if (image) {
+    return (
+      <img
+        src={image}
+        alt=""
+        aria-hidden
+        className="size-10 shrink-0 rounded-full object-cover ring-1 ring-line"
+      />
+    );
+  }
   const words = name.trim().split(/\s+/).slice(-2);
   return (
     <span

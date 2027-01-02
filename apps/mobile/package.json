@@ -6,6 +6,7 @@
     "@better-auth/expo": "1.7.30",
     "@cts/shared": "workspace:*",
     "@expo-google-fonts/nunito": "^0.4.2",
+    "@react-native-community/datetimepicker": "9.2.1",
     "better-auth": "1.7.30",
     "expo": "~58.1.3",
     "expo-clipboard": "~58.0.4",

@@ -1,10 +1,15 @@
-import type { Role } from "./roles";
+import type { Role, TeacherApprovalStatus } from "./roles";
 import type {
   CreateInviteInput,
   CreateStudentInput,
   CreateTeacherInput,
   RedeemInviteInput,
+  RegisterTeacherInput,
+  ReviewTeacherInput,
+  TeacherProfileView,
+  UpdateStudentInput,
   UpdateTeacherInput,
+  UpdateTeacherProfileInput,
 } from "./accounts";
 import type { CurriculumOverview } from "./curriculum";
 import type {
@@ -34,6 +39,7 @@ import type {
   QuestionStat,
   StudentProgressRow,
   StudentResultsView,
+  StudentReviewView,
   TeacherAttemptView,
 } from "./results";
 import type {
@@ -61,6 +67,8 @@ export interface Me {
   name: string;
   username: string | null;
   email: string | null;
+  image?: string | null;
+  teacherStatus?: TeacherApprovalStatus | null;
 }
 
 export interface StudentSummary {
@@ -69,6 +77,9 @@ export interface StudentSummary {
   username: string | null;
   gradeId: string;
   teacherId: string;
+  parentName?: string | null;
+  parentPhone?: string | null;
+  notes?: string | null;
 }
 
 export interface CreatedStudent {
@@ -97,12 +108,23 @@ export interface TeacherSummary {
   id: string;
   name: string;
   email: string | null;
+  image: string | null;
+  status: TeacherApprovalStatus;
+  phone: string | null;
+  bankName: string | null;
+  bankAccountNumber: string | null;
+  bankAccountHolder: string | null;
+  address: string | null;
+  bio: string | null;
+  gradeLevels: number[];
+  rejectionReason: string | null;
   studentCount: number;
   createdAt: string;
 }
 
 export interface AdminOverview {
   teacherCount: number;
+  pendingTeacherCount: number;
   studentCount: number;
   activeJobCount: number;
   failedJobCount: number;
@@ -167,6 +189,11 @@ export function createApiClient(opts: ApiClientOptions) {
 
   return {
     me: () => request<Me>("GET", "/me"),
+    registerTeacher: (input: RegisterTeacherInput) =>
+      request<TeacherProfileView>("POST", "/teacher/register", input),
+    getTeacherProfile: () => request<TeacherProfileView>("GET", "/teacher/profile"),
+    updateTeacherProfile: (input: UpdateTeacherProfileInput) =>
+      request<TeacherProfileView>("PATCH", "/teacher/profile", input),
     adminOverview: (month?: string) =>
       request<AdminOverview>("GET", `/admin/overview${queryString({ month })}`),
     listTeachers: () => request<{ teachers: TeacherSummary[] }>("GET", "/admin/teachers"),
@@ -178,9 +205,14 @@ export function createApiClient(opts: ApiClientOptions) {
         `/admin/teachers/${encodeURIComponent(id)}`,
         input,
       ),
+    reviewTeacher: (id: string, input: ReviewTeacherInput) =>
+      request<TeacherProfileView>("POST", `/admin/teachers/${encodeURIComponent(id)}/review`, input),
     listStudents: () => request<{ students: StudentSummary[] }>("GET", "/teacher/students"),
     getStudent: (id: string) =>
       request<StudentSummary>("GET", `/teacher/students/${encodeURIComponent(id)}`),
+    updateStudent: (id: string, input: UpdateStudentInput) =>
+      request<StudentSummary>("PATCH", `/teacher/students/${encodeURIComponent(id)}`, input),
+    myReview: () => request<StudentReviewView>("GET", "/me/review"),
     createStudent: (input: CreateStudentInput) =>
       request<CreatedStudent>("POST", "/teacher/students", input),
     createInvite: (input: Partial<CreateInviteInput> & Pick<CreateInviteInput, "gradeLevel">) =>

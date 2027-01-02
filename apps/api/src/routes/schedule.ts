@@ -129,6 +129,7 @@ async function loadSessions(
     fee: s.fee,
     plan: s.plan,
     cancelled: s.cancelled,
+    attendance: s.attendance,
   }));
   return { sessions: expandSessions(slots, stored, from, to), slots };
 }
@@ -158,6 +159,7 @@ const sessionValues = (input: SaveSessionInput) => ({
   fee: input.fee,
   plan: input.plan,
   cancelled: input.cancelled,
+  attendance: input.attendance ?? (input.cancelled ? "absent" : "scheduled"),
 });
 
 const staff = requireRole("teacher", "admin");

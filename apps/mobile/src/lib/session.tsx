@@ -1,4 +1,4 @@
-import type { Me } from "@cts/shared";
+import type { Me, TeacherApprovalStatus } from "@cts/shared";
 import {
   createContext,
   useCallback,
@@ -11,7 +11,7 @@ import {
 import { api } from "./api";
 import { authClient } from "./auth-client";
 
-export type Workspace = "student" | "teacher" | "admin";
+export type Workspace = "student" | "teacher" | "teacher-pending" | "admin";
 
 interface AppSessionValue {
   hasSession: boolean;
@@ -21,6 +21,7 @@ interface AppSessionValue {
   meError: boolean;
   reloadMe: () => Promise<void>;
   workspace: Workspace;
+  teacherStatus: TeacherApprovalStatus | null;
   adminMode: "admin" | "teacher";
   setAdminMode: (mode: "admin" | "teacher") => void;
   isAdminInTeacherMode: boolean;
@@ -68,8 +69,17 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   }, [userId, reloadMe]);
 
   const role = me?.role ?? (session?.user as { role?: string } | undefined)?.role;
+  const teacherStatus: TeacherApprovalStatus | null =
+    role === "teacher" ? (me?.teacherStatus ?? "approved") : null;
+
   const workspace: Workspace =
-    role === "admin" ? adminMode : role === "teacher" ? "teacher" : "student";
+    role === "admin"
+      ? adminMode
+      : role === "teacher"
+        ? teacherStatus === "approved"
+          ? "teacher"
+          : "teacher-pending"
+        : "student";
 
   const signOut = useCallback(async () => {
     setMe(null);
@@ -86,12 +96,25 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       meError,
       reloadMe,
       workspace,
+      teacherStatus,
       adminMode,
       setAdminMode,
       isAdminInTeacherMode: role === "admin" && adminMode === "teacher",
       signOut,
     }),
-    [session, sessionPending, me, meLoading, meError, reloadMe, workspace, adminMode, role, signOut],
+    [
+      session,
+      sessionPending,
+      me,
+      meLoading,
+      meError,
+      reloadMe,
+      workspace,
+      teacherStatus,
+      adminMode,
+      role,
+      signOut,
+    ],
   );
 
   return <AppSessionContext.Provider value={value}>{children}</AppSessionContext.Provider>;

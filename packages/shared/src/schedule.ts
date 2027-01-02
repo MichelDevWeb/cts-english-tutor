@@ -14,6 +14,11 @@ export const monthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, "month 
 const MINUTES_PER_DAY = 24 * 60;
 export const MAX_FEE = 100_000_000;
 
+/** Attendance status of a lesson session. */
+export const SESSION_ATTENDANCES = ["scheduled", "present", "absent", "late"] as const;
+export const sessionAttendanceSchema = z.enum(SESSION_ATTENDANCES);
+export type SessionAttendance = z.infer<typeof sessionAttendanceSchema>;
+
 const timeFields = {
   startMinute: z
     .number()
@@ -57,6 +62,7 @@ const sessionFields = {
   /** What to study in this lesson; the student sees it. */
   plan: z.string().trim().max(2000),
   cancelled: z.boolean(),
+  attendance: sessionAttendanceSchema.optional(),
 };
 /** Body of PUT /api/teacher/sessions/:id and PUT /api/teacher/slots/:id/sessions/:date. */
 export const saveSessionSchema = z.object(sessionFields).refine(endsSameDay, SAME_DAY);
@@ -122,6 +128,7 @@ export interface SessionView {
   fee: number;
   plan: string;
   cancelled: boolean;
+  attendance: SessionAttendance;
 }
 
 export interface ExamView {
@@ -289,6 +296,7 @@ export function expandSessions(
         fee: slot.fee,
         plan: "",
         cancelled: false,
+        attendance: "scheduled",
       });
     }
   }
@@ -343,4 +351,17 @@ export function tuitionRows(sessions: SessionView[], today: string): TuitionRow[
 /** 200000 → "200.000 ₫" */
 export function formatVnd(amount: number): string {
   return `${String(amount).replace(/\B(?=(\d{3})+$)/g, ".")} ₫`;
+}
+
+/** "1000000" or "1.000.000" → "1.000.000" (empty when no digits). */
+export function formatVndInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+$)/g, ".");
+}
+
+/** "1.000.000" → 1000000 (0 when empty). */
+export function parseVndInput(text: string): number {
+  const digits = text.replace(/\D/g, "");
+  return digits ? Number(digits) : 0;
 }

@@ -35,6 +35,7 @@ import {
   Undo2,
   UserPlus,
 } from "./icons";
+import { CurrencyField, formatVndInput, parseVndInput } from "./input-fields";
 import { AnimatedPressable, FadeInItem, SkeletonCard, useToast } from "./motion";
 import {
   Avatar,
@@ -411,6 +412,25 @@ function TuitionView() {
   const paymentKey = `cts-payment-info:${me?.id ?? "anon"}`;
   const [paymentInfo, setPaymentInfo] = useState(() => getStoredItem(paymentKey) ?? "");
 
+  // If teacher hasn't saved custom paymentInfo locally yet, pre-fill from teacher profile bank details.
+  const loadProfile = useCallback(async () => {
+    if (paymentInfo.trim()) return null;
+    try {
+      const prof = await api.getTeacherProfile();
+      const line = [prof.bankName, prof.bankAccountNumber, prof.bankAccountHolder]
+        .filter(Boolean)
+        .join(" - ");
+      if (line) {
+        setPaymentInfo(line);
+        setStoredItem(paymentKey, line);
+      }
+      return prof;
+    } catch {
+      return null;
+    }
+  }, [paymentInfo, paymentKey]);
+  useLoad(loadProfile);
+
   const [payStudent, setPayStudent] = useState<TuitionStudent | null>(null);
   const [payAmount, setPayAmount] = useState("");
   const [payNote, setPayNote] = useState("");
@@ -450,7 +470,7 @@ function TuitionView() {
 
   async function saveManualPayment() {
     if (!payStudent) return;
-    const amount = Number(payAmount.replace(/[^0-9]/g, ""));
+    const amount = parseVndInput(payAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
       toast.show(t.adminPanel.saveFailed, "error");
       return;
@@ -626,7 +646,7 @@ function TuitionView() {
                         label={paid ? "Sửa khoản thu" : t.mobileTeacher.markPaid}
                         onPress={() => {
                           setPayStudent(s);
-                          setPayAmount(String(s.payment?.amount ?? Math.max(0, due)));
+                          setPayAmount(formatVndInput(String(s.payment?.amount ?? Math.max(0, due))));
                           setPayNote(s.payment?.note ?? "");
                         }}
                         style={{ flex: 1 }}
@@ -653,11 +673,10 @@ function TuitionView() {
         title={payStudent ? `${payStudent.studentName} · ${formatMonth(month)}` : ""}
         onClose={() => setPayStudent(null)}
       >
-        <FormField
-          label="Số tiền đã đóng (VND)"
+        <CurrencyField
+          label="Số tiền đã đóng"
           value={payAmount}
           onChangeText={setPayAmount}
-          keyboardType="number-pad"
         />
         <FormField label="Ghi chú riêng (không gửi phụ huynh)" value={payNote} onChangeText={setPayNote} />
         <ProButton

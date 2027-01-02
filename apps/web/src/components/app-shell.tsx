@@ -32,7 +32,7 @@ export async function AppShell({
             <Logo size={36} />
           </Link>
           <div className="flex min-w-0 items-center gap-2">
-            <Avatar name={me.name} />
+            <Avatar name={me.name} image={me.image} />
             <span className="hidden min-w-0 leading-tight sm:block">
               <span className="block truncate font-extrabold">{me.name}</span>
               <span className="block text-xs text-muted">{t.roles[me.role]}</span>

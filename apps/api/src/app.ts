@@ -11,7 +11,7 @@ import { curriculumRoutes } from "./routes/curriculum";
 import { documentRoutes, uploadRoutes } from "./routes/documents";
 import { jobRoutes } from "./routes/jobs";
 import { attemptRoutes } from "./routes/attempts";
-import { resultRoutes } from "./routes/results";
+import { resultRoutes, myReviewRoutes } from "./routes/results";
 import { scheduleRoutes } from "./routes/schedule";
 import { myAssignmentRoutes, questionBankRoutes } from "./routes/question-bank";
 
@@ -76,6 +76,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.route("/", myAssignmentRoutes);
   app.route("/", attemptRoutes);
   app.route("/", resultRoutes);
+  app.route("/", myReviewRoutes);
   app.route("/", scheduleRoutes);
 
   return app;

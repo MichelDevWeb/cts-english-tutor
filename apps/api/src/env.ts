@@ -1,5 +1,5 @@
 import type { Db } from "@cts/db";
-import type { AiJobMessage, Role } from "@cts/shared";
+import type { AiJobMessage, Role, TeacherApprovalStatus } from "@cts/shared";
 import type { Auth } from "./auth/auth";
 import type { FileStore } from "./lib/storage";
 
@@ -42,6 +42,8 @@ export interface SessionUser {
   name: string;
   username: string | null;
   email: string | null;
+  image?: string | null;
+  teacherStatus?: TeacherApprovalStatus | null;
 }
 
 export interface AppEnv {

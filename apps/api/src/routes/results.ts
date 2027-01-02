@@ -1,18 +1,21 @@
 import { schema } from "@cts/db";
 import {
   averageTen,
+  correctAnswerText,
   gradeAnswerSchema,
   gradeQuestion,
   isOverdue,
   responseSchema,
   toTenPointScale,
   totalScore,
+  vietnamToday,
   type Question,
   type StudentProgressRow,
   type StudentResultsView,
+  type StudentReviewView,
   type TeacherAttemptView,
 } from "@cts/shared";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv, Deps, SessionUser } from "../env";
 import { HttpError, readJson } from "../http";
@@ -27,6 +30,7 @@ const {
   questionSetItems,
   questionSets,
   questions,
+  studentExams,
   studentProfiles,
   users,
 } = schema;
@@ -244,3 +248,69 @@ export const resultRoutes = new Hono<AppEnv>()
     };
     return c.json(view);
   });
+
+/** Student review tab: upcoming exams + recently missed questions with Vietnamese explanations. */
+export const myReviewRoutes = new Hono<AppEnv>().get(
+  "/me/review",
+  requireRole("student"),
+  async (c) => {
+    const { db } = c.var.deps;
+    const me = c.var.user;
+    const today = vietnamToday();
+
+    const [exams, wrongRows] = await Promise.all([
+      db
+        .select({
+          id: studentExams.id,
+          title: studentExams.title,
+          date: studentExams.date,
+          focus: studentExams.focus,
+        })
+        .from(studentExams)
+        .where(and(eq(studentExams.studentId, me.id), gte(studentExams.date, today)))
+        .orderBy(asc(studentExams.date)),
+      db
+        .select({
+          questionId: questions.id,
+          questionBody: questions.body,
+          response: answers.response,
+          setTitle: questionSets.title,
+          submittedAt: attempts.submittedAt,
+        })
+        .from(answers)
+        .innerJoin(attempts, eq(answers.attemptId, attempts.id))
+        .innerJoin(questionSets, eq(attempts.setId, questionSets.id))
+        .innerJoin(questions, eq(answers.questionId, questions.id))
+        .where(
+          and(
+            eq(attempts.studentId, me.id),
+            isNotNull(attempts.submittedAt),
+            eq(answers.isCorrect, false),
+          ),
+        )
+        .orderBy(desc(attempts.submittedAt))
+        .limit(40),
+    ]);
+
+    const seen = new Set<string>();
+    const missedItems: StudentReviewView["missedItems"] = [];
+    for (const row of wrongRows) {
+      if (seen.has(row.questionId)) continue;
+      seen.add(row.questionId);
+      const question = row.questionBody as unknown as Question;
+      const parsed = responseSchema.safeParse(row.response);
+      missedItems.push({
+        questionId: row.questionId,
+        setTitle: row.setTitle,
+        submittedAt: row.submittedAt!.toISOString(),
+        question,
+        studentResponse: parsed.success ? parsed.data : null,
+        correctAnswer: correctAnswerText(question),
+        explanationVi: question.explanationVi,
+      });
+      if (missedItems.length >= 25) break;
+    }
+
+    return c.json({ exams, missedItems } satisfies StudentReviewView);
+  },
+);

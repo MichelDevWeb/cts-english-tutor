@@ -42,6 +42,11 @@ function RootNavigator() {
     >
       <Stack.Protected guard={!hasSession}>
         <Stack.Screen name="login" options={{ animation: "fade" }} />
+        <Stack.Screen name="register-teacher" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasSession && workspace === "teacher-pending"}>
+        <Stack.Screen name="teacher-pending" options={{ animation: "fade" }} />
       </Stack.Protected>
 
       <Stack.Protected guard={hasSession && workspace === "student"}>
@@ -57,7 +62,9 @@ function RootNavigator() {
         <Stack.Screen name="teacher/document/[id]" />
         <Stack.Screen name="teacher/document/upload" />
         <Stack.Screen name="teacher/set/[id]" />
+        <Stack.Screen name="teacher/set/new" />
         <Stack.Screen name="teacher/jobs" />
+        <Stack.Screen name="teacher/profile" />
         <Stack.Screen name="admin/curriculum" />
       </Stack.Protected>
 

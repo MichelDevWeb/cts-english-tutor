@@ -12,3 +12,8 @@ export type ContentStatus = z.infer<typeof contentStatusSchema>;
 export function isVisibleToStudents(status: ContentStatus): boolean {
   return status === "approved";
 }
+
+/** Approval status of a teacher account/proposal. Legacy teachers without a profile row count as `approved`. */
+export const TEACHER_APPROVAL_STATUSES = ["pending", "approved", "rejected"] as const;
+export const teacherApprovalStatusSchema = z.enum(TEACHER_APPROVAL_STATUSES);
+export type TeacherApprovalStatus = z.infer<typeof teacherApprovalStatusSchema>;

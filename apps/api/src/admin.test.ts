@@ -116,6 +116,112 @@ describe("admin routes & access control", () => {
     expect(data.aiCostTodayMicroUsd).toBe(250_000);
     expect(data.aiCostMonthMicroUsd).toBe(250_000);
     expect(data.aiDailyCapUsd).toBe(5);
+    expect(data.pendingTeacherCount).toBe(0);
+  });
+
+  it("handles teacher self-registration, pending block, profile edit, avatar, reject, resubmit, and approve", async () => {
+    const s = await setup();
+    // Self-register a new teacher
+    const reg = await s.call("POST", "/teacher/register", {
+      body: {
+        name: "Thầy Nam",
+        email: "nam@cts.vn",
+        phone: "0901234567",
+        password: "password-123",
+        gradeLevels: [6, 7],
+      },
+    });
+    expect(reg.status).toBe(201);
+    const created = (await reg.json()) as { id: string; status: string };
+    expect(created.status).toBe("pending");
+
+    // Pending teacher can sign in, check profile, update bank details, and upload avatar
+    const namCookie = await s.signInEmail("nam@cts.vn", "password-123");
+    const me = (await (await s.call("GET", "/me", { cookie: namCookie })).json()) as {
+      teacherStatus: string;
+    };
+    expect(me.teacherStatus).toBe("pending");
+
+    // Blocked from teaching APIs
+    const blockedStudents = await s.call("GET", "/teacher/students", { cookie: namCookie });
+    expect(blockedStudents.status).toBe(403);
+    expect(await blockedStudents.json()).toMatchObject({ error: "teacher_pending_approval" });
+
+    // Allowed to update own profile
+    const prof = await s.call("PATCH", "/teacher/profile", {
+      cookie: namCookie,
+      body: { bankName: "VCB", bankAccountNumber: "0123456789", bankAccountHolder: "NGUYEN NAM" },
+    });
+    expect(prof.status).toBe(200);
+    expect(await prof.json()).toMatchObject({ bankName: "VCB", status: "pending" });
+
+    // Admin sees pendingTeacherCount = 1 and rejects
+    const ov = (await (await s.call("GET", "/admin/overview", { cookie: s.admin.cookie })).json()) as AdminOverview;
+    expect(ov.pendingTeacherCount).toBe(1);
+
+    const rej = await s.call("POST", `/admin/teachers/${created.id}/review`, {
+      cookie: s.admin.cookie,
+      body: { decision: "reject", reason: "Thiếu ảnh đại diện" },
+    });
+    expect(rej.status).toBe(200);
+    expect(await rej.json()).toMatchObject({ status: "rejected", rejectionReason: "Thiếu ảnh đại diện" });
+
+    // Teacher resubmits
+    const resub = await s.call("PATCH", "/teacher/profile", {
+      cookie: namCookie,
+      body: { bio: "5 năm kinh nghiệm", resubmit: true },
+    });
+    expect(resub.status).toBe(200);
+    expect(await resub.json()).toMatchObject({ status: "pending", rejectionReason: null });
+
+    // Admin approves -> teacher gains access
+    const appRes = await s.call("POST", `/admin/teachers/${created.id}/review`, {
+      cookie: s.admin.cookie,
+      body: { decision: "approve" },
+    });
+    expect(appRes.status).toBe(200);
+    expect((await s.call("GET", "/teacher/students", { cookie: namCookie })).status).toBe(200);
+
+    // Non-admin cannot review
+    expect(
+      (
+        await s.call("POST", `/admin/teachers/${created.id}/review`, {
+          cookie: s.teacherA.cookie,
+          body: { decision: "approve" },
+        })
+      ).status,
+    ).toBe(403);
+  });
+
+  it("updates student profile with parent info and notes (404 for another teacher)", async () => {
+    const s = await setup();
+    const other = await s.call("PATCH", `/teacher/students/${s.studentA.id}`, {
+      cookie: s.teacherB.cookie,
+      body: { notes: "Nope" },
+    });
+    expect(other.status).toBe(404);
+
+    const ok = await s.call("PATCH", `/teacher/students/${s.studentA.id}`, {
+      cookie: s.teacherA.cookie,
+      body: { name: "Lan Anh", gradeLevel: 7, parentName: "Mẹ Lan", parentPhone: "0988776655", notes: "Chăm học" },
+    });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({
+      name: "Lan Anh",
+      gradeId: "grade:7",
+      parentName: "Mẹ Lan",
+      parentPhone: "0988776655",
+      notes: "Chăm học",
+    });
+  });
+
+  it("protects /me/review to students only", async () => {
+    const s = await setup();
+    expect((await s.call("GET", "/me/review")).status).toBe(401);
+    expect((await s.call("GET", "/me/review", { cookie: s.teacherA.cookie })).status).toBe(403);
+    const res = await s.call("GET", "/me/review", { cookie: s.studentA.cookie });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ exams: [], missedItems: [] });
   });
 });
 

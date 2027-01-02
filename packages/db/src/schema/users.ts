@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { baseColumns, inList, timestamp } from "./common";
-import { ROLES } from "./enums";
+import { ROLES, TEACHER_APPROVAL_STATUSES } from "./enums";
 
 /**
  * App users, also Better Auth's `user` model (apps/api/src/auth).
@@ -99,5 +99,30 @@ export const inviteCodes = sqliteTable(
     uniqueIndex("invite_codes_code_uq").on(t.code),
     index("invite_codes_teacher_idx").on(t.teacherId),
     check("invite_codes_grade_range", sql`${t.gradeLevel} between 1 and 12`),
+  ],
+);
+
+/** Extended profile and admin approval state for teacher accounts. Legacy teachers without a row count as approved. */
+export const teacherProfiles = sqliteTable(
+  "teacher_profiles",
+  {
+    ...baseColumns,
+    userId: ownerId(),
+    status: text({ enum: TEACHER_APPROVAL_STATUSES }).notNull().default("pending"),
+    phone: text(),
+    bankName: text(),
+    bankAccountNumber: text(),
+    bankAccountHolder: text(),
+    address: text(),
+    bio: text(),
+    gradeLevels: text({ mode: "json" }).$type<number[]>().notNull().default([]),
+    rejectionReason: text(),
+    reviewedBy: text().references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp(),
+  },
+  (t) => [
+    uniqueIndex("teacher_profiles_user_uq").on(t.userId),
+    index("teacher_profiles_status_idx").on(t.status),
+    check("teacher_profiles_status_ck", inList(t.status, TEACHER_APPROVAL_STATUSES)),
   ],
 );

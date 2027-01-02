@@ -16,6 +16,8 @@ export { default as CircleX } from "lucide-react-native/icons/circle-x";
 export { default as ClipboardList } from "lucide-react-native/icons/clipboard-list";
 export { default as Clock } from "lucide-react-native/icons/clock";
 export { default as Copy } from "lucide-react-native/icons/copy";
+export { default as Eye } from "lucide-react-native/icons/eye";
+export { default as EyeOff } from "lucide-react-native/icons/eye-off";
 export { default as FileText } from "lucide-react-native/icons/file-text";
 export { default as FileUp } from "lucide-react-native/icons/file-up";
 export { default as FolderOpen } from "lucide-react-native/icons/folder-open";

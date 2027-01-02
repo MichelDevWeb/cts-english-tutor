@@ -42,6 +42,7 @@ const session = (over: Partial<SessionView> = {}): SessionView => ({
   fee: 200_000,
   plan: "",
   cancelled: false,
+  attendance: "scheduled",
   ...over,
 });
 const dates = (list: SessionView[]) => list.map((s) => s.date);

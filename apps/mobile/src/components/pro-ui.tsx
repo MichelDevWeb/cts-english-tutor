@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,24 +16,30 @@ import {
 } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
-  FadeIn,
-  FadeOut,
-  SlideInDown,
-  SlideOutDown,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { API_URL } from "../lib/config";
 import { haptics } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { useAppSession } from "../lib/session";
 import { useTheme, type ThemeMode } from "../lib/theme";
-import { ArrowLeft, ArrowLeftRight, ChevronRight, Search, X, type LucideIcon } from "./icons";
-import { AnimatedPressable, SPRING_SNAPPY } from "./motion";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Search,
+  X,
+  type LucideIcon,
+} from "./icons";
+import { AnimatedPressable, SMOOTH_EASE } from "./motion";
 import { Text, TextInput } from "./text";
 
-/** Crisp iOS-style card for Teacher & Admin screens. */
+/** Crisp card for Teacher & Admin screens. */
 export function ProCard({
   style,
   children,
@@ -148,8 +155,30 @@ export function Badge({
   );
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+export function Avatar({
+  name,
+  image,
+  size = 40,
+}: {
+  name: string;
+  image?: string | null;
+  size?: number;
+}) {
   const { colors } = useTheme();
+  if (image) {
+    const uri = image.startsWith("http") ? image : `${API_URL}${image}`;
+    return (
+      <Image
+        source={{ uri }}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors["primary-soft"],
+        }}
+      />
+    );
+  }
   const initials = name
     .trim()
     .split(/\s+/)
@@ -167,7 +196,13 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
         justifyContent: "center",
       }}
     >
-      <Text style={{ fontSize: Math.round(size * 0.36), fontWeight: "800", color: colors["primary-dark"] }}>
+      <Text
+        style={{
+          fontSize: Math.round(size * 0.36),
+          fontWeight: "800",
+          color: colors["primary-dark"],
+        }}
+      >
         {initials || "?"}
       </Text>
     </View>
@@ -246,7 +281,7 @@ export function StatCard({
   );
 }
 
-/** Animated iOS-style sliding segmented control. */
+/** Smooth, non-bouncing segmented control. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -266,7 +301,9 @@ export function SegmentedControl<T extends string>({
   const x = useSharedValue(0);
 
   useEffect(() => {
-    if (segWidth > 0) x.value = withSpring(idx * segWidth, SPRING_SNAPPY);
+    if (segWidth > 0) {
+      x.value = withTiming(idx * segWidth, { duration: 190, easing: SMOOTH_EASE });
+    }
   }, [idx, segWidth, x]);
 
   const thumbStyle = useAnimatedStyle(() => ({
@@ -328,7 +365,10 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-/** Smooth modal bottom sheet with backdrop tap & keyboard avoidance. */
+/**
+ * Bottom sheet anchored immediately at the bottom edge from frame 0,
+ * sliding smoothly without bounce or delayed repositioning.
+ */
 export function BottomSheet({
   visible,
   title,
@@ -342,6 +382,26 @@ export function BottomSheet({
 }) {
   const { colors, surface } = useTheme();
   const insets = useSafeAreaInsets();
+  const translateY = useSharedValue(480);
+  const opacity = useSharedValue(0);
+
+  useEffect(() => {
+    if (visible) {
+      opacity.value = withTiming(1, { duration: 170, easing: SMOOTH_EASE });
+      translateY.value = withTiming(0, { duration: 220, easing: SMOOTH_EASE });
+    } else {
+      opacity.value = 0;
+      translateY.value = 480;
+    }
+  }, [visible, opacity, translateY]);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  if (!visible) return null;
+
   return (
     <Modal
       visible={visible}
@@ -351,21 +411,22 @@ export function BottomSheet({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <View style={p.sheetRoot}>
+      <View style={p.sheetRoot}>
+        <Animated.View
+          style={[p.backdrop, { backgroundColor: surface.overlay }, backdropStyle]}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+            accessibilityLabel={t.mobileTeacher.close}
+          />
+        </Animated.View>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={p.sheetAvoid}
+          pointerEvents="box-none"
+        >
           <Animated.View
-            entering={FadeIn.duration(160)}
-            exiting={FadeOut.duration(140)}
-            style={[p.backdrop, { backgroundColor: surface.overlay }]}
-          >
-            <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t.mobileTeacher.close} />
-          </Animated.View>
-          <Animated.View
-            entering={SlideInDown.springify().damping(24).stiffness(240)}
-            exiting={SlideOutDown.duration(160)}
             style={[
               p.sheet,
               {
@@ -373,6 +434,7 @@ export function BottomSheet({
                 borderColor: colors.line,
                 paddingBottom: Math.max(insets.bottom, 16) + 12,
               },
+              sheetStyle,
             ]}
           >
             <View style={[p.grabber, { backgroundColor: colors.line }]} />
@@ -397,8 +459,8 @@ export function BottomSheet({
               {children}
             </ScrollView>
           </Animated.View>
-        </View>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -543,34 +605,65 @@ export function FormField({
   onChangeText: (v: string) => void;
   placeholder?: string;
   secureTextEntry?: boolean;
-  keyboardType?: "default" | "email-address" | "numeric" | "number-pad";
+  keyboardType?: "default" | "email-address" | "numeric" | "number-pad" | "decimal-pad" | "phone-pad";
   autoCapitalize?: "none" | "sentences" | "words";
   multiline?: boolean;
 }) {
   const { colors, surface } = useTheme();
+  const [hidden, setHidden] = useState(Boolean(secureTextEntry));
+  const isPassword = Boolean(secureTextEntry);
+
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 14, fontWeight: "700", color: colors.muted }}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        secureTextEntry={secureTextEntry}
-        keyboardType={keyboardType}
-        autoCapitalize={autoCapitalize ?? (keyboardType === "email-address" ? "none" : "sentences")}
-        autoCorrect={!secureTextEntry && keyboardType !== "email-address"}
-        multiline={multiline}
+      <View
         style={[
-          p.input,
-          multiline && { minHeight: 84, textAlignVertical: "top", paddingTop: 10 },
-          { backgroundColor: surface.inputBg, borderColor: colors.line, color: colors.ink },
+          p.inputWrap,
+          multiline && { minHeight: 84, alignItems: "flex-start" },
+          { backgroundColor: surface.inputBg, borderColor: colors.line },
         ]}
-      />
+      >
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          secureTextEntry={isPassword && hidden}
+          keyboardType={keyboardType}
+          autoCapitalize={
+            autoCapitalize ?? (isPassword || keyboardType === "email-address" ? "none" : "sentences")
+          }
+          autoCorrect={!isPassword && keyboardType !== "email-address"}
+          multiline={multiline}
+          style={[
+            p.inputInner,
+            multiline && { minHeight: 80, textAlignVertical: "top", paddingTop: 10 },
+            { color: colors.ink },
+          ]}
+        />
+        {isPassword && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? t.studentV2.showPassword : t.studentV2.hidePassword}
+            onPress={() => {
+              haptics.selection();
+              setHidden((v) => !v);
+            }}
+            hitSlop={8}
+            style={p.eyeBtn}
+          >
+            {hidden ? (
+              <Eye size={19} color={colors.muted} />
+            ) : (
+              <EyeOff size={19} color={colors.primary} />
+            )}
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
 
-/** Tab/Stack screen shell for Teacher & Admin with compact iOS header. */
+/** Tab/Stack screen shell for Teacher & Admin with compact header. */
 export function ProScreen({
   title,
   subtitle,
@@ -705,6 +798,7 @@ const p = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
   title: { fontSize: 26, lineHeight: 32, fontWeight: "800" },
   subtitle: { fontSize: 14, lineHeight: 20, marginTop: 1 },
@@ -719,7 +813,7 @@ const p = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     padding: 14,
-    shadowColor: "#0f172a",
+    shadowColor: "#1e1222",
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
@@ -745,7 +839,7 @@ const p = StyleSheet.create({
     borderWidth: 1,
     padding: 13,
     gap: 4,
-    shadowColor: "#0f172a",
+    shadowColor: "#1e1222",
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
@@ -788,6 +882,7 @@ const p = StyleSheet.create({
   },
   segText: { fontSize: 14 },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
+  sheetAvoid: { justifyContent: "flex-end" },
   backdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
   sheet: {
     borderTopLeftRadius: 24,
@@ -795,7 +890,7 @@ const p = StyleSheet.create({
     borderTopWidth: 1,
     paddingHorizontal: 18,
     paddingTop: 10,
-    maxHeight: "88%",
+    maxHeight: "90%",
     gap: 12,
     elevation: 16,
   },
@@ -846,13 +941,17 @@ const p = StyleSheet.create({
     minHeight: 44,
   },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 8 },
-  input: {
+  inputWrap: {
     minHeight: 46,
     borderWidth: 1,
     borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 12,
-    fontSize: 16,
+    gap: 8,
   },
+  inputInner: { flex: 1, fontSize: 16, paddingVertical: 10 },
+  eyeBtn: { padding: 4 },
   menuRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Check, Send } from "../../../components/icons";
+import { DateField } from "../../../components/input-fields";
 import { SkeletonCard, useToast } from "../../../components/motion";
 import {
   Badge,
-  FormField,
   ProButton,
   ProCard,
   ProScreen,
@@ -115,11 +115,10 @@ export default function TeacherSetDetailScreen() {
                 );
               })}
             </View>
-            <FormField
-              label={t.mobileTeacher.dueDateLabel}
+            <DateField
+              label="Hạn nộp (tùy chọn)"
               value={dueDate}
-              onChangeText={setDueDate}
-              placeholder="2027-01-15"
+              onChange={setDueDate}
             />
             <ProButton
               label={`${t.mobileTeacher.assignSet}${picked.length > 0 ? ` (${picked.length})` : ""}`}

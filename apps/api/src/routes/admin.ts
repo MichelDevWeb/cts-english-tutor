@@ -12,7 +12,7 @@ import { HttpError } from "../http";
 import { requireRole } from "../middleware";
 import { computeMonthlyTuition } from "./schedule";
 
-const { aiJobs, aiUsage, users } = schema;
+const { aiJobs, aiUsage, teacherProfiles, users } = schema;
 
 const DEFAULT_DAILY_CAP_USD = 5;
 
@@ -36,12 +36,16 @@ export const adminRoutes = new Hono<AppEnv>().get(
     const monthStart = new Date(`${month.data}-01T00:00:00+07:00`);
     const { db } = c.var.deps;
 
-    const [roleRows, activeRows, failedRows, todaySpend, monthSpend, tuition] = await Promise.all([
+    const [roleRows, pendingTeachers, activeRows, failedRows, todaySpend, monthSpend, tuition] = await Promise.all([
       db
         .select({ role: users.role, count: sql<number>`count(*)` })
         .from(users)
         .where(inArray(users.role, ["teacher", "student"]))
         .groupBy(users.role),
+      db
+        .select({ id: teacherProfiles.id })
+        .from(teacherProfiles)
+        .where(eq(teacherProfiles.status, "pending")),
       db
         .select({ id: aiJobs.id })
         .from(aiJobs)
@@ -75,6 +79,7 @@ export const adminRoutes = new Hono<AppEnv>().get(
 
     const overview: AdminOverview = {
       teacherCount,
+      pendingTeacherCount: pendingTeachers.length,
       studentCount,
       activeJobCount: activeRows.length,
       failedJobCount: failedRows.length,

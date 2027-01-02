@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Banknote,
   BookOpen,
+  CircleAlert,
   GraduationCap,
   Sparkles,
   Users,
@@ -60,7 +61,22 @@ export default function AdminHomeScreen() {
         </ProCard>
       ) : data ? (
         <>
-          <FadeInItem index={0} style={st.grid}>
+          {data.pendingTeacherCount > 0 && (
+            <FadeInItem index={0}>
+              <StatCard
+                icon={CircleAlert}
+                label={t.teacherProfile.pendingApprovals}
+                value={String(data.pendingTeacherCount)}
+                tone="accent"
+                hint="Bấm để xem hồ sơ & phê duyệt giáo viên mới."
+                onPress={() =>
+                  router.push({ pathname: "/(admin)/teachers", params: { status: "pending" } })
+                }
+              />
+            </FadeInItem>
+          )}
+
+          <FadeInItem index={1} style={st.grid}>
             <StatCard
               icon={GraduationCap}
               label={t.adminPanel.teachersCount}
@@ -75,7 +91,7 @@ export default function AdminHomeScreen() {
             />
           </FadeInItem>
 
-          <FadeInItem index={1}>
+          <FadeInItem index={2}>
             <StatCard
               icon={Sparkles}
               label={t.adminPanel.aiToday}
@@ -91,25 +107,29 @@ export default function AdminHomeScreen() {
             />
           </FadeInItem>
 
-          <FadeInItem index={2} style={st.grid}>
+          <FadeInItem index={3} style={st.grid}>
             <StatCard
               icon={Banknote}
               label={t.adminPanel.tuitionCollected}
               value={formatVnd(data.tuitionCollectedVnd)}
               tone="primary"
-              onPress={() => router.push({ pathname: "/(admin)/operations", params: { tab: "tuition" } })}
+              onPress={() =>
+                router.push({ pathname: "/(admin)/operations", params: { tab: "tuition" } })
+              }
             />
             <StatCard
               icon={Banknote}
               label={t.adminPanel.tuitionDue}
               value={formatVnd(data.tuitionDueVnd)}
               tone={data.tuitionDueVnd > 0 ? "danger" : "primary"}
-              onPress={() => router.push({ pathname: "/(admin)/operations", params: { tab: "tuition" } })}
+              onPress={() =>
+                router.push({ pathname: "/(admin)/operations", params: { tab: "tuition" } })
+              }
             />
           </FadeInItem>
 
           <SectionHeader title={t.adminPanel.quickActions} />
-          <FadeInItem index={3}>
+          <FadeInItem index={4}>
             <ProCard style={{ paddingVertical: 6 }}>
               <MenuRow
                 icon={GraduationCap}

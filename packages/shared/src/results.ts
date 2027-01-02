@@ -103,6 +103,21 @@ export function formatScore(score: number): string {
 /** How the result screen greets the student. */
 export type ResultMood = "handedIn" | "great" | "good" | "keepTrying";
 
+export interface ReviewMissedItem {
+  questionId: string;
+  setTitle: string;
+  submittedAt: string;
+  question: Question;
+  studentResponse: QuestionResponse | null;
+  correctAnswer: string;
+  explanationVi: string;
+}
+
+export interface StudentReviewView {
+  exams: { id: string; title: string; date: string; focus: string }[];
+  missedItems: ReviewMissedItem[];
+}
+
 /** "handedIn" while no answer is graded yet: a 0 there would not be a real score. */
 export function resultMood(r: { scoreTen: number; pending: number; items: unknown[] }): ResultMood {
   if (r.pending === r.items.length) return "handedIn";

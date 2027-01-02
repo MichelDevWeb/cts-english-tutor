@@ -1,7 +1,7 @@
 import { formatScore, resultMood, type AttemptView, type ResultMood } from "@cts/shared";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import Animated, { useReducedMotion, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { t } from "../../lib/i18n";
 import { useTheme } from "../../lib/theme";
 import { BookOpen, CircleCheck, CircleX, Clock } from "../icons";
@@ -30,7 +30,7 @@ export function Result({ attempt, onExit }: { attempt: AttemptView; onExit: () =
     <View style={{ flex: 1, gap: 12 }}>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 12 }}>
         <Animated.View
-          entering={reduced ? undefined : ZoomIn.springify().damping(16)}
+          entering={reduced ? undefined : FadeIn.duration(220)}
           style={{ alignItems: "center", gap: 4 }}
         >
           <Mascot pose={POSE[mood]} size={140} />

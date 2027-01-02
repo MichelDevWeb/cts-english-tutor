@@ -7,6 +7,7 @@ import {
   LogOut,
   PenLine,
   Sparkles,
+  UserRound,
 } from "../../components/icons";
 import {
   Avatar,
@@ -34,7 +35,7 @@ export default function TeacherMeScreen() {
   return (
     <ProScreen title={t.nav.me} showWorkspaceBanner={false}>
       <ProCard style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-        <Avatar name={me?.name ?? "?"} size={56} />
+        <Avatar name={me?.name ?? "?"} image={me?.image} size={56} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 20, fontWeight: "800", color: colors.ink }}>
             {me?.name ?? t.loading}
@@ -46,6 +47,12 @@ export default function TeacherMeScreen() {
       </ProCard>
 
       <ProCard style={{ paddingVertical: 6 }}>
+        <MenuRow
+          icon={UserRound}
+          label={t.teacherProfile.profileTitle}
+          onPress={() => router.push("/teacher/profile")}
+        />
+        <View style={{ height: 1, backgroundColor: colors.line }} />
         <MenuRow
           icon={PenLine}
           label={t.nav.grading}

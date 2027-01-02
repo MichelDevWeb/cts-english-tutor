@@ -14,6 +14,7 @@ Mục lục cho người và cho Claude Code (CLI). Đọc file này đầu mỗ
 | [`phases/phase-ui.md`](phases/phase-ui.md) | Bộ giao diện web (UI-0 đến UI-4): trạng thái, nghiệm thu.                                                                                                                                                      | Tra cứu                             |
 | [`DESIGN.md`](DESIGN.md)                   | Hệ thống thiết kế web: token, component, mẫu trang, logo và linh vật Capy.                                                                                                                                     | Trước khi làm hoặc sửa màn hình web |
 | [`TODO.md`](TODO.md)                       | Việc còn tồn: cần bạn làm, để sau, hoặc nợ kỹ thuật.                                                                                                                                                           | Khi chọn việc tiếp theo             |
+| [`plans/v2-brand-onboarding-ux-expansion.md`](plans/v2-brand-onboarding-ux-expansion.md) | Master Plan v2: Hệ màu Rose Berry & linh vật mới, sửa animation/BottomSheet/skeleton/inputs, luồng đăng ký & phê duyệt giáo viên (`migration 0009`), lịch tháng, quản lý HS, ngân hàng câu hỏi & ôn thi mobile. | Theo dõi tiến độ v2 |
 
 ## Giao một task cho Claude Code
 

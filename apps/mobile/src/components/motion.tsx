@@ -18,14 +18,14 @@ import {
   type ViewStyle,
 } from "react-native";
 import Animated, {
-  FadeInDown,
-  FadeOutUp,
+  Easing,
+  FadeIn,
+  FadeOut,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,12 +36,13 @@ import { Text } from "./text";
 
 const ReanimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export const SPRING_SNAPPY = { damping: 18, stiffness: 320, mass: 0.7 } as const;
+/** Smooth, zero-bounce easing curve used across the whole app. */
+export const SMOOTH_EASE = Easing.out(Easing.cubic);
 
-/** Pressable with crisp spring scale feedback (iOS) and ripple (Android). */
+/** Pressable with subtle, non-bouncing scale feedback (iOS) and clipped ripple (Android). */
 export function AnimatedPressable({
   style,
-  scaleTo = 0.97,
+  scaleTo = 0.985,
   haptic,
   onPressIn,
   onPressOut,
@@ -70,17 +71,21 @@ export function AnimatedPressable({
       android_ripple={
         Platform.OS === "android"
           ? {
-              color: isDark ? "rgba(255,255,255,0.10)" : "rgba(15,118,110,0.12)",
+              color: isDark ? "rgba(255,255,255,0.10)" : "rgba(190,24,93,0.10)",
               foreground: true,
             }
           : undefined
       }
       onPressIn={(e) => {
-        if (!reduced && !disabled) scale.value = withSpring(scaleTo, SPRING_SNAPPY);
+        if (!reduced && !disabled) {
+          scale.value = withTiming(scaleTo, { duration: 90, easing: SMOOTH_EASE });
+        }
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        if (!reduced) scale.value = withSpring(1, SPRING_SNAPPY);
+        if (!reduced) {
+          scale.value = withTiming(1, { duration: 140, easing: SMOOTH_EASE });
+        }
         onPressOut?.(e);
       }}
       onPress={(e) => {
@@ -94,7 +99,7 @@ export function AnimatedPressable({
   );
 }
 
-/** Staggered entrance wrapper that honours the system Reduced Motion setting. */
+/** Gentle, non-bouncing fade-in wrapper that honours Reduced Motion. */
 export function FadeInItem({
   index = 0,
   style,
@@ -108,7 +113,7 @@ export function FadeInItem({
   if (reduced) return <View style={style}>{children}</View>;
   return (
     <Animated.View
-      entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(240).springify().damping(20)}
+      entering={FadeIn.delay(Math.min(index, 4) * 28).duration(180).easing(SMOOTH_EASE)}
       style={style}
     >
       {children}
@@ -135,7 +140,7 @@ export function Skeleton({
   useEffect(() => {
     if (reduced) return;
     opacity.value = withRepeat(
-      withSequence(withTiming(1, { duration: 700 }), withTiming(0.45, { duration: 700 })),
+      withSequence(withTiming(1, { duration: 650 }), withTiming(0.45, { duration: 650 })),
       -1,
       true,
     );
@@ -241,8 +246,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         >
           <Animated.View
             key={toast.id}
-            entering={FadeInDown.duration(180)}
-            exiting={FadeOutUp.duration(160)}
+            entering={FadeIn.duration(160).easing(SMOOTH_EASE)}
+            exiting={FadeOut.duration(140)}
             accessibilityLiveRegion="polite"
             style={[
               sk.toast,
@@ -290,7 +295,7 @@ const sk = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 16,
     borderWidth: 1.5,
-    shadowColor: "#000",
+    shadowColor: "#1e1222",
     shadowOpacity: 0.14,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },

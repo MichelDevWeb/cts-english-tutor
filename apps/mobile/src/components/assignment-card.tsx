@@ -74,7 +74,7 @@ export function NextAssignment({ assignment: a }: { assignment: MyAssignmentView
   const { isDark } = useTheme();
   const started = a.status === "in_progress";
   return (
-    <View style={[s.hero, { backgroundColor: isDark ? "#0f4c46" : "#115e59" }]}>
+    <View style={[s.hero, { backgroundColor: isDark ? "#6b123b" : "#9d174d" }]}>
       <View style={{ flex: 1, gap: 10 }}>
         <View>
           <Text style={s.heroHint}>{started ? t.student.resumeTitle : t.student.nextTitle}</Text>

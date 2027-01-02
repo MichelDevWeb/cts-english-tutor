@@ -7,8 +7,12 @@ import { ServerField } from "../components/server-field";
 import { Text, TextInput } from "../components/text";
 import { BigButton, colors } from "../components/ui";
 import { authClient } from "../lib/auth-client";
-import { TEST_BUILD } from "../lib/config";
+import { API_URL, TEST_BUILD } from "../lib/config";
 import { t } from "../lib/i18n";
+
+/** Test builds also say which server was called and what went wrong. */
+const withDetail = (message: string, detail: string) =>
+  TEST_BUILD ? `${message}\n${API_URL}: ${detail}` : message;
 
 export default function LoginScreen() {
   const [identifier, setIdentifier] = useState("");
@@ -26,10 +30,19 @@ export default function LoginScreen() {
         path === "/sign-in/email"
           ? await authClient.signIn.email({ email: creds.email!, password })
           : await authClient.signIn.username({ username: creds.username!, password });
-      if (res.error) setError(t.signIn.failed);
+      if (res.error) {
+        const { status, message, statusText } = res.error;
+        // 4xx other than a refused origin or too many tries is a wrong name or password.
+        const wrong = status >= 400 && status < 500 && status !== 403 && status !== 429;
+        setError(
+          wrong
+            ? t.signIn.failed
+            : withDetail(t.signIn.networkError, `${status} ${message ?? statusText}`),
+        );
+      }
       // On success the session updates and the root layout switches to the tabs.
-    } catch {
-      setError(t.signIn.networkError);
+    } catch (err) {
+      setError(withDetail(t.signIn.networkError, err instanceof Error ? err.message : String(err)));
     } finally {
       setLoading(false);
     }

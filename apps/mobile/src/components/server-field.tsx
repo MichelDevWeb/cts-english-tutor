@@ -4,11 +4,13 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { API_URL, saveServer } from "../lib/config";
 import { t } from "../lib/i18n";
+import { useTheme } from "../lib/theme";
 import { Text, TextInput } from "./text";
-import { BigButton, colors } from "./ui";
+import { BigButton } from "./ui";
 
 /** Test builds: the address of the computer that runs the API. Saved only when it answers. */
 export function ServerField() {
+  const { colors, surface } = useTheme();
   const [value, setValue] = useState(API_URL);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,8 +32,8 @@ export function ServerField() {
   }
 
   return (
-    <View style={s.box}>
-      <Text style={s.label}>{t.signIn.server}</Text>
+    <View style={[s.box, { borderColor: colors.line }]}>
+      <Text style={[s.label, { color: colors.ink }]}>{t.signIn.server}</Text>
       <TextInput
         value={value}
         onChangeText={setValue}
@@ -40,7 +42,10 @@ export function ServerField() {
         keyboardType="url"
         placeholder="192.168.1.10"
         accessibilityLabel={t.signIn.server}
-        style={s.input}
+        style={[
+          s.input,
+          { backgroundColor: surface.inputBg, borderColor: colors.line, color: colors.ink },
+        ]}
       />
       {failed && (
         <Text accessibilityRole="alert" style={{ fontSize: 16, color: colors.danger }}>
@@ -58,16 +63,13 @@ export function ServerField() {
 }
 
 const s = StyleSheet.create({
-  box: { gap: 8, marginTop: 8, paddingTop: 16, borderTopWidth: 1, borderColor: colors.line },
-  label: { fontSize: 16, fontWeight: "700", color: colors.ink },
+  box: { gap: 8, marginTop: 8, paddingTop: 16, borderTopWidth: 1 },
+  label: { fontSize: 16, fontWeight: "700" },
   input: {
     minHeight: 56,
     borderWidth: 2,
-    borderColor: colors.line,
     borderRadius: 16,
     paddingHorizontal: 16,
     fontSize: 18,
-    backgroundColor: "#fff",
-    color: colors.ink,
   },
 });

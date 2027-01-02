@@ -1,10 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Player } from "../../components/player/player";
-import { colors } from "../../components/ui";
+import { useTheme } from "../../lib/theme";
 
 export default function AssignmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { colors } = useTheme();
   return (
     <SafeAreaView
       edges={["top", "bottom", "left", "right"]}

@@ -1,38 +1,90 @@
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ToastProvider } from "../components/motion";
 import { fonts } from "../components/text";
-import { colors } from "../components/ui";
-import { authClient } from "../lib/auth-client";
+import { AppSessionProvider, useAppSession } from "../lib/session";
+import { ThemeProvider, useTheme } from "../lib/theme";
 
-/** Root: show the sign-in screen until there is a session, then the tabs. */
-export default function RootLayout() {
-  const { data: session, isPending } = authClient.useSession();
-
-  // On an error the system font is used: text matters more than the font.
+function RootNavigator() {
+  const { hasSession, sessionPending, meLoading, me, workspace } = useAppSession();
+  const { colors } = useTheme();
   const [fontsLoaded, fontError] = useFonts(fonts);
 
-  if (isPending || (!fontsLoaded && !fontError)) {
+  if (
+    sessionPending ||
+    (!fontsLoaded && !fontError) ||
+    (hasSession && meLoading && !me)
+  ) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: colors.canvas,
+        }}
+      >
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={!!session}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="assignment/[id]" />
-        </Stack.Protected>
-        <Stack.Protected guard={!session}>
-          <Stack.Screen name="login" />
-        </Stack.Protected>
-      </Stack>
-    </>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.canvas },
+        animation: Platform.OS === "android" ? "slide_from_right" : "ios_from_right",
+      }}
+    >
+      <Stack.Protected guard={!hasSession}>
+        <Stack.Screen name="login" options={{ animation: "fade" }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasSession && workspace === "student"}>
+        <Stack.Screen name="(student)" options={{ animation: "fade" }} />
+        <Stack.Screen name="assignment/[id]" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasSession && workspace === "teacher"}>
+        <Stack.Screen name="(teacher)" options={{ animation: "fade" }} />
+        <Stack.Screen name="teacher/grading" />
+        <Stack.Screen name="teacher/attempt/[id]" />
+        <Stack.Screen name="teacher/student/[id]" />
+        <Stack.Screen name="teacher/document/[id]" />
+        <Stack.Screen name="teacher/document/upload" />
+        <Stack.Screen name="teacher/set/[id]" />
+        <Stack.Screen name="teacher/jobs" />
+        <Stack.Screen name="admin/curriculum" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasSession && workspace === "admin"}>
+        <Stack.Screen name="(admin)" options={{ animation: "fade" }} />
+        <Stack.Screen name="admin/curriculum" />
+        <Stack.Screen name="teacher/jobs" />
+        <Stack.Screen name="teacher/student/[id]" />
+        <Stack.Screen name="teacher/attempt/[id]" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+/** Root: gestures, dark-mode theme, floating toasts, session/role router. */
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <AppSessionProvider>
+              <RootNavigator />
+            </AppSessionProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

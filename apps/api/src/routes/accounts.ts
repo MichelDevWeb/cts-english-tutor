@@ -4,16 +4,18 @@ import {
   createStudentSchema,
   createTeacherSchema,
   redeemInviteSchema,
+  updateTeacherSchema,
 } from "@cts/shared";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createUserWithPassword } from "../auth/accounts";
 import { studentEmail } from "../auth/auth";
+import { hashPassword } from "../auth/password";
 import type { AppEnv, Deps } from "../env";
 import { HttpError, readJson } from "../http";
 import { requireRole } from "../middleware";
 
-const { users, studentProfiles, inviteCodes, grades } = schema;
+const { accounts, users, studentProfiles, inviteCodes, grades } = schema;
 
 const gradeId = (level: number) => `grade:${level}`;
 
@@ -70,6 +72,33 @@ function inviteCode(length = 8) {
 }
 
 export const accountRoutes = new Hono<AppEnv>()
+  // Admin lists all teachers with their student counts.
+  .get("/admin/teachers", requireRole("admin"), async (c) => {
+    const { db } = c.var.deps;
+    const rows = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        createdAt: users.createdAt,
+        studentCount: sql<number>`count(${studentProfiles.userId})`,
+      })
+      .from(users)
+      .leftJoin(studentProfiles, eq(studentProfiles.teacherId, users.id))
+      .where(eq(users.role, "teacher"))
+      .groupBy(users.id)
+      .orderBy(desc(users.createdAt));
+    return c.json({
+      teachers: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        email: r.email,
+        studentCount: Number(r.studentCount),
+        createdAt: r.createdAt.toISOString(),
+      })),
+    });
+  })
+
   // Admin creates teacher accounts (public sign-up is disabled).
   .post("/admin/teachers", requireRole("admin"), async (c) => {
     const input = await readJson(c, createTeacherSchema);
@@ -82,6 +111,36 @@ export const accountRoutes = new Hono<AppEnv>()
     if (exists) throw new HttpError(409, "email_taken");
     const user = await createUserWithPassword(deps.auth, { ...input, role: "teacher" });
     return c.json({ id: user.id, name: input.name, email: input.email }, 201);
+  })
+
+  // Admin updates a teacher's name and/or resets their password (PBKDF2 via Web Crypto).
+  .patch("/admin/teachers/:id", requireRole("admin"), async (c) => {
+    const input = await readJson(c, updateTeacherSchema);
+    const { db } = c.var.deps;
+    const id = c.req.param("id");
+    const [teacher] = await db
+      .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+      .from(users)
+      .where(and(eq(users.id, id), eq(users.role, "teacher")))
+      .limit(1);
+    if (!teacher) throw new HttpError(404, "not_found");
+
+    let nextName = teacher.name;
+    if (input.name !== undefined) {
+      nextName = input.name;
+      await db
+        .update(users)
+        .set({ name: input.name, updatedAt: new Date() })
+        .where(eq(users.id, id));
+    }
+    if (input.password !== undefined) {
+      const hashed = await hashPassword(input.password);
+      await db
+        .update(accounts)
+        .set({ password: hashed, updatedAt: new Date() })
+        .where(and(eq(accounts.userId, id), eq(accounts.providerId, "credential")));
+    }
+    return c.json({ id: teacher.id, name: nextName, email: teacher.email });
   })
 
   .post("/teacher/students", requireRole("teacher"), async (c) => {
@@ -142,6 +201,34 @@ export const accountRoutes = new Hono<AppEnv>()
       expiresAt,
     });
     return c.json({ code, gradeLevel: input.gradeLevel, expiresAt: expiresAt.toISOString() }, 201);
+  })
+
+  .get("/teacher/invites", requireRole("teacher", "admin"), async (c) => {
+    const { db } = c.var.deps;
+    const me = c.var.user;
+    const rows = await db
+      .select({
+        id: inviteCodes.id,
+        code: inviteCodes.code,
+        gradeLevel: inviteCodes.gradeLevel,
+        expiresAt: inviteCodes.expiresAt,
+        usedAt: inviteCodes.usedAt,
+        createdAt: inviteCodes.createdAt,
+      })
+      .from(inviteCodes)
+      .where(me.role === "admin" ? undefined : eq(inviteCodes.teacherId, me.id))
+      .orderBy(desc(inviteCodes.createdAt))
+      .limit(50);
+    return c.json({
+      invites: rows.map((r) => ({
+        id: r.id,
+        code: r.code,
+        gradeLevel: r.gradeLevel,
+        expiresAt: r.expiresAt.toISOString(),
+        usedAt: r.usedAt ? r.usedAt.toISOString() : null,
+        createdAt: r.createdAt.toISOString(),
+      })),
+    });
   })
 
   // Public: a student signs up with a teacher's invite code, then signs in with the username.

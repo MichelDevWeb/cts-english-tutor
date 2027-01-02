@@ -5,6 +5,7 @@ import type { AppEnv, Bindings, Deps } from "./env";
 import { HttpError } from "./http";
 import { requireUser } from "./middleware";
 import { accountRoutes } from "./routes/accounts";
+import { adminRoutes } from "./routes/admin";
 import { contentRoutes } from "./routes/content";
 import { curriculumRoutes } from "./routes/curriculum";
 import { documentRoutes, uploadRoutes } from "./routes/documents";
@@ -65,6 +66,7 @@ export function createApp(getDeps: (env: Bindings) => Deps) {
   app.get("/me", requireUser, (c) => c.json(c.var.user));
 
   app.route("/", accountRoutes);
+  app.route("/", adminRoutes);
   app.route("/", contentRoutes);
   app.route("/", jobRoutes);
   app.route("/", curriculumRoutes);

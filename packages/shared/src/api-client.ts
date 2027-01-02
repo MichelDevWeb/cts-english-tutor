@@ -1,5 +1,12 @@
 import type { Role } from "./roles";
-import type { CreateInviteInput, CreateStudentInput, RedeemInviteInput } from "./accounts";
+import type {
+  CreateInviteInput,
+  CreateStudentInput,
+  CreateTeacherInput,
+  RedeemInviteInput,
+  UpdateTeacherInput,
+} from "./accounts";
+import type { CurriculumOverview } from "./curriculum";
 import type {
   CompleteUploadInput,
   CreateUploadInput,
@@ -77,6 +84,36 @@ export interface Invite {
   expiresAt: string;
 }
 
+export interface InviteSummary {
+  id: string;
+  code: string;
+  gradeLevel: number;
+  expiresAt: string;
+  usedAt: string | null;
+  createdAt: string;
+}
+
+export interface TeacherSummary {
+  id: string;
+  name: string;
+  email: string | null;
+  studentCount: number;
+  createdAt: string;
+}
+
+export interface AdminOverview {
+  teacherCount: number;
+  studentCount: number;
+  activeJobCount: number;
+  failedJobCount: number;
+  aiCostTodayMicroUsd: number;
+  aiCostMonthMicroUsd: number;
+  aiDailyCapUsd: number;
+  month: string;
+  tuitionCollectedVnd: number;
+  tuitionDueVnd: number;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -130,11 +167,25 @@ export function createApiClient(opts: ApiClientOptions) {
 
   return {
     me: () => request<Me>("GET", "/me"),
+    adminOverview: (month?: string) =>
+      request<AdminOverview>("GET", `/admin/overview${queryString({ month })}`),
+    listTeachers: () => request<{ teachers: TeacherSummary[] }>("GET", "/admin/teachers"),
+    createTeacher: (input: CreateTeacherInput) =>
+      request<{ id: string; name: string; email: string }>("POST", "/admin/teachers", input),
+    updateTeacher: (id: string, input: UpdateTeacherInput) =>
+      request<{ id: string; name: string; email: string }>(
+        "PATCH",
+        `/admin/teachers/${encodeURIComponent(id)}`,
+        input,
+      ),
     listStudents: () => request<{ students: StudentSummary[] }>("GET", "/teacher/students"),
+    getStudent: (id: string) =>
+      request<StudentSummary>("GET", `/teacher/students/${encodeURIComponent(id)}`),
     createStudent: (input: CreateStudentInput) =>
       request<CreatedStudent>("POST", "/teacher/students", input),
     createInvite: (input: Partial<CreateInviteInput> & Pick<CreateInviteInput, "gradeLevel">) =>
       request<Invite>("POST", "/teacher/invites", input),
+    listInvites: () => request<{ invites: InviteSummary[] }>("GET", "/teacher/invites"),
     redeemInvite: (input: RedeemInviteInput) =>
       request<CreatedStudent>("POST", "/invites/redeem", input),
     createSampleJob: (input: CreateSampleJobInput) =>
@@ -247,6 +298,7 @@ export function createApiClient(opts: ApiClientOptions) {
         `/me/attempts/${encodeURIComponent(id)}/submit`,
         input,
       ),
+    curriculumOverview: () => request<CurriculumOverview>("GET", "/curriculum/overview"),
     listUnits: (gradeLevel: number) =>
       request<{ units: UnitOption[] }>("GET", `/curriculum/units?gradeLevel=${gradeLevel}`),
     listDocuments: (query: ListDocumentsQuery = {}) =>

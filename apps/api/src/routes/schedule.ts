@@ -162,6 +162,41 @@ const sessionValues = (input: SaveSessionInput) => ({
 
 const staff = requireRole("teacher", "admin");
 
+/** Computes monthly tuition view for a teacher (own students) or admin (all students). */
+export async function computeMonthlyTuition(
+  deps: Deps,
+  user: SessionUser,
+  month: string,
+): Promise<TuitionView> {
+  const { from, to } = monthRange(month);
+  const today = vietnamToday();
+  const debt = debtMonths(month, today);
+  const p = tuitionPayments;
+  const [{ sessions }, earlier, payments] = await Promise.all([
+    loadSessions(deps, (t) => own(t, user), from, to),
+    loadSessions(
+      deps,
+      (t) => own(t, user),
+      monthRange(debt.first).from,
+      monthRange(debt.last).to,
+    ),
+    deps.db
+      .select({
+        studentId: p.studentId,
+        studentName: users.name,
+        month: p.month,
+        amount: p.amount,
+        paidOn: p.paidOn,
+        note: p.note,
+      })
+      .from(p)
+      .innerJoin(users, eq(p.studentId, users.id))
+      .where(and(own(p, user), or(eq(p.month, month), between(p.month, debt.first, debt.last)))),
+  ]);
+  const students = tuitionStudents(month, today, sessions, earlier.sessions, payments);
+  return { month, students, sessions };
+}
+
 export const scheduleRoutes = new Hono<AppEnv>()
   .get("/teacher/schedule", staff, async (c) => {
     const { from, to } = readQuery(c, scheduleQuerySchema);
@@ -175,34 +210,7 @@ export const scheduleRoutes = new Hono<AppEnv>()
 
   .get("/teacher/tuition", staff, async (c) => {
     const { month } = readQuery(c, tuitionQuerySchema);
-    const { deps, user } = c.var;
-    const { from, to } = monthRange(month);
-    const today = vietnamToday();
-    const debt = debtMonths(month, today);
-    const p = tuitionPayments;
-    const [{ sessions }, earlier, payments] = await Promise.all([
-      loadSessions(deps, (t) => own(t, user), from, to),
-      loadSessions(
-        deps,
-        (t) => own(t, user),
-        monthRange(debt.first).from,
-        monthRange(debt.last).to,
-      ),
-      deps.db
-        .select({
-          studentId: p.studentId,
-          studentName: users.name,
-          month: p.month,
-          amount: p.amount,
-          paidOn: p.paidOn,
-          note: p.note,
-        })
-        .from(p)
-        .innerJoin(users, eq(p.studentId, users.id))
-        .where(and(own(p, user), or(eq(p.month, month), between(p.month, debt.first, debt.last)))),
-    ]);
-    const students = tuitionStudents(month, today, sessions, earlier.sessions, payments);
-    return c.json({ month, students, sessions } satisfies TuitionView);
+    return c.json(await computeMonthlyTuition(c.var.deps, c.var.user, month));
   })
 
   // Marks a month as paid, or corrects the amount: one row per student and month.

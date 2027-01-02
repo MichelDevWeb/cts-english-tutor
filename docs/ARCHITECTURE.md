@@ -21,7 +21,7 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | Thư mục           | Vai trò                                                                                                                                      | Chạy ở đâu          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `apps/web`        | Trang giáo viên, admin, học sinh. Server component gọi API qua `serverApi`, kiểm tra vai trò rồi chuyển trang.                               | Workers (OpenNext)  |
-| `apps/mobile`     | App học sinh. Expo Router, `Stack.Protected` chọn giữa màn đăng nhập và 5 tab (Hôm nay, Lịch học, Bài tập, Ôn tập, Tôi). Nút tối thiểu 56dp. | Thiết bị            |
+| `apps/mobile`     | App hợp nhất cho cả 3 vai trò (Học sinh, Giáo viên, Admin). Expo Router + `Stack.Protected` chọn không gian theo role (Admin chuyển qua lại được chế độ Giáo viên). Dùng `react-native-reanimated`, `react-native-gesture-handler`, `expo-haptics`, chụp/tải tài liệu (`expo-image-picker`, `expo-document-picker`, `expo-crypto`), Share Sheet gốc (`Share` / `expo-clipboard`), Dark Mode (`system`/`light`/`dark`). | Thiết bị            |
 | `apps/api`        | Mọi route dưới `/api`. Xác thực, phân quyền, ghi dữ liệu, tạo job AI.                                                                        | Worker `cts-api`    |
 | `apps/worker`     | Nhận hàng đợi, chạy mỗi job thành một instance Workflow. Logic các bước ở `src/runner.ts`.                                                   | Worker `cts-worker` |
 | `packages/shared` | Zod schema, kiểu, API client có kiểu, chuỗi giao diện vi/en.                                                                                 | Dùng chung          |
@@ -35,12 +35,14 @@ Queue cts-ai-jobs ──► apps/worker (queue consumer)
 | `GET /api/health`, `GET /api/meta/roles`                                                                           | Mọi người                 |                                                                                                                                          |
 | `GET, POST /api/auth/*`                                                                                            | Mọi người                 | Better Auth: đăng nhập email (giáo viên, admin) hoặc username (học sinh), đăng xuất, phiên. Đăng ký công khai bị tắt.                    |
 | `GET /api/me`                                                                                                      | Đã đăng nhập              |                                                                                                                                          |
-| `POST /api/admin/teachers`                                                                                         | Admin                     | Tạo giáo viên                                                                                                                            |
+| `GET /api/admin/overview?month=`                                                                                   | Admin                     | Tổng quan hệ thống: số GV, HS, tác vụ AI đang chạy/lỗi, chi phí AI ngày/tháng, hạn mức ngày, học phí đã thu/còn nợ                        |
+| `GET, POST /api/admin/teachers`, `PATCH /api/admin/teachers/:id`                                                   | Admin                     | Danh sách GV (kèm số HS), tạo GV, sửa tên và đặt lại mật khẩu (băm PBKDF2 Web Crypto)                                                    |
 | `GET, POST /api/teacher/students`, `GET /api/teacher/students/:id`                                                 | Giáo viên                 | Chỉ học sinh của mình; của người khác trả 404                                                                                            |
-| `POST /api/teacher/invites`                                                                                        | Giáo viên                 | Mã mời cho học sinh tự tạo tài khoản                                                                                                     |
+| `GET, POST /api/teacher/invites`                                                                                   | Giáo viên (GET: GV/Admin) | Mã mời cho học sinh tự tạo tài khoản và xem 50 mã mời gần đây                                                                            |
 | `POST /api/invites/redeem`                                                                                         | Mọi người                 | Đổi mã mời lấy tài khoản học sinh                                                                                                        |
 | `GET /api/content/:id`                                                                                             | Đã đăng nhập              | Học sinh chỉ thấy nội dung `approved` của giáo viên mình                                                                                 |
 | `POST /api/jobs/sample`, `GET /api/jobs`, `GET /api/jobs/:id`                                                      | Giáo viên, admin          | Job AI; giáo viên chỉ thấy job của mình                                                                                                  |
+| `GET /api/curriculum/overview`                                                                                     | Giáo viên, admin          | Tổng hợp khối lớp 1-12, bộ sách và số lượng Unit (phục vụ trang `/admin/curriculum` trên web và mobile)                                  |
 | `GET /api/curriculum/units?gradeLevel=`                                                                            | Giáo viên, admin          | Danh sách Unit của một lớp (chọn Unit khi tải tài liệu)                                                                                  |
 | `POST /api/documents/uploads`                                                                                      | Giáo viên, admin          | Khai tệp (SHA-256, kích thước, loại); trả 409 `duplicate` nếu đã có, nếu không trả URL tải lên cho từng tệp                              |
 | `PUT /api/uploads/:token`                                                                                          | Ai giữ URL                | Không cần phiên: token ký HMAC (chủ, tài liệu, số thứ tự, SHA-256, kích thước, hạn 1 giờ); byte đi thẳng vào R2                          |
@@ -83,7 +85,13 @@ URL tải lên mặc định là đường dẫn tương đối, đi qua proxy `
 
 ## Giao diện web
 
-Mọi trang dùng component trong `apps/web/src/components` và token trong `app/globals.css`; quy tắc ở `DESIGN.md`. `components/templates` là mẫu trang chưa nối dữ liệu, xem tại `/ui-kit` (chỉ khi chạy dev).
+Mọi trang dùng component trong `apps/web/src/components` và token trong `app/globals.css`; quy tắc ở `DESIGN.md`. `components/templates` là mẫu trang chưa nối dữ liệu, xem tại `/ui-kit` (chỉ khi chạy dev). Khu `/admin` hiển thị tổng quan hệ thống, quản lý giáo viên (`teacher-manager.tsx`) và tổng hợp khung chương trình (`/admin/curriculum`).
+
+## Mobile đa vai trò và thông báo học phí dùng chung
+
+- `packages/shared/src/tuition-notice.ts` chứa logic tạo nội dung tin nhắn báo học phí dùng chung giữa web (`/print/tuition`) và mobile (Share Sheet gốc + sao chép).
+- `apps/mobile` dùng `AppSessionProvider` (`src/lib/session.tsx`) để tải `/api/me` và giữ trạng thái chuyển đổi `adminMode` (`admin` ↔ `teacher`). `ThemeProvider` (`src/lib/theme.tsx`) lưu chế độ `system | light | dark` qua `SecureStore` (fallback `localStorage` trên web) và đồng bộ `StatusBar`.
+- Camera scan nhiều trang và chọn ảnh/PDF (`src/app/teacher/document/upload.tsx`) tính SHA-256 trên byte gốc bằng `expo-crypto`, sau đó dùng lại đúng quy trình `POST /api/documents/uploads` → `PUT` R2 → `POST /api/documents`.
 
 ## Schema nội dung (T1.7)
 

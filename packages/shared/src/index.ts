@@ -13,5 +13,6 @@ export * from "./results";
 export * from "./extraction";
 export * from "./schedule";
 export * from "./tuition";
+export * from "./tuition-notice";
 export * from "./theme";
 export * from "./server-address";

@@ -17,6 +17,16 @@ export const createTeacherSchema = z.object({
 });
 export type CreateTeacherInput = z.infer<typeof createTeacherSchema>;
 
+export const updateTeacherSchema = z
+  .object({
+    name: z.string().trim().min(1).max(100).optional(),
+    password: passwordSchema.optional(),
+  })
+  .refine((v) => v.name !== undefined || v.password !== undefined, {
+    message: "Provide name or password",
+  });
+export type UpdateTeacherInput = z.infer<typeof updateTeacherSchema>;
+
 export const createStudentSchema = z.object({
   name: z.string().trim().min(1).max(100),
   username: usernameSchema,

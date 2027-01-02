@@ -19,6 +19,8 @@ export interface Bindings {
    * so uploads go through the web app's /api proxy (fine locally, one extra hop in production).
    */
   UPLOAD_BASE_URL?: string;
+  /** Optional display cap for AI spend on /api/admin/overview (USD). */
+  AI_DAILY_CAP_USD?: string;
 }
 
 export interface Deps {
